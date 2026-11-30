@@ -277,9 +277,63 @@ html, body {
   transform: scale(1.03);
   z-index: 10; position: relative;
 }
+
+/* ═══ HEAVENLY BACKDROP: light from above, soft glow, drifting sparks ═══ */
+body { position: relative; overflow-x: hidden;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% -5%, rgba(232,201,122,0.28) 0%, rgba(232,201,122,0.06) 45%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 15% 100%, rgba(70,50,140,0.25), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 85% 100%, rgba(120,30,60,0.22), transparent 70%),
+    linear-gradient(180deg, #0d0b1c 0%, #07070A 60%);
+  background-attachment: fixed; }
+.heaven { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.heaven .rays {
+  position: absolute; left: 50%; top: -60vh; width: 220vmax; height: 220vmax; transform: translateX(-50%);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,236,180,0.075) 0deg 4deg, transparent 4deg 13deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,0.6) 18%, transparent 40%);
+          mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,0.6) 18%, transparent 40%);
+  animation: rays 120s linear infinite; }
+@keyframes rays { to { transform: translateX(-50%) rotate(360deg); } }
+.heaven .cross {
+  position: absolute; right: 6vw; top: 18vh; width: 22vmin; height: 32vmin; opacity: 0.07;
+  filter: drop-shadow(0 0 40px rgba(255,226,150,0.9)); }
+.heaven .cross::before, .heaven .cross::after { content: ''; position: absolute; background: #ffe7a8; border-radius: 3px; }
+.heaven .cross::before { left: 50%; top: 0; width: 13%; height: 100%; transform: translateX(-50%); }
+.heaven .cross::after  { top: 26%; left: 8%; width: 84%; height: 9%; }
+.heaven i.spark { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%;
+  background: #fff3c9; box-shadow: 0 0 8px 2px rgba(255,220,140,0.8); opacity: 0; animation: rise linear infinite; }
+@keyframes rise { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.6; } 100% { transform: translateY(-105vh); opacity: 0; } }
+.topnav, .container { position: relative; z-index: 1; }
+
+/* hero: a glowing cross, a halo and a tagline */
+.hero-card { border-color: rgba(232,201,122,0.6); box-shadow: 0 0 40px rgba(232,201,122,0.18), 0 20px 60px rgba(0,0,0,0.6); }
+.hero-halo { position: absolute; right: 9%; top: 50%; width: 34%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; z-index: 1;
+  background: radial-gradient(circle, rgba(255,232,170,0.35) 0%, rgba(255,232,170,0.08) 45%, transparent 70%); pointer-events: none;
+  animation: breathe 6s ease-in-out infinite; }
+.hero-halo::before, .hero-halo::after { content: ''; position: absolute; background: linear-gradient(#fff6d8, #e8c97a); border-radius: 3px;
+  box-shadow: 0 0 30px rgba(255,226,150,0.9); opacity: 0.85; }
+.hero-halo::before { left: 50%; top: 18%; width: 5%; height: 64%; transform: translateX(-50%); }
+.hero-halo::after  { left: 32%; top: 34%; width: 36%; height: 5%; }
+@keyframes breathe { 0%,100% { opacity: 0.75; } 50% { opacity: 1; } }
+.hero-faith { margin-top: 0.9rem; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 1.25rem; color: var(--gold-light);
+  text-shadow: 0 0 18px rgba(232,201,122,0.45); }
+.hero-faith i { font-size: 0.95rem; margin-right: 6px; }
+.section-heading::before { content: '\271D'; margin-right: 10px; color: var(--gold-light); text-shadow: 0 0 12px rgba(232,201,122,0.7); }
+.show-card, .ep-card { background: rgba(20,20,30,0.75); backdrop-filter: blur(4px); }
+.show-card:hover, .ep-card:hover { box-shadow: 0 0 24px rgba(232,201,122,0.35); }
+@media (max-width: 768px) { .hero-halo { right: 50%; top: 22%; transform: translate(50%,-50%); width: 55%; opacity: 0.6; } .heaven .cross { display: none; } }
+html.is-firestick .heaven .rays, .is-firestick .heaven i.spark { animation: none; display: none; }
+@media (prefers-reduced-motion: reduce) { .heaven .rays, .heaven i.spark, .hero-halo { animation: none; } }
 </style>
 </head>
 <body>
+<div class="heaven" aria-hidden="true"><div class="rays"></div><div class="cross"></div><div id="sparks"></div></div>
+<script>
+  if (/AFT|FireTV|Silk/i.test(navigator.userAgent)) document.documentElement.classList.add('is-firestick');
+  (function () { var b = document.getElementById('sparks'), h = '';
+    for (var k = 0; k < 22; k++) h += '<i class="spark" style="left:' + (Math.random()*100).toFixed(1) + '%;animation-duration:' + (14+Math.random()*16).toFixed(1) + 's;animation-delay:' + (Math.random()*20).toFixed(1) + 's"></i>';
+    b.innerHTML = h; })();
+</script>
 
   <nav class="topnav">
     <div class="nav-left">
@@ -296,10 +350,12 @@ html, body {
       ></video>
       <img id="heroFallback" src="assets/images/DaleLogo.jpg" alt="Las Vegas Tonight TV with Dale Davidson" class="hero-bg">
       <div class="hero-overlay"></div>
+      <div class="hero-halo" aria-hidden="true"></div>
       <div class="hero-content">
         <div class="hero-badge"><span class="hero-dot"></span> LIVE</div>
         <div class="hero-title"><span class="lv">LAS VEGAS</span> <span class="tonight">TONIGHT</span></div>
         <div class="hero-sub">with Dale Davidson · Presented by FLM TV · Channel 26.5 Las Vegas</div>
+        <div class="hero-faith"><i class="fas fa-dove"></i>Where the Strip meets the Spirit.</div>
         <div class="hero-cta"><i class="fas fa-play"></i> Watch Live</div>
       </div>
     </a>
