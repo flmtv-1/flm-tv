@@ -3594,8 +3594,8 @@
                 <div class="zj-tvs-row">
                 <a href="zjtv.html" class="zj-home-card" title="Zaina Juliette TV">
                     <div class="zj-home-bg"></div>
-                    <img src="assets/images/zjtv-card.webp" class="zj-home-img" alt="Zaina Juliette TV"
-                         onerror="this.onerror=null;this.src='https://flmtv.com/jellyfin/Items/f0486e44c5d6038d7682e808a4f4f6f1/Images/Backdrop/0?api_key=62131ee22c0141c6b651be75a7444350&fillWidth=700&quality=80&format=webp';this.classList.add('fallback')">
+                    <img src="assets/images/zjtv-card.webp" class="zj-home-img" alt=""
+                         onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://flmtv.com/jellyfin/Items/f0486e44c5d6038d7682e808a4f4f6f1/Images/Primary?api_key=62131ee22c0141c6b651be75a7444350&fillWidth=700&quality=80';this.classList.add('fallback')}else{this.style.display='none'}">
                     <div class="zj-home-shade"></div>
                     <div class="zj-home-text">
                         <div class="zj-home-kick">NEW CHANNEL</div>
@@ -3931,16 +3931,17 @@
     .zj-home-card:hover, .zj-home-card:focus { transform: scale(1.03); outline: none;
         box-shadow: 0 0 34px rgba(246,196,83,0.55), 0 0 40px rgba(255,61,139,0.45), 0 10px 30px rgba(0,0,0,0.7); }
     .zj-home-bg { position: absolute; inset: 0; background: radial-gradient(circle at 75% 20%, #3a1f4f 0%, #160D22 55%, #0A0612 100%); }
-    .zj-home-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% top; }
+    .zj-home-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
     .zj-home-img.fallback { object-position: center 25%; opacity: 0.6; }
-    .zj-home-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,6,18,0.92) 0%, rgba(10,6,18,0.55) 45%, rgba(10,6,18,0) 75%), linear-gradient(0deg, rgba(10,6,18,0.7), rgba(10,6,18,0) 45%); }
-    .zj-home-text { position: absolute; left: 10px; bottom: 9px; z-index: 2; line-height: 0.9; }
+    .zj-home-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10,6,18,0.95) 0%, rgba(10,6,18,0.75) 28%, rgba(10,6,18,0) 55%); }
+    .zj-home-text { position: absolute; left: 10px; right: 8px; bottom: 8px; z-index: 2; line-height: 0.9; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 6px; }
+    .zj-home-text .zj-home-kick { width: 100%; margin-bottom: 0; }
     .zj-home-kick { font-family: 'Bebas Neue','Rajdhani',sans-serif; font-size: 10px; letter-spacing: 2px; color: #ff8db9; margin-bottom: 4px; }
-    .zj-home-name { font-family: Didot, 'Bodoni MT', Georgia, serif; font-weight: 900; font-size: 1.25rem; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
-    .zj-home-name em { display: block; font-weight: 700; color: #ffe39a; }
-    .zj-home-tv { display: inline-block; margin-top: 5px; font-family: 'Bebas Neue','Rajdhani',sans-serif; font-size: 12px; letter-spacing: 3px; color: #0A0612;
+    .zj-home-name { font-family: Didot, 'Bodoni MT', Georgia, serif; font-weight: 900; font-size: 1rem; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+    .zj-home-name em { display: inline; margin-left: 4px; font-weight: 700; color: #ffe39a; }
+    .zj-home-tv { display: inline-block; margin-top: 0; font-family: 'Bebas Neue','Rajdhani',sans-serif; font-size: 12px; letter-spacing: 3px; color: #0A0612;
         background: #f6c453; padding: 2px 6px 0 9px; border-radius: 4px; box-shadow: 0 0 12px rgba(246,196,83,0.6); }
-    .zj-home-cta { display: flex; align-items: center; gap: 5px; margin-top: 7px; font-family: 'Bebas Neue','Rajdhani',sans-serif; font-size: 11px;
+    .zj-home-cta { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-family: 'Bebas Neue','Rajdhani',sans-serif; font-size: 11px;
         letter-spacing: 1.5px; color: #fff; background: #FF3D8B; border-radius: 20px; padding: 3px 10px; width: max-content; }
     .zj-home-cta .fas { font-size: 8px; }
     @media (max-width: 768px) {
@@ -6364,7 +6365,7 @@ function wtvMatches(ch, catKey) {
                 <div class="content-carousel">
                     <div class="content-card fc-zjtv" onclick="window.location.href='zjtv.html'">
                         <div class="fc-zjtv-bg"></div>
-                        <img src="https://flmtv.com/jellyfin/Items/f0486e44c5d6038d7682e808a4f4f6f1/Images/Backdrop/0?api_key=62131ee22c0141c6b651be75a7444350&fillWidth=600&quality=80&format=webp"
+                        <img src="assets/images/zjtv-card.webp"
                              alt="" class="content-card-image fc-zjtv-img" loading="lazy" onerror="this.style.display='none'">
                         <div class="fc-zjtv-mark"><span>Zaina</span><em>Juliette</em><b>TV</b></div>
                         <div class="content-card-overlay">
@@ -6426,8 +6427,9 @@ function wtvMatches(ch, catKey) {
                     /* Zaina Juliette TV: backdrop with the gold-and-rose wordmark on top */
                     #section-featured-channels .fc-zjtv { position: relative; min-height: 300px; box-shadow: 0 0 18px rgba(246,196,83,0.35), 0 0 22px rgba(255,61,139,0.25); }
                     #section-featured-channels .fc-zjtv-bg { position: absolute; inset: 0; z-index: 0; background: radial-gradient(circle at 70% 20%, #3a1f4f 0%, #160D22 55%, #0A0612 100%); }
-                    #section-featured-channels .fc-zjtv-img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
-                    #section-featured-channels .fc-zjtv-mark { position: absolute; left: 0; right: 0; top: 30%; z-index: 2; text-align: center; line-height: 0.9; text-shadow: 0 2px 14px rgba(0,0,0,0.8); pointer-events: none; }
+                    #section-featured-channels .fc-zjtv-img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+                    #section-featured-channels .fc-zjtv::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(10,6,18,0.95) 15%, rgba(10,6,18,0) 55%); pointer-events: none; }
+                    #section-featured-channels .fc-zjtv-mark { position: absolute; left: 0; right: 0; bottom: 22%; z-index: 2; text-align: center; line-height: 0.9; text-shadow: 0 2px 14px rgba(0,0,0,0.8); pointer-events: none; }
                     #section-featured-channels .fc-zjtv-mark span { display: block; font-family: Didot, 'Bodoni MT', Georgia, serif; font-weight: 900; font-size: 2rem; color: #fff; }
                     #section-featured-channels .fc-zjtv-mark em { display: block; font-family: Didot, 'Bodoni MT', Georgia, serif; font-weight: 700; font-size: 1.9rem; color: #ffe39a; }
                     #section-featured-channels .fc-zjtv-mark b { display: inline-block; margin-top: 8px; font-family: 'Bebas Neue','Rajdhani',sans-serif; font-weight: 400; font-size: 1.1rem; letter-spacing: 4px; color: #0A0612; background: #f6c453; padding: 3px 8px 1px 12px; border-radius: 5px; }
