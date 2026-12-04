@@ -31,11 +31,12 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 .hero-stats{display:flex;justify-content:center;gap:48px;}
 .stat-num{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:2px;color:var(--gold);line-height:1;}
 .stat-label{font-size:10px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;margin-top:3px;}
-.jump-bar{display:flex;align-items:center;justify-content:center;gap:16px;padding:14px 32px;background:var(--dark2);border-top:1px solid rgba(201,168,76,0.1);border-bottom:1px solid rgba(201,168,76,0.1);}
-.jump-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid rgba(0,230,118,0.4);color:var(--live-green);font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;padding:8px 20px;border-radius:2px;cursor:pointer;text-transform:uppercase;transition:all 0.2s;}
+.jump-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 16px;padding:14px 32px;background:var(--dark2);border-top:1px solid rgba(201,168,76,0.1);border-bottom:1px solid rgba(201,168,76,0.1);}
+.jump-btn{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid rgba(0,230,118,0.4);color:var(--live-green);font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;padding:8px 20px;border-radius:2px;cursor:pointer;text-transform:uppercase;transition:all 0.2s;}
 .jump-btn:hover{background:rgba(0,230,118,0.1);}
+.jump-btn.zone-on{background:rgba(0,230,118,0.15);}
 .jump-btn.active-ph{background:rgba(74,158,255,0.15);border-color:var(--ad-blue)!important;color:var(--ad-blue)!important;}
-.clock-display{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--text-dim);letter-spacing:2px;}
+.clock-display{white-space:nowrap;font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--text-dim);letter-spacing:2px;}
 .filter-bar{display:flex;gap:8px;padding:16px 32px;background:var(--dark);border-bottom:1px solid rgba(255,255,255,0.04);overflow-x:auto;}
 .filter-bar::-webkit-scrollbar{display:none;}
 .ftab{flex-shrink:0;background:transparent;border:1px solid var(--dark4);color:var(--text-dim);font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:600;letter-spacing:1.5px;padding:6px 16px;border-radius:2px;cursor:pointer;text-transform:uppercase;transition:all 0.2s;}
@@ -103,7 +104,7 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 
 <section class="hero">
   <div class="hero-ghost">GUIDE</div>
-  <div class="hero-eyebrow"><i class="fas fa-satellite-dish"></i>&nbsp; CHANNEL 26.5 · LAS VEGAS · WORLDWIDE</div>
+  <div class="hero-eyebrow"><i class="fas fa-satellite-dish"></i>&nbsp; FLM TV · LAS VEGAS · WORLDWIDE</div>
   <h1 class="hero-title">FLM TV <em>SCHEDULE</em></h1>
   <div class="hero-date" id="heroDate">—</div>
   <div class="hero-stats">
@@ -115,7 +116,7 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 
 <div class="jump-bar">
   <button class="jump-btn" onclick="jumpToNow()">⬤ Jump to Now</button>
-  <button class="jump-btn" id="phToggleBtn" onclick="togglePHTime()" style="border-color:rgba(74,158,255,0.4);color:var(--ad-blue);">🇵🇭 PH Time</button>
+  <button class="jump-btn" id="phToggleBtn" onclick="togglePHTime()" style="border-color:rgba(74,158,255,0.4);color:var(--ad-blue);">Switch to Philippines Time</button>
   <div class="clock-display" id="clockDisplay"></div>
 </div>
 
@@ -134,7 +135,7 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 
 <div class="schedule-footer">
   Schedule is updated as programming changes &nbsp;·&nbsp;
-  <strong style="color:var(--gold-dim)">FLM TV Channel 26.5</strong> &nbsp;·&nbsp;
+  <strong style="color:var(--gold-dim)">FLM TV Network</strong> &nbsp;·&nbsp;
   Las Vegas &amp; Worldwide<br>
   <a href="live.html">▶ Watch Live at FLMTV.com</a>
 </div>
@@ -322,10 +323,11 @@ function togglePHTime() {
   showPHTime = !showPHTime;
   const btn = document.getElementById('phToggleBtn');
   if (btn) {
-    btn.textContent = showPHTime ? '🇺🇸 Vegas Time' : '🇵🇭 PH Time';
+    btn.textContent = showPHTime ? 'Switch to USA Pacific Time' : 'Switch to Philippines Time';
     btn.classList.toggle('active-ph', showPHTime);
   }
   renderSchedule();
+  updateClock();
 }
 
 function jumpToNow() {
@@ -358,7 +360,7 @@ function updateClock() {
   const shifted = new Date(d.getTime() + offset * 3600000);
   const h = shifted.getUTCHours() % 12 || 12, m = String(shifted.getUTCMinutes()).padStart(2,'0'), s = String(shifted.getUTCSeconds()).padStart(2,'0');
   const el = document.getElementById('clockDisplay');
-  if (el) el.textContent = `${h}:${m}:${s} ${shifted.getUTCHours() >= 12 ? 'PM' : 'AM'} ${showPHTime ? 'PHT' : 'PT'}`;
+  if (el) el.textContent = `${h}:${m}:${s} ${shifted.getUTCHours() >= 12 ? 'PM' : 'AM'} · ${showPHTime ? 'Philippines Time (PHT)' : 'USA Pacific Time (PT)'}`;
 }
 
 function updateProgress() {
@@ -370,60 +372,62 @@ function updateProgress() {
 }
 
 // ── TODAY'S SCHEDULE ──────────────────────────────────────────────
-// Updated: 2026-12-03 10:10
+// Updated: 2026-12-04 15:28
 const TODAY_SCHEDULE = [
-  {t:"11:30",n:"Andy Griffith 1",d:1482,cat:"",date:"2026-12-02"},
-  {t:"11:55",n:"Whats Happening",d:1495,cat:"",date:"2026-12-02"},
-  {t:"12:20",n:"Good Times",d:1523,cat:"",date:"2026-12-02"},
-  {t:"12:45",n:"Sanford and Son",d:1495,cat:"",date:"2026-12-02"},
-  {t:"13:10",n:"Archie Bunker\'s Place",d:1494,cat:"",date:"2026-12-02"},
-  {t:"13:35",n:"The Jeffersons",d:1492,cat:"",date:"2026-12-02"},
-  {t:"14:00",n:"Little Rascals 33",d:1013,cat:"",date:"2026-12-02"},
-  {t:"14:17",n:"Little Rascals 34",d:1133,cat:"",date:"2026-12-02"},
-  {t:"14:36",n:"Little Rascals 35",d:1093,cat:"",date:"2026-12-02"},
-  {t:"14:54",n:"Let\'s Go Luna!",d:1498,cat:"",date:"2026-12-02"},
-  {t:"15:19",n:"Zaina Sundays at 11am",d:108,cat:"",date:"2026-12-02"},
-  {t:"15:21",n:"Zaina Juliette Spotlight",d:313,cat:"",date:"2026-12-02"},
-  {t:"15:26",n:"Stormy Weather",d:4659,cat:"movie",date:"2026-12-02"},
-  {t:"16:44",n:"King Kong (2005)",d:12007,cat:"movie",date:"2026-12-02"},
-  {t:"20:04",n:"FLMTV",d:12,cat:"",date:"2026-12-02"},
-  {t:"20:04",n:"The X-Files, Season 2",d:2712,cat:"",date:"2026-12-02"},
-  {t:"20:49",n:"The Tomorrow People",d:2530,cat:"",date:"2026-12-02"},
-  {t:"21:31",n:"The Tomorrow People",d:2537,cat:"",date:"2026-12-02"},
-  {t:"22:14",n:"Yellowstone",d:5563,cat:"movie",date:"2026-12-02"},
-  {t:"23:46",n:"The Lord of the Rings: The Two Towers",d:14132,cat:"movie",date:"2026-12-02"},
-  {t:"03:42",n:"Jackie Chan\'s First Strike",d:5030,cat:"movie",date:"2026-12-03"},
-  {t:"05:06",n:"Kingdom Come",d:5677,cat:"movie",date:"2026-12-03"},
-  {t:"06:40",n:"The Twilight Zone",d:3131,cat:"",date:"2026-12-03"},
-  {t:"07:33",n:"Sesame Street 1",d:3176,cat:"",date:"2026-12-03"},
-  {t:"08:26",n:"Sesame Street 2",d:3356,cat:"",date:"2026-12-03"},
-  {t:"09:21",n:"Bear in the Big Blue House: Welcome to Woodland Valley",d:1441,cat:"",date:"2026-12-03"},
-  {t:"09:46",n:"Elinor Wonders Why",d:1501,cat:"",date:"2026-12-03"},
-  {t:"10:11",n:"Nature Cat",d:1441,cat:"",date:"2026-12-03"},
-  {t:"10:35",n:"Ready Jet Go!",d:1591,cat:"",date:"2026-12-03"},
-  {t:"11:01",n:"Abbott and Costello",d:1523,cat:"",date:"2026-12-03"},
-  {t:"11:26",n:"Mister Ed",d:1326,cat:"",date:"2026-12-03"},
-  {t:"11:49",n:"Lucy",d:1493,cat:"",date:"2026-12-03"},
-  {t:"12:13",n:"Lucy 2",d:1538,cat:"",date:"2026-12-03"},
-  {t:"12:39",n:"Leave It to Beaver",d:1557,cat:"",date:"2026-12-03"},
-  {t:"13:05",n:"Andy Griffith",d:1529,cat:"",date:"2026-12-03"},
-  {t:"13:30",n:"Andy Griffith 2",d:1480,cat:"",date:"2026-12-03"},
-  {t:"13:55",n:"Whats Happening",d:1544,cat:"",date:"2026-12-03"},
-  {t:"14:21",n:"Whats Happening 2",d:1315,cat:"",date:"2026-12-03"},
-  {t:"14:43",n:"Good Times",d:1495,cat:"",date:"2026-12-03"},
-  {t:"15:08",n:"Sanford and Son",d:1488,cat:"",date:"2026-12-03"},
-  {t:"15:33",n:"The Jeffersons",d:1492,cat:"",date:"2026-12-03"},
-  {t:"15:57",n:"The Jackson 5ive",d:1323,cat:"",date:"2026-12-03"},
-  {t:"16:19",n:"That \'70s Show",d:1333,cat:"",date:"2026-12-03"},
-  {t:"16:42",n:"Malcolm in the Middle",d:1342,cat:"",date:"2026-12-03"},
-  {t:"17:04",n:"A Good Day to Die Hard",d:6071,cat:"movie",date:"2026-12-03"},
-  {t:"18:45",n:"Noah",d:8273,cat:"movie",date:"2026-12-03"},
-  {t:"21:03",n:"Britain\'s Most Evil Killers",d:2596,cat:"",date:"2026-12-03"},
-  {t:"21:46",n:"FLM TV",d:9,cat:"",date:"2026-12-03"},
-  {t:"21:47",n:"The Last Man on Earth",d:5223,cat:"movie",date:"2026-12-03"},
-  {t:"23:14",n:"Needful Things",d:7246,cat:"movie",date:"2026-12-03"},
-  {t:"01:14",n:"IO",d:5762,cat:"movie",date:"2026-12-04"},
-  {t:"02:50",n:"Silent Hill",d:7519,cat:"movie",date:"2026-12-04"}
+  {t:"12:17",n:"The Addams Family (1991)",d:5975,cat:"movie",date:"2026-12-04"},
+  {t:"13:57",n:"LM Elephant Tag",d:12,cat:"",date:"2026-12-04"},
+  {t:"13:57",n:"Cast Away",d:8626,cat:"movie",date:"2026-12-04"},
+  {t:"16:21",n:"Home Alone",d:6153,cat:"movie",date:"2026-12-04"},
+  {t:"18:03",n:"The Cat in the Hat",d:4910,cat:"movie",date:"2026-12-04"},
+  {t:"19:25",n:"Robocop",d:7049,cat:"movie",date:"2026-12-04"},
+  {t:"21:23",n:"I, Robot",d:6883,cat:"movie",date:"2026-12-04"},
+  {t:"23:17",n:"FLM UFO Purple Alien",d:25,cat:"",date:"2026-12-04"},
+  {t:"23:18",n:"Echelon Conspiracy",d:6317,cat:"movie",date:"2026-12-04"},
+  {t:"01:03",n:"Independence Day: Resurgence",d:7184,cat:"movie",date:"2026-12-05"},
+  {t:"03:03",n:"New Commercial",d:171,cat:"",date:"2026-12-05"},
+  {t:"03:06",n:"Pippi Goes On Board",d:4696,cat:"movie",date:"2026-12-05"},
+  {t:"04:24",n:"The Lord of the Rings: The Fellowship of the Ring",d:15797,cat:"movie",date:"2026-12-05"},
+  {t:"08:47",n:"Davey and Goliath",d:899,cat:"",date:"2026-12-05"},
+  {t:"09:02",n:"Sesame Street",d:3356,cat:"",date:"2026-12-05"},
+  {t:"09:58",n:"Sesame Street",d:1559,cat:"",date:"2026-12-05"},
+  {t:"10:24",n:"Pinkalicious & Peterrific",d:1501,cat:"",date:"2026-12-05"},
+  {t:"10:49",n:"Nature Cat",d:1441,cat:"",date:"2026-12-05"},
+  {t:"11:13",n:"Elinor Wonders Why",d:1501,cat:"",date:"2026-12-05"},
+  {t:"11:38",n:"Little Rascals 26",d:1187,cat:"",date:"2026-12-05"},
+  {t:"11:58",n:"Little Rascals 30",d:1159,cat:"",date:"2026-12-05"},
+  {t:"12:17",n:"Little Rascals 36",d:1215,cat:"",date:"2026-12-05"},
+  {t:"12:38",n:"Little Rascals 37",d:1106,cat:"",date:"2026-12-05"},
+  {t:"12:56",n:"Rancher\'s Dinner",d:1262,cat:"",date:"2026-12-05"},
+  {t:"13:17",n:"Bananas Foster",d:274,cat:"",date:"2026-12-05"},
+  {t:"13:22",n:"Lucy and Joan Rivers",d:1552,cat:"",date:"2026-12-05"},
+  {t:"13:48",n:"Lucy Is N.G. as an Astronaut",d:1552,cat:"",date:"2026-12-05"},
+  {t:"14:13",n:"Andy Griffith",d:1481,cat:"",date:"2026-12-05"},
+  {t:"14:38",n:"Andy Griffith 2",d:1548,cat:"",date:"2026-12-05"},
+  {t:"15:04",n:"Diary of a Wimpy Kid",d:5553,cat:"movie",date:"2026-12-05"},
+  {t:"16:36",n:"Volcano",d:6231,cat:"movie",date:"2026-12-05"},
+  {t:"18:20",n:"Viva Las Vegas",d:5094,cat:"movie",date:"2026-12-05"},
+  {t:"19:45",n:"2012",d:9469,cat:"movie",date:"2026-12-05"},
+  {t:"22:23",n:"9 to 5",d:6561,cat:"movie",date:"2026-12-05"},
+  {t:"00:12",n:"The Lord of the Rings: The Two Towers",d:14132,cat:"movie",date:"2026-12-06"},
+  {t:"04:08",n:"Sesame Street",d:3372,cat:"",date:"2026-12-06"},
+  {t:"05:04",n:"Sesame Street",d:3363,cat:"",date:"2026-12-06"},
+  {t:"06:00",n:"Ready Jet Go!",d:1581,cat:"",date:"2026-12-06"},
+  {t:"06:26",n:"Zeros to Donuts",d:1420,cat:"",date:"2026-12-06"},
+  {t:"06:50",n:"Mister Ed",d:1558,cat:"",date:"2026-12-06"},
+  {t:"07:16",n:"Three Stooges: Woman Haters",d:1160,cat:"",date:"2026-12-06"},
+  {t:"07:35",n:"Gilligan\'s Island",d:1514,cat:"",date:"2026-12-06"},
+  {t:"08:01",n:"The Dick Van Dyke Show",d:1484,cat:"",date:"2026-12-06"},
+  {t:"08:25",n:"Lucy\'s Green Thumb",d:1493,cat:"",date:"2026-12-06"},
+  {t:"08:50",n:"Lucy and the Monsters",d:1537,cat:"",date:"2026-12-06"},
+  {t:"09:16",n:"Whats Happening",d:1462,cat:"",date:"2026-12-06"},
+  {t:"09:40",n:"Good Times",d:1524,cat:"",date:"2026-12-06"},
+  {t:"10:06",n:"Sanford and Son",d:1500,cat:"",date:"2026-12-06"},
+  {t:"10:31",n:"The Jeffersons",d:1502,cat:"",date:"2026-12-06"},
+  {t:"10:56",n:"Lippy the Lion & Hardy Har Har",d:308,cat:"",date:"2026-12-06"},
+  {t:"11:01",n:"Lippy the Lion & Hardy Har Har",d:308,cat:"",date:"2026-12-06"},
+  {t:"11:06",n:"Private Magilla",d:408,cat:"",date:"2026-12-06"},
+  {t:"11:13",n:"Banks Pranks",d:407,cat:"",date:"2026-12-06"},
+  {t:"11:20",n:"Molly of Denali",d:1534,cat:"",date:"2026-12-06"}
 ];
 
 // ── LOAD JSON & INIT ─────────────────────────────────────────────
