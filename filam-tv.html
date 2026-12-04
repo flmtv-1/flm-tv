@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FilAm TV filam-tv.html · VERSION 2026-12-03 · Originals on top, Filipino movies & series in poster rows below -->
+<!-- FilAm TV filam-tv.html · VERSION 2026-12-04 DOOR · welcome page on FLM that sends viewers to FilAmTV2.com · Originals on top, Filipino movies & series in poster rows below -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -10,7 +10,7 @@
     if (flmVp) flmVp.setAttribute('content', 'width=960, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
   }
 </script>
-<title>FilAm TV — FLM TV Network</title>
+<title>FilAm TV, our sister station | FLM TV</title>
 <meta name="description" content="FilAm TV on FLM TV Network. For Fil-Ams. By Fil-Ams. On FreeTV.">
 <link rel="icon" type="image/png" href="assets/logos/flm-logo.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -64,6 +64,8 @@ img { display: block; max-width: 100%; }
 .nav-logo-text { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -0.5px; }
 .nav-logo-text .f { color: #6E93FF; } .nav-logo-text .a { color: var(--sun); } .nav-logo-text .t { color: #FF4D5E; }
 .nav-right { font-size: 13px; color: var(--mist); white-space: nowrap; }
+.nav-site { color: var(--sun); font-weight: 700; text-decoration: none; }
+.nav-site:hover { text-decoration: underline; }
 
 /* ── HERO ── */
 .hero {
@@ -305,6 +307,26 @@ img { display: block; max-width: 100%; }
     .movie-card:hover .movie-poster img { filter: brightness(0.6); transition: filter 0.2s ease; }
 }
 
+/* Door cards: everything opens FilAmTV2.com */
+.doors { display: grid; gap: 22px; margin-top: 28px; grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 900px) { .doors { grid-template-columns: 1fr; } }
+.door-card {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 200px; padding: 24px;
+  border-radius: 16px; text-decoration: none; color: var(--paper); overflow: hidden; outline-offset: 4px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.07); transition: transform 0.25s, box-shadow 0.25s;
+}
+.door-card:hover, .door-card:focus-visible { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--sun), 0 18px 40px rgba(0,0,0,0.5); }
+.flm-tv .door-card:focus { outline: 4px solid var(--sun) !important; transform: scale(1.03); }
+.door-card .big-icon { position: absolute; right: 20px; top: 16px; font-size: 58px; opacity: 0.22; }
+.door-card.d1 { background: radial-gradient(circle at 85% 15%, rgba(252,209,22,0.35), transparent 55%), linear-gradient(135deg, #0E1533, #18214A); }
+.door-card.d2 { background: radial-gradient(circle at 85% 15%, rgba(36,87,230,0.55), transparent 55%), linear-gradient(135deg, #0E1533, #18214A); }
+.door-card.d3 { background: radial-gradient(circle at 85% 15%, rgba(215,24,42,0.5), transparent 55%), linear-gradient(135deg, #0E1533, #18214A); }
+.door-tag { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--sun); margin-bottom: 6px; }
+.door-title { font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.1; }
+.door-sub { margin-top: 6px; color: var(--mist); font-size: 15px; line-height: 1.45; }
+.door-cta { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.door-cta .note { color: var(--mist); font-size: 15px; }
+
 /* Footer */
 .foot {
   margin-top: 90px; padding: 40px 0 60px;
@@ -367,7 +389,7 @@ img { display: block; max-width: 100%; }
     <img class="nav-logo" src="assets/images/filamtv-logo-wide.png" alt="FilAm TV"
          onerror="this.outerHTML='<span class=\'nav-logo-text\'><span class=f>Fil</span><span class=a>Am</span><span class=t>TV</span></span>'">
   </div>
-  <div class="nav-right">On FLM TV · Las Vegas &amp; Worldwide</div>
+  <div class="nav-right">On FLM TV · Las Vegas &amp; Worldwide · <a class="nav-site" href="https://filamtv2.com/">Visit FilAmTV2.com ↗</a></div>
 </nav>
 
 <header class="hero" id="hero">
@@ -401,35 +423,57 @@ img { display: block; max-width: 100%; }
     <img class="hero-logo" src="assets/images/filamtv-logo-wide.png" alt="FilAm TV"
          onerror="this.outerHTML='<div class=\'hero-logo-text\'><span class=f>Fil</span><span class=a>Am</span><span class=t>TV</span></div>'">
     <h1><span>Two flags. One heart.</span> <span>All our stories.</span></h1>
-    <p class="tagline">For Fil-Ams. By Fil-Ams. On FreeTV. Shows made in our community, from Manila memories to Las Vegas nights.</p>
+    <p class="tagline">Our sister station, now streaming on FilAmTV2.com. For Fil-Ams. By Fil-Ams. On FreeTV. Shows made in our community, from Manila memories to Las Vegas nights.</p>
     <div class="hero-actions">
-      <a class="btn btn-sun" id="watchNewest" href="#shows"><i class="fas fa-play"></i> Watch the newest</a>
-      <a class="btn btn-ghost" href="#shows">Browse shows</a>
+      <a class="btn btn-sun" href="https://filamtv2.com/"><i class="fas fa-play"></i> Watch on FilAmTV2.com</a>
+      <a class="btn btn-ghost" href="#about">What's on FilAm TV</a>
     </div>
     <div class="now-playing" id="newestNote"></div>
   </div>
 </header>
 
 <main>
-  <section class="block wrap" id="shows">
-    <h2>FilAm TV Originals</h2>
-    <p class="lede">Our own shows, made in our community. Pick one to start watching.</p>
-    <div class="shows" id="showGrid"></div>
-    <div class="status" id="showStatus"><span class="spin"></span>Loading shows…</div>
-    <div id="episodeRows"></div>
-  </section>
+  <section class="block wrap" id="about">
+    <h2>Introducing FilAmTV2.com</h2>
+    <p class="lede">FilAm TV's very first streaming site is here: <strong style="color:var(--paper)">FilAmTV2.com</strong>.
+      Free Filipino-American television from FLM TV's sister station: our community's own shows, Pinoy movies, Tagalog series and more, streaming free from Las Vegas to the world.</p>
 
-  <section class="block wrap" id="movies">
-    <h2>Filipino movies &amp; TV</h2>
-    <p class="lede">Classics, romances and new favorites from the Philippines.</p>
-    <div id="movieRows"></div>
+    <div class="doors">
+      <a class="door-card d1" href="https://filamtv2.com/#shows">
+        <i class="fas fa-star big-icon"></i>
+        <div class="door-tag">FilAm TV Originals</div>
+        <div class="door-title">The Pulse &amp; Locals in Las Vegas</div>
+        <div class="door-sub">Our own shows, made in our community.</div>
+      </a>
+      <a class="door-card d2" href="https://filamtv2.com/#movies">
+        <i class="fas fa-film big-icon"></i>
+        <div class="door-tag">Filipino movies &amp; TV</div>
+        <div class="door-title">Pinoy classics &amp; new favorites</div>
+        <div class="door-sub">Romances, dramas, comedies and Tagalog series.</div>
+      </a>
+      <a class="door-card d3" href="https://filamtv2.com/#more">
+        <i class="fas fa-tower-broadcast big-icon"></i>
+        <div class="door-tag">Live</div>
+        <div class="door-title">Live TV, all day</div>
+        <div class="door-sub">Live channels from around the world, plus FLM TV live.</div>
+      </a>
+    </div>
+
+    <div class="door-cta">
+      <a class="btn btn-sun" href="https://filamtv2.com/"><i class="fas fa-globe"></i> Go to FilAmTV2.com</a>
+      <span class="note">Free. No sign-up needed.</span>
+    </div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <p><strong>FilAm TV</strong> streams free on flmtv.com,<br>the official FLM TV Roku channel and Fire TV.</p>
-    <a class="btn btn-ghost" href="home.html"><i class="fas fa-house"></i> Back to FLM TV</a>
+    <p><strong>FilAm TV</strong> · in partnership with FLM Television Network<br>Watch free at
+      <a href="https://filamtv2.com" style="color:var(--sun);font-weight:700;">FilAmTV2.com</a></p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <a class="btn btn-sun" href="https://filamtv2.com/"><i class="fas fa-globe"></i> Visit FilAmTV2.com</a>
+      <a class="btn btn-ghost" href="home.html"><i class="fas fa-house"></i> Back to FLM TV</a>
+    </div>
   </div>
 </footer>
 
@@ -906,10 +950,7 @@ img { display: block; max-width: 100%; }
     }
   }
 
-  hero.start();
-  loadShows();
-  loadEpisodeRows();
-  loadMovieRows();
+  hero.start();   // door page: just the background clips; the shows live on FilAmTV2.com
 </script>
 
 <script>
@@ -919,7 +960,7 @@ img { display: block; max-width: 100%; }
   document.documentElement.classList.add('flm-tv');
 
   function getFocusable() {
-    return Array.from(document.querySelectorAll('.back-btn, .hero-actions .btn, .show-card, .row.eps .ep-card, .movie-card, .foot .btn'))
+    return Array.from(document.querySelectorAll('.back-btn, .hero-actions .btn, .door-card, .door-cta .btn, .foot .btn'))
       .filter(el => el.offsetParent !== null && el.offsetWidth > 0);
   }
   function findBest(cur, all, dir) {
