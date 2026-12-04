@@ -3932,6 +3932,27 @@
         .zj-home-card { min-height: 120px; }
     }
     .is-firestick .zj-tvs-row { grid-column: 1 / -1; }
+    /* Dec 2026: ZJTV card made BIG: full width on its own row, TV Stations becomes a slim bar under it */
+    .zj-tvs-row { grid-template-columns: 1fr; }
+    .zj-home-card { min-height: 165px; }
+    /* keep the column about the same height as before: FilAm + Kids cards a bit shorter */
+    .fp-pair .fp-card { aspect-ratio: 1 / 1; }
+    .zj-home-text { left: 16px; right: 14px; bottom: 14px; gap: 6px 10px; }
+    .zj-home-kick { font-size: 13px; letter-spacing: 3px; }
+    .zj-home-name { font-size: 1.75rem; }
+    .zj-home-tv { font-size: 18px; padding: 3px 9px 1px 12px; }
+    .zj-home-cta { font-size: 14px; padding: 5px 14px; }
+    .zj-home-cta .fas { font-size: 10px; }
+    .zj-tvs-row .flm-tv-stations-card { min-height: 50px; padding: 8px 14px; flex-direction: row; align-items: center; }
+    .zj-tvs-row .flm-tvs-content { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; width: 100%; }
+    .zj-tvs-row .flm-tvs-sub { display: none; }
+    .zj-tvs-row .flm-tvs-content { flex-direction: row !important; flex-wrap: nowrap !important; }
+    .zj-tvs-row .flm-tvs-cta { margin: 0 0 0 auto; white-space: nowrap; }
+    .zj-tvs-row .flm-tvs-title { white-space: nowrap; }
+    @media (max-width: 768px) {
+        .zj-home-card { min-height: 180px; }
+        .zj-home-name { font-size: 1.5rem; }
+    }
 
     /* ── TV STATIONS PROMO CARD ────────────────────────────────────── */
     .flm-tv-stations-card {
