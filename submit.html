@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Submit Your Content | FLM TV</title>
-<meta name="description" content="Independent creators: submit your films, series, shorts and music videos for airplay on FLM TV Channel 26.5 Las Vegas and flmtv.com.">
+<meta name="description" content="Independent creators: submit your films, series, shorts and music videos to stream worldwide on FLM TV: flmtv.com, Roku and Amazon Fire TV.">
 <style>
   :root{
     --bg:#0b0a0f; --panel:#15131c; --line:#2a2633; --text:#f3eee6; --muted:#a59fb0;
@@ -77,7 +77,7 @@
   <div class="beam l"></div><div class="beam r"></div>
   <div class="sparkles" id="sparkles"></div>
   <div class="wrap">
-    <div class="eyebrow">FLM TV Open Call &middot; Channel 26.5 Las Vegas &middot; flmtv.com</div>
+    <div class="eyebrow">FLM TV Open Call &middot; Streaming Worldwide &middot; flmtv.com</div>
     <h1>Your Vision, <span>Our Airwaves</span></h1>
     <p class="lead">Stop waiting in the wings. FLM TV is looking for independent filmmakers, series creators and music video artists ready to step into the spotlight. There's no fee to submit.</p>
     <a href="#submit" class="hero-cta">Submit Your Work</a>
@@ -102,7 +102,7 @@
       <li><strong>Submit for free.</strong> Send a private screener link using the form below.</li>
       <li><strong>We review.</strong> Our team watches every submission and replies to selected creators.</li>
       <li><strong>Simple agreement.</strong> Selected creators sign a non-exclusive license. You keep ownership and can still distribute anywhere else.</li>
-      <li><strong>You air.</strong> Your work airs on Channel 26.5 in Las Vegas and streams worldwide on flmtv.com, with on-air credit and promotion.</li>
+      <li><strong>You air.</strong> Your work streams worldwide on flmtv.com and the FLM TV channels on Roku and Amazon Fire TV, with on-air credit and promotion.</li>
     </ul>
   </section>
 
@@ -122,7 +122,7 @@
     <!-- Netlify Forms: submissions appear in Netlify > Forms > "flm-submissions" -->
     <form id="submitForm" name="flm-submissions" method="POST" data-netlify="true" netlify-honeypot="bot-field">
       <input type="hidden" name="form-name" value="flm-submissions">
-      <input type="hidden" name="subject" id="subjectField" value="FLM TV Content Submission">
+      <input type="hidden" name="subject" id="subjectField" value="FLM Content Submission">
       <p style="display:none"><label>Leave this empty: <input name="bot-field"></label></p>
       <div class="row">
         <div>
@@ -231,8 +231,8 @@
 </main>
 
 <footer>
-  Questions? <a href="mailto:admin@FLMTV.com">admin@FLMTV.com</a><br>
-  &copy; FLM Television Network &middot; Channel 26.5 Las Vegas &middot; flmtv.com
+  Questions? Email <a href="mailto:admin@FLMTV.com?subject=FLM%20Content%20Submission">admin@FLMTV.com</a> with <strong>FLM Content Submission</strong> in the subject line.<br>
+  &copy; FLM Television Network &middot; Streaming Worldwide &middot; flmtv.com
 </footer>
 
 <script>
@@ -249,7 +249,7 @@
     var form = e.target;
     e.preventDefault();
     var t = document.getElementById('title').value.trim();
-    document.getElementById('subjectField').value = 'FLM TV Content Submission' + (t ? ': ' + t : '');
+    document.getElementById('subjectField').value = 'FLM Content Submission' + (t ? ': ' + t : '');
     try {
       var res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)).toString() });
       if (!res.ok) throw new Error();
