@@ -9365,15 +9365,36 @@ document.addEventListener('keydown', function(e) {
             display: block !important;
         }
 
-        /* Live card actions — stack vertically on Firestick so mute goes below Watch Live */
+        /* Live card buttons — side by side with plenty of room so the remote
+           lands on the right one. The mute button is hidden on TV because the
+           preview video is already off on Firestick. */
         .live-showcase-actions {
-            flex-direction: column !important;
-            align-items: flex-start !important;
-            gap: 0.5rem !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 22px !important;
+            padding: 6px 4px !important;
         }
-        .live-vol-btn {
-            align-self: flex-start !important;
+        .live-watch-btn {
+            padding: 12px 22px !important;
+            font-size: 16px !important;
+            border-radius: 8px !important;
         }
+        .live-guide-btn {
+            padding: 9px 14px !important;
+            font-size: 14px !important;
+        }
+        .live-vol-btn { display: none !important; }
+        /* Focus on the two live buttons: clear gold ring, small grow so they never overlap */
+        .live-watch-btn:focus, .live-guide-btn:focus {
+            outline: 4px solid #ffd700 !important;
+            outline-offset: 4px !important;
+            box-shadow: 0 0 0 8px rgba(255,215,0,0.35), 0 0 26px rgba(255,215,0,0.6) !important;
+            transform: scale(1.05) !important;
+            position: relative !important;
+            z-index: 999 !important;
+        }
+        .live-guide-btn:focus { background: rgba(255,215,0,0.25) !important; }
 
         /* Hide search bar — not usable with remote */
         .search-container { display: none !important; }
@@ -9382,7 +9403,6 @@ document.addEventListener('keydown', function(e) {
         .content-card:focus,
         .category-nav-item:focus,
         .live-channel-card:focus,
-        .live-watch-btn:focus,
         .btn-hero-primary:focus,
         .btn:focus,
         .view-all-btn:focus,
@@ -9787,10 +9807,10 @@ document.addEventListener('keydown', function(e) {
 
         if (direction) {
             e.preventDefault();
-            // Special: DOWN from header jumps directly to first category card (TV STATIONS)
+            // Special: DOWN from header jumps straight to the main FLM TV card's Watch Live button
             if (direction === 'down' && focused.closest('header')) {
-                var target = document.querySelector('.category-nav-item[tabindex="0"]') ||
-                             document.querySelector('.live-watch-btn') ||
+                var target = document.querySelector('.live-watch-btn') ||
+                             document.querySelector('.category-nav-item[tabindex="0"]') ||
                              all.filter(function(el) { return !el.closest('header'); })[0];
                 if (target) {
                     target.focus();
@@ -9861,10 +9881,11 @@ document.addEventListener('keydown', function(e) {
         makeFocusable();
         var all = getFocusable();
         if (all.length > 0 && document.activeElement === document.body) {
-            // Focus the Watch Now hero button first
-            var hero = document.querySelector('.btn-hero-primary');
+            // Start on the main FLM TV card's Watch Live button
+            var hero = document.querySelector('.live-watch-btn') || document.querySelector('.btn-hero-primary');
             if (hero) {
                 hero.focus();
+                hero.scrollIntoView({ block: 'center' });
             } else {
                 all[0].focus();
             }
