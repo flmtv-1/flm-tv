@@ -17,10 +17,14 @@
   /* ---------- HERO: poster image + spotlights + sparkles ---------- */
   header.hero{position:relative;overflow:hidden;min-height:520px;display:flex;align-items:center;
     padding:90px 0 70px;text-align:center;border-bottom:1px solid var(--line);
-    background:
-      linear-gradient(180deg,rgba(11,10,15,.55) 0%,rgba(11,10,15,.75) 60%,var(--bg) 100%),
-      url('assets/images/creators-hero.jpg') center/cover no-repeat,
-      radial-gradient(ellipse at top,#3a1a40 0%,#1a0f22 45%,var(--bg) 80%);}
+    background:radial-gradient(ellipse at top,#3a1a40 0%,#1a0f22 45%,var(--bg) 80%);}
+  /* Slideshow behind the hero: images fade from one to the next */
+  .slides{position:absolute;inset:0;z-index:0}
+  .slides div{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.6s ease;transform:scale(1.04)}
+  .slides div.on{opacity:1;animation:drift 9s ease-out forwards}
+  @keyframes drift{from{transform:scale(1.04)}to{transform:scale(1.12)}}
+  .shade{position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(180deg,rgba(11,10,15,.55) 0%,rgba(11,10,15,.75) 60%,var(--bg) 100%)}
   header.hero .wrap{position:relative;z-index:3}
   .beam{position:absolute;top:-20%;width:38%;height:140%;z-index:1;pointer-events:none;
     background:linear-gradient(180deg,rgba(255,225,150,.30) 0%,rgba(255,215,0,.08) 55%,transparent 85%);
@@ -40,7 +44,7 @@
     font-weight:bold;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 0 22px rgba(240,212,140,.55);transition:transform .2s}
   .hero-cta:hover{transform:scale(1.05)}
   @media (max-width:640px){header.hero{min-height:420px;padding:70px 0 50px}.beam{width:70%}}
-  @media (prefers-reduced-motion:reduce){.beam,.sparkles i{animation:none}.sparkles i{opacity:.7}}
+  @media (prefers-reduced-motion:reduce){.beam,.sparkles i,.slides div.on{animation:none}.sparkles i{opacity:.7}}
   .eyebrow{font-family:Arial,Helvetica,sans-serif;letter-spacing:.25em;text-transform:uppercase;font-size:12px;color:var(--gold)}
   h1{font-size:clamp(34px,6vw,56px);margin:12px 0 8px;line-height:1.1}
   h1 span{color:var(--gold2);font-style:italic}
@@ -74,6 +78,7 @@
 <body>
 
 <header class="hero">
+  <div class="slides" id="slides"></div><div class="shade"></div>
   <div class="beam l"></div><div class="beam r"></div>
   <div class="sparkles" id="sparkles"></div>
   <div class="wrap">
@@ -236,6 +241,39 @@
 </footer>
 
 <script>
+  // ===== HERO SLIDESHOW =====
+  // To change the pictures, edit this list. Put the image files in assets/images/creators/
+  // (lowercase names, .jpg or .png). Any file that is missing is skipped automatically.
+  var SLIDES = [
+    'assets/images/creators-hero.jpg',
+    'assets/images/creators/flm-banner.jpg',
+    'assets/images/creators/on-set-crew.jpg',
+    'assets/images/creators/behind-the-scenes-1.jpg',
+    'assets/images/creators/behind-the-scenes-2.jpg'
+  ];
+  var SECONDS_PER_SLIDE = 6;
+
+  (function(){
+    var box=document.getElementById('slides'); if(!box) return;
+    var shown=[], i=0;
+    SLIDES.forEach(function(src){
+      var img=new Image();
+      img.onload=function(){
+        var d=document.createElement('div');
+        d.style.backgroundImage="url('"+src+"')";
+        box.appendChild(d); shown.push(d);
+        if(shown.length===1) d.classList.add('on');
+      };
+      img.src=src;
+    });
+    setInterval(function(){
+      if(shown.length<2) return;
+      shown[i].classList.remove('on');
+      i=(i+1)%shown.length;
+      shown[i].classList.add('on');
+    }, SECONDS_PER_SLIDE*1000);
+  })();
+
   // Twinkling sparkles scattered across the hero
   (function(){var box=document.getElementById('sparkles');if(!box)return;
     for(var i=0;i<45;i++){var d=document.createElement('i');
