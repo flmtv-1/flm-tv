@@ -35,13 +35,16 @@
         display: none;
     }
     .flm-cc-btn {
-        position: absolute; right: 20px; top: 92px; z-index: 21;
+        position: absolute; right: 20px; bottom: 72px; top: auto; z-index: 21;
+        opacity: 1; transition: opacity 0.5s ease;
         min-width: 52px; height: 36px; padding: 0 10px; border-radius: 8px;
         border: 2px solid #ffd700; background: rgba(0,0,0,0.65); color: #ffd700;
         font-family: 'Bebas Neue','Rajdhani',Arial,sans-serif; font-size: 1.05rem; letter-spacing: 1.5px;
         cursor: pointer; display: none; align-items: center; justify-content: center; gap: 6px;
     }
     .flm-cc-btn.on { background: #ffd700; color: #0a0f1a; }
+    /* fades out after a few seconds of no mouse/touch/key activity, comes back on movement */
+    .flm-cc-btn.idle { opacity: 0; pointer-events: none; }
     .flm-cc-btn:hover, .flm-cc-btn:focus { outline: none; box-shadow: 0 0 14px rgba(255,215,0,0.7); }
     /* keep the button in place when pressed (the site-wide focus style would move it) */
     .flm-cc-btn:focus, .flm-cc-btn:focus-visible, .flm-cc-btn:active {
@@ -49,7 +52,7 @@
         outline: 2px solid #ffd700 !important; outline-offset: 2px !important;
     }
     .flm-cc-btn .flm-cc-state { font-size: 0.7rem; letter-spacing: 1px; }
-    @media (max-width: 600px) { .flm-cc-btn { top: 64px; right: 10px; height: 32px; } }
+    @media (max-width: 600px) { .flm-cc-btn { bottom: 64px; top: auto; right: 10px; height: 32px; } }
     </style>
     <script>
     window.FLMCaptions = (function() {
@@ -92,6 +95,22 @@
             });
             paintButton();
 
+            // Fire TV: its own control bar already has a CC button, so hide this floating one there
+            var tvHasOwnCC = /AFT|FireTV|Silk/i.test(navigator.userAgent) && !!document.getElementById('fsBtnCC');
+
+            // Fade the button away after a few seconds of no activity; any movement/touch/key brings it back
+            var idleTimer = null;
+            function wake() {
+                btn.classList.remove('idle');
+                clearTimeout(idleTimer);
+                idleTimer = setTimeout(function() {
+                    if (document.activeElement !== btn) btn.classList.add('idle');
+                }, 4000);
+            }
+            ['mousemove', 'mousedown', 'touchstart', 'click'].forEach(function(ev) { container.addEventListener(ev, wake, { passive: true }); });
+            document.addEventListener('keydown', wake, true);
+            wake();
+
             function load() {
                 if (stopped) return;
                 var url = SOURCES[srcIndex] + '?t=' + Date.now();
@@ -103,7 +122,7 @@
                         // the helper PC's clock vs this viewer's clock
                         offset = d.now - (sent + got) / 2;
                         data = d; fails = 0;
-                        btn.style.display = 'flex';
+                        btn.style.display = tvHasOwnCC ? 'none' : 'flex';
                     })
                     .catch(function() {
                         fails++;
@@ -143,6 +162,9 @@
                 isOn: function() { return on; },
                 detach: function() {
                     stopped = true;
+                    clearTimeout(idleTimer);
+                    ['mousemove', 'mousedown', 'touchstart', 'click'].forEach(function(ev) { container.removeEventListener(ev, wake); });
+                    document.removeEventListener('keydown', wake, true);
                     clearInterval(loadTimer); clearInterval(drawTimer);
                     box.remove(); btn.remove();
                 }
@@ -454,7 +476,7 @@ html, body {
   .nav-logo { font-size: 18px; }
 }
 /* CC button sits at the top right of the picture on this page */
-#playerArea .flm-cc-btn { top: 16px; }
+/* (CC button now sits at the bottom right and fades when idle) */
 </style>
 </head>
 <body>
