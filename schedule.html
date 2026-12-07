@@ -81,6 +81,9 @@ button{font:inherit;cursor:pointer}
 .jump-btn.tz{appearance:auto;padding:5px 8px;max-width:230px;background:var(--purple);border-color:var(--purple);color:#fff}
 .jump-btn.tz option,.jump-btn.tz optgroup{color:#111;background:#fff}
 #coverDay small{line-height:0;font-family:'Archivo',Arial,sans-serif;font-size:17px;font-weight:900;letter-spacing:.12em;color:var(--red);margin-left:14px;vertical-align:8px}
+.fhint{margin-top:6px;display:inline-block;background:#fff4c2;border:1px solid #f0d36b;color:#5b4500;font-size:13px;font-weight:900;padding:5px 12px;border-radius:999px}
+.show-card .info-i{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-left:8px;border-radius:50%;background:#111;color:#fff;font-size:12px;font-weight:900;font-style:normal;vertical-align:1px;opacity:.35;transition:opacity .2s}
+.show-card:hover .info-i,.show-card:focus .info-i{opacity:1;background:var(--red)}
 .clock-display{margin-top:8px;font-size:12px;font-weight:700;color:var(--grey)}
 #scheduleWrap{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .date-sep{position:sticky;top:0;z-index:1;background:#111;color:#fff;padding:7px 18px;font-size:16px;letter-spacing:.08em}
@@ -96,6 +99,33 @@ button{font:inherit;cursor:pointer}
 .progress-bar-wrap{grid-column:1/-1;height:4px;background:#f5c2cb;border-radius:2px;overflow:hidden}
 .progress-bar-fill{height:100%;background:var(--red)}
 .error-msg{padding:40px 16px;text-align:center;font-size:16px;font-weight:700;color:var(--grey)}
+
+/* clickable shows */
+.show-card,.crow{cursor:pointer}
+.show-card:hover{background:#fafaf5}
+.show-card.live-now:hover{background:#ffe6ea}
+.crow:hover .n{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+
+/* ── show info popup ── */
+#infoModal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.78)}
+#infoModal.open{display:flex}
+.info{position:relative;width:min(860px,100%);max-height:calc(100vh - 40px);overflow:auto;display:flex;gap:26px;background:#fff;border-top:8px solid var(--red);padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.info-x{position:absolute;top:10px;right:12px;width:38px;height:38px;border:0;border-radius:50%;background:#111;color:#fff;font-size:20px;line-height:1}
+.info-x:hover,.info-x:focus{background:var(--red);outline:none}
+.info-poster{flex:none;width:250px;aspect-ratio:2/3;background:#111 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;text-align:center;padding:14px}
+.info-body{flex:1;min-width:0;display:flex;flex-direction:column}
+.info-when{font-size:13px;font-weight:900;letter-spacing:.12em;color:var(--red);text-transform:uppercase}
+.info-title{margin-top:6px;font-size:44px;line-height:1;padding-right:36px}
+.info-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.info-meta span{font-size:12px;font-weight:900;letter-spacing:.06em;padding:4px 9px;border-radius:4px;background:#f1f1ef;color:#3f3f46}
+.info-overview{margin-top:16px;font-size:16px;line-height:1.55;color:#27272a}
+.info-loading{margin-top:16px;color:var(--grey);font-weight:700}
+.info-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:20px}
+.info-btns a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:14px;font-weight:900;letter-spacing:.08em;padding:12px 20px;border-radius:999px}
+.info-btns .live{background:var(--red);color:#fff}
+.info-btns .demand{background:var(--purple);color:#fff}
+.info-btns a:hover,.info-btns a:focus{filter:brightness(1.15);outline:3px solid #ffd700;outline-offset:2px}
+@media(max-width:700px){.info{flex-direction:column;padding:20px}.info-poster{width:160px;margin:0 auto}.info-title{font-size:32px}}
 
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:50}
 .toast.show{opacity:1}
@@ -160,6 +190,7 @@ button{font:inherit;cursor:pointer}
   <section class="full">
     <div class="fhead">
       <h3 class="display">FULL <span>SCHEDULE</span></h3>
+      <div class="fhint">🎬 Click any show title to see movie info, poster &amp; where to watch</div>
       <div class="tools">
         <button class="jump-btn now" onclick="jumpToNow()">● On Now</button>
         <select class="jump-btn tz" id="tzSelect" aria-label="Time zone">
@@ -204,6 +235,21 @@ button{font:inherit;cursor:pointer}
 
 </div>
 <div class="toast" id="toast"></div>
+
+<!-- show info popup (opens when a show is clicked) -->
+<div id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+  <div class="info">
+    <button class="info-x" id="infoClose" aria-label="Close">✕</button>
+    <div class="info-poster" id="infoPoster"></div>
+    <div class="info-body">
+      <div class="info-when" id="infoWhen"></div>
+      <h2 class="info-title display" id="infoTitle"></h2>
+      <div class="info-meta" id="infoMeta"></div>
+      <p class="info-overview" id="infoOverview"></p>
+      <div class="info-btns" id="infoBtns"></div>
+    </div>
+  </div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
@@ -312,7 +358,7 @@ function renderCover(shows, now) {
   const items = shows.filter(e => e.end > now).slice(0, 14);
   list.innerHTML = items.map(e => {
     const on = e.start <= now;
-    return `<div class="crow${on ? ' on' : ''}" data-day="${shifted(e.start).getUTCDay()}">
+    return `<div class="crow${on ? ' on' : ''}" data-day="${shifted(e.start).getUTCDay()}" data-name="${esc(e.s.name || '')}" data-start="${+e.start}" data-cat="${catOf(e)}">
       <p class="t">${on ? '<span class="onnow"><i></i>ON NOW</span>' : ''}${DAY3[shifted(e.start).getUTCDay()]} ${fmt12(e.start)}</p>
       <p class="n">${esc(e.s.name || '')}</p></div>`;
   }).join('') || '<div class="crow"><p class="n">More great shows coming up!</p></div>';
@@ -352,9 +398,9 @@ function renderSchedule(force) {
     let sep = '';
     if (dayKey !== lastDay) { lastDay = dayKey; sep = `<div class="date-sep display">${DAYFULL[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}</div>`; }
     const live = e.start <= now && now < e.end, aired = e.end <= now, tag = tagOf(e);
-    return sep + `<div class="show-card${live ? ' live-now' : aired ? ' aired' : ''}" ${live ? 'id="live-now-card"' : ''} tabindex="0">
+    return sep + `<div class="show-card${live ? ' live-now' : aired ? ' aired' : ''}" ${live ? 'id="live-now-card"' : ''} tabindex="0" data-name="${esc(e.s.name || '')}" data-start="${+e.start}" data-end="${+e.end}" data-cat="${catOf(e)}">
       <span class="t">${fmt12(e.start)}</span>
-      <span class="n">${esc(e.s.name || '')}${tag ? `<span class="tag">${tag}</span>` : ''}</span>
+      <span class="n">${esc(e.s.name || '')}${tag ? `<span class="tag">${tag}</span>` : ''}<i class="info-i" title="Show info">i</i></span>
       ${live ? `<div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:${progressOf(e)}%"></div></div>` : ''}
     </div>`;
   }).join('');
@@ -443,6 +489,125 @@ document.getElementById('saveBtn').onclick = async () => {
   cover.setAttribute('style', old);
   document.body.style.overflow = '';
 };
+
+// ── SHOW INFO POPUP: poster + details from Jellyfin (TMDB if it's not in Jellyfin) ──
+const JF = { SERVER: 'https://flmtv.com/jellyfin', API_KEY: '62131ee22c0141c6b651be75a7444350', USER_ID: '2562494c1df24f8789cd0ad8a38a7bf4' };
+const TMDB_KEY = '34773a6e0f80645a5b07a1ee76ecc26b';
+const infoCache = {};
+let infoReturnFocus = null;
+
+// "Little Rascals (Choo Choo)" -> "Little Rascals", "Andy Griffith 2" -> "Andy Griffith", "The Addams Family (1991)" -> year 1991
+function cleanTitle(name) {
+  let n = String(name || '').trim(), year = null;
+  const y = n.match(/\((19|20)\d\d\)\s*$/);
+  if (y) { year = parseInt(y[0].slice(1, 5), 10); n = n.slice(0, y.index).trim(); }
+  n = n.replace(/\s*\((part|pt\.?)\s*\d+\)\s*$/i, '')
+       .replace(/\s*\([^)]*\)\s*$/, '')
+       .replace(/\s+(\d{1,2})$/, '')
+       .replace(/\s+\d+\s*$/, '').trim();
+  return { title: n || String(name || ''), year };
+}
+const norm = t => String(t || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, '');
+
+async function lookupShow(name) {
+  if (infoCache[name]) return infoCache[name];
+  const { title, year } = cleanTitle(name);
+  let found = null;
+  // 1) your own library in Jellyfin
+  try {
+    const url = `${JF.SERVER}/Users/${JF.USER_ID}/Items?searchTerm=${encodeURIComponent(title)}&Recursive=true&IncludeItemTypes=Movie,Series&Limit=12` +
+                `&Fields=Overview,Genres,OfficialRating,RunTimeTicks,ProductionYear,CommunityRating&api_key=${JF.API_KEY}`;
+    const items = ((await (await fetch(url)).json()).Items) || [];
+    const want = norm(title);
+    const best = items.find(i => norm(i.Name) === want && (!year || i.ProductionYear === year))
+              || items.find(i => norm(i.Name) === want)
+              || items.find(i => norm(i.Name).startsWith(want) || want.startsWith(norm(i.Name)));
+    if (best) found = {
+      title: best.Name, year: best.ProductionYear, rating: best.OfficialRating,
+      genres: (best.Genres || []).slice(0, 3), overview: best.Overview || '',
+      mins: best.RunTimeTicks ? Math.round(best.RunTimeTicks / 600000000) : 0,
+      type: best.Type === 'Series' ? 'TV SERIES' : 'MOVIE',
+      poster: best.ImageTags && best.ImageTags.Primary ? `${JF.SERVER}/Items/${best.Id}/Images/Primary?tag=${best.ImageTags.Primary}&maxWidth=500&quality=90&api_key=${JF.API_KEY}` : '',
+      watch: `movie-frame.html?id=${best.Id}`
+    };
+  } catch (e) {}
+  // 2) not in Jellyfin (or no picture): TMDB
+  if (!found || !found.poster) {
+    try {
+      const r = await (await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${TMDB_KEY}&query=${encodeURIComponent(title)}`)).json();
+      const want = norm(title);
+      const hits = (r.results || []).filter(h => h.media_type === 'movie' || h.media_type === 'tv');
+      const t = hits.find(h => norm(h.title || h.name) === want && (!year || String(h.release_date || h.first_air_date || '').startsWith(year))) ||
+                hits.find(h => norm(h.title || h.name) === want) || hits[0];
+      if (t) {
+        const tm = {
+          title: t.title || t.name, year: parseInt((t.release_date || t.first_air_date || '').slice(0, 4), 10) || null,
+          overview: t.overview || '', type: t.media_type === 'tv' ? 'TV SERIES' : 'MOVIE', genres: [], mins: 0,
+          poster: t.poster_path ? `https://image.tmdb.org/t/p/w500${t.poster_path}` : ''
+        };
+        found = found ? { ...found, poster: found.poster || tm.poster, overview: found.overview || tm.overview } : tm;
+      }
+    } catch (e) {}
+  }
+  infoCache[name] = found || { title: name, overview: '', genres: [] };
+  return infoCache[name];
+}
+
+async function openInfo(row) {
+  const name = row.dataset.name, start = new Date(+row.dataset.start), now = new Date();
+  const end = row.dataset.end ? new Date(+row.dataset.end) : null;
+  const on = start <= now && (!end || now < end) || row.classList.contains('on');
+  infoReturnFocus = row;
+  document.getElementById('infoWhen').textContent = on
+    ? `● On now on FLM TV · started ${fmt12(start)}`
+    : `On FLM TV · ${DAYFULL[shifted(start).getUTCDay()]} ${fmt12(start)} · ${zoneName()}`;
+  document.getElementById('infoTitle').textContent = name;
+  document.getElementById('infoMeta').innerHTML = '';
+  document.getElementById('infoOverview').innerHTML = '<span class="info-loading">Loading show details…</span>';
+  const poster = document.getElementById('infoPoster');
+  poster.style.backgroundImage = ''; poster.textContent = '';
+  document.getElementById('infoBtns').innerHTML = `<a class="live" href="live.html">▶ ${on ? 'WATCH NOW' : 'WATCH LIVE'}</a>`;
+  document.getElementById('infoModal').classList.add('open');
+  document.getElementById('infoClose').focus();
+
+  const d = await lookupShow(name);
+  if (document.getElementById('infoTitle').textContent !== name) return;   // closed / switched meanwhile
+  const meta = [d.type, d.year, d.rating, d.mins ? (d.mins >= 60 ? Math.floor(d.mins / 60) + 'H ' + (d.mins % 60) + 'M' : d.mins + ' MIN') : '', ...(d.genres || [])].filter(Boolean);
+  document.getElementById('infoMeta').innerHTML = meta.map(m => `<span>${esc(m)}</span>`).join('');
+  document.getElementById('infoOverview').textContent = d.overview || 'Tune in to FLM TV to watch.';
+  if (d.poster) { poster.style.backgroundImage = `url("${d.poster}")`; poster.textContent = ''; }
+  else { poster.innerHTML = '<span class="display">' + esc(name) + '</span>'; }
+  if (d.watch) document.getElementById('infoBtns').insertAdjacentHTML('beforeend', `<a class="demand" href="${d.watch}">▶ WATCH ON DEMAND</a>`);
+}
+function closeInfo() {
+  document.getElementById('infoModal').classList.remove('open');
+  document.getElementById('infoTitle').textContent = '';
+  if (infoReturnFocus && document.contains(infoReturnFocus)) infoReturnFocus.focus();
+}
+document.addEventListener('click', e => {
+  const row = e.target.closest('.show-card, .crow');
+  if (row && row.dataset.name) openInfo(row);
+});
+document.getElementById('infoClose').onclick = closeInfo;
+document.getElementById('infoModal').addEventListener('click', e => { if (e.target.id === 'infoModal') closeInfo(); });
+// keyboard / Fire TV remote: Enter opens a show, Back or Esc closes the popup (before the remote script sends you Home)
+window.addEventListener('keydown', e => {
+  const open = document.getElementById('infoModal').classList.contains('open');
+  if (open && (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack')) {
+    e.preventDefault(); e.stopImmediatePropagation(); closeInfo(); return;
+  }
+  if (open && /^Arrow/.test(e.key)) {
+    // keep the remote inside the popup
+    const f = [...document.querySelectorAll('#infoModal button, #infoModal a')];
+    const i = f.indexOf(document.activeElement);
+    const next = f[(i + ((e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : f.length - 1)) % f.length];
+    if (next) next.focus();
+    e.preventDefault(); e.stopImmediatePropagation(); return;
+  }
+  if (!open && e.key === 'Enter' && document.activeElement && document.activeElement.classList.contains('show-card')) {
+    e.preventDefault(); e.stopImmediatePropagation(); openInfo(document.activeElement);
+  }
+}, true);
 
 // ── TODAY'S SCHEDULE ──────────────────────────────────────────────
 // Updated: 2026-12-07 08:03
