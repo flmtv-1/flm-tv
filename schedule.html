@@ -77,7 +77,14 @@ button{font:inherit;cursor:pointer}
 .jump-btn,.ftab{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid #d4d4d8;background:#fff;color:#3f3f46}
 .jump-btn:hover,.ftab:hover{border-color:#111;color:#111}
 .ftab.active{background:#111;border-color:#111;color:#fff}
-.jump-btn.now{border-color:var(--red);color:var(--red)}
+.onnow-btn{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 18px;border-radius:12px;border:0;background:var(--red);color:#fff;text-decoration:none;font-size:18px;letter-spacing:.08em;text-transform:none;box-shadow:0 6px 18px rgba(228,0,43,.3);max-width:100%}
+.onnow-btn:hover,.onnow-btn:focus{background:var(--red-dark);color:#fff;outline:3px solid #ffd700;outline-offset:2px}
+.onnow-btn b{font-weight:900;letter-spacing:.12em;flex:none}
+.gdot{flex:none;width:16px;height:16px;border-radius:50%;background:#22C55E;border:2px solid #fff;box-shadow:0 0 0 0 rgba(34,197,94,.8);animation:gflash 1s ease-in-out infinite}
+@keyframes gflash{0%{opacity:1;box-shadow:0 0 0 0 rgba(34,197,94,.8)}50%{opacity:.25}100%{opacity:1;box-shadow:0 0 0 10px rgba(34,197,94,0)}}
+.onnow-show{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.onnow-watch{flex:none;background:#fff;color:var(--red);font-size:14px;font-weight:900;letter-spacing:.1em;padding:7px 14px;border-radius:999px}
+@media(max-width:600px){.onnow-btn{font-size:15px;gap:9px;padding:11px 13px}.onnow-watch{font-size:12px;padding:6px 10px}}
 .jump-btn.tz{appearance:auto;padding:5px 8px;max-width:230px;background:var(--purple);border-color:var(--purple);color:#fff}
 .jump-btn.tz option,.jump-btn.tz optgroup{color:#111;background:#fff}
 #coverDay small{line-height:0;font-family:'Archivo',Arial,sans-serif;font-size:17px;font-weight:900;letter-spacing:.12em;color:var(--red);margin-left:14px;vertical-align:8px}
@@ -190,9 +197,11 @@ button{font:inherit;cursor:pointer}
   <section class="full">
     <div class="fhead">
       <h3 class="display">FULL <span>SCHEDULE</span></h3>
+      <a class="jump-btn onnow-btn" id="onNowBtn" href="live.html" title="Watch FLM TV live now">
+        <span class="gdot"></span><b>ON NOW</b><span class="onnow-show" id="onNowShow"></span><span class="onnow-watch">▶ WATCH LIVE</span>
+      </a>
       <div class="fhint">🎬 Click any show title to see movie info, poster &amp; where to watch</div>
       <div class="tools">
-        <button class="jump-btn now" onclick="jumpToNow()">● On Now</button>
         <select class="jump-btn tz" id="tzSelect" aria-label="Time zone">
           <option value="">My Time</option>
           <optgroup label="USA">
@@ -386,6 +395,8 @@ function renderSchedule(force) {
   lastKey = key;
 
   renderCover(all, now);
+  const liveNow = all.find(e => e.start <= now && now < e.end);
+  document.getElementById('onNowShow').textContent = liveNow ? (liveNow.s.name || '') : 'FLM TV';
 
   const wrap = document.getElementById('scheduleWrap');
   const keep = wrap.scrollTop;
