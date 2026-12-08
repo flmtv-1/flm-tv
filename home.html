@@ -3549,14 +3549,16 @@
                     <span class="flm-ad-label">FEATURED CHANNELS</span>
                 </div>
                 <div class="fp-pair">
-                    <!-- FILAM TV — opens the FilAm TV channel page -->
-                    <a href="https://filamtv2.com/" class="fp-card fp-filam" title="FilAm TV">
+                    <!-- FILAM TV — plays FilAm TV's 24/7 channel (muted) and opens its live page on FilAmTV2.com -->
+                    <a href="https://filamtv2.com/live.html" class="fp-card fp-filam" id="fpFilamCard" title="FilAm TV Live">
                         <div class="fp-filam-fill"></div>
+                        <video class="fp-filam-video" id="fpFilamVideo" muted playsinline autoplay preload="none" aria-hidden="true"></video>
                         <img src="assets/images/FilAm.png" class="fp-filam-logo" alt="FilAm TV" onerror="this.style.display='none'">
+                        <span class="fp-live-pill"><span class="dot"></span>LIVE</span>
                         <div class="fp-shade"></div>
                         <div class="fp-text">
                             <div class="fp-title">FILAM TV</div>
-                            <div class="fp-sub">ENTER FILAMTV2.COM &#8599;</div>
+                            <div class="fp-sub">WATCH LIVE ON FILAMTV2.COM &#8599;</div>
                         </div>
                     </a>
                     <!-- KIDS CORNER -->
@@ -3637,7 +3639,57 @@
                 .fp-kids-img { top:7%; width:42%; }
             }
             .is-firestick .fp-pair { grid-column:1 / 2; }
+            /* FilAm TV card: live preview of FilAm TV's 24/7 channel */
+            .fp-filam-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; opacity:0; transition:opacity 1s; }
+            .fp-filam.playing .fp-filam-video { opacity:1; }
+            .fp-filam.playing .fp-filam-fill { opacity:0; }
+            .fp-filam-logo { transition:all 0.6s ease; }
+            .fp-filam.playing .fp-filam-logo { top:8px; left:auto; right:8px; width:34%; height:auto; z-index:2; }
+            .fp-live-pill { position:absolute; top:8px; left:8px; z-index:3; display:inline-flex; align-items:center; gap:4px;
+                background:#D7182A; color:#fff; font-family:'Bebas Neue','Rajdhani',sans-serif; font-size:0.72rem; letter-spacing:1.5px;
+                padding:2px 8px 1px; border-radius:999px; }
+            .fp-live-pill .dot { width:6px; height:6px; border-radius:50%; background:#fff; animation:liveDot 1.2s ease-in-out infinite; }
+            @keyframes liveDot{0%,100%{opacity:1}50%{opacity:0.2}}
             </style>
+            <script>
+            // FilAm TV card: play FilAm TV's 24/7 channel (ErsatzTV channel 2, through Caddy), muted,
+            // only while the card is on screen. Skipped on the Firestick to keep the home page smooth.
+            (function () {
+                var URL = 'https://flmtv26.duckdns.org/iptv/channel/2.m3u8';
+                var card = document.getElementById('fpFilamCard'), v = document.getElementById('fpFilamVideo');
+                if (!card || !v || /AFT|FireTV|Silk/i.test(navigator.userAgent) ||
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                var hls = null, started = false, visible = false, tries = 0;
+                v.addEventListener('playing', function () { card.classList.add('playing'); });
+                function boot() {
+                    if (v.canPlayType('application/vnd.apple.mpegurl')) { v.src = URL; v.play().catch(function () {}); return; }
+                    if (typeof Hls === 'undefined' || !Hls.isSupported()) return;
+                    hls = new Hls({ maxBufferLength: 10, capLevelToPlayerSize: true });
+                    hls.loadSource(URL);
+                    hls.attachMedia(v);
+                    hls.on(Hls.Events.MANIFEST_PARSED, function () { if (visible) v.play().catch(function () {}); });
+                    hls.on(Hls.Events.ERROR, function (e, d) {
+                        if (!d.fatal) return;
+                        hls.destroy(); hls = null; card.classList.remove('playing');
+                        if (tries++ < 3) setTimeout(boot, 6000);   // the channel can take a few seconds to wake up
+                    });
+                }
+                function start() {
+                    if (started) { if (v.paused) v.play().catch(function () {}); return; }
+                    started = true; boot();
+                }
+                function pause() { if (!v.paused) v.pause(); }
+                function watch() {
+                    new IntersectionObserver(function (es) {
+                        visible = es[0].isIntersecting;
+                        if (visible && !document.hidden) start(); else pause();
+                    }, { threshold: 0.3 }).observe(card);
+                    document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else if (visible) start(); });
+                }
+                // hls.js loads further down this page, so wait for the page to finish loading
+                if (document.readyState === 'complete') watch(); else window.addEventListener('load', watch);
+            })();
+            </script>
 
         </div><!-- /.lsc-row -->
 

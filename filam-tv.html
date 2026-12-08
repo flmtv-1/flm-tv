@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FilAm TV filam-tv.html · VERSION 2026-12-04 DOOR · welcome page on FLM that sends viewers to FilAmTV2.com · Originals on top, Filipino movies & series in poster rows below -->
+<!-- FilAm TV filam-tv.html · VERSION 2026-12-07 DOOR · live FilAm TV card · welcome page on FLM that sends viewers to FilAmTV2.com · Originals on top, Filipino movies & series in poster rows below -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -324,6 +324,19 @@ img { display: block; max-width: 100%; }
 .door-tag { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--sun); margin-bottom: 6px; }
 .door-title { font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.1; }
 .door-sub { margin-top: 6px; color: var(--mist); font-size: 15px; line-height: 1.45; }
+/* Live door card: plays FilAm TV's 24/7 channel, muted, while on screen */
+.door-card.d3 .door-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s; z-index: 0; }
+.door-card.d3 .door-video.on { opacity: 1; }
+.door-card.d3::after { content: ''; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(0deg, rgba(7,11,31,0.94) 0%, rgba(7,11,31,0.4) 55%, rgba(7,11,31,0.1) 100%); }
+.door-card.d3 > div { position: relative; z-index: 2; }
+.door-card.d3 .big-icon { z-index: 2; }
+.door-card.d3.playing .big-icon { display: none; }
+.door-live-pill { position: absolute; top: 14px; left: 14px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
+  background: var(--red); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; padding: 4px 11px; border-radius: 999px; }
+.door-live-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+.btn .live-dot { width: 9px; height: 9px; border-radius: 50%; background: #ff3b4f; animation: pulse 1.2s ease-in-out infinite; }
 .door-cta { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 .door-cta .note { color: var(--mist); font-size: 15px; }
 
@@ -426,6 +439,7 @@ img { display: block; max-width: 100%; }
     <p class="tagline">Our sister station, now streaming on FilAmTV2.com. For Fil-Ams. By Fil-Ams. On FreeTV. Shows made in our community, from Manila memories to Las Vegas nights.</p>
     <div class="hero-actions">
       <a class="btn btn-sun" href="https://filamtv2.com/"><i class="fas fa-play"></i> Watch on FilAmTV2.com</a>
+      <a class="btn btn-ghost" href="https://filamtv2.com/live.html"><span class="live-dot"></span> Watch FilAm TV live</a>
       <a class="btn btn-ghost" href="#about">What's on FilAm TV</a>
     </div>
     <div class="now-playing" id="newestNote"></div>
@@ -451,11 +465,15 @@ img { display: block; max-width: 100%; }
         <div class="door-title">Pinoy classics &amp; new favorites</div>
         <div class="door-sub">Romances, dramas, comedies and Tagalog series.</div>
       </a>
-      <a class="door-card d3" href="https://filamtv2.com/#more">
+      <a class="door-card d3" id="filamLiveDoor" href="https://filamtv2.com/live.html">
+        <video class="door-video" id="filamLiveDoorVideo" muted playsinline autoplay preload="none" aria-hidden="true"></video>
+        <span class="door-live-pill"><span class="dot"></span> LIVE</span>
         <i class="fas fa-tower-broadcast big-icon"></i>
-        <div class="door-tag">Live</div>
-        <div class="door-title">Live TV, all day</div>
-        <div class="door-sub">Live channels from around the world, plus FLM TV live.</div>
+        <div>
+          <div class="door-tag">On now · 24/7</div>
+          <div class="door-title">FilAm TV Live</div>
+          <div class="door-sub">Our stories, on all day. Tune in anytime.</div>
+        </div>
       </a>
     </div>
 
@@ -951,6 +969,42 @@ img { display: block; max-width: 100%; }
   }
 
   hero.start();   // door page: just the background clips; the shows live on FilAmTV2.com
+
+  // ── FilAm TV Live card: plays the 24/7 channel muted while it's on screen ──
+  const FILAM_STREAM_URL = 'https://flmtv26.duckdns.org/iptv/channel/2.m3u8';   // ErsatzTV channel 2, through Caddy
+  (function filamLiveDoor() {
+    const card = $('filamLiveDoor'), v = $('filamLiveDoorVideo');
+    if (!card || !v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let hls = null, started = false, visible = false, tries = 0;
+    v.addEventListener('playing', () => { v.classList.add('on'); card.classList.add('playing'); });
+    function boot() {
+      if (v.canPlayType('application/vnd.apple.mpegurl')) { v.src = FILAM_STREAM_URL; v.play().catch(() => {}); return; }
+      const go = () => {
+        if (!window.Hls || !Hls.isSupported()) return;
+        hls = new Hls({ maxBufferLength: 10, capLevelToPlayerSize: true });
+        hls.loadSource(FILAM_STREAM_URL);
+        hls.attachMedia(v);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => { if (visible) v.play().catch(() => {}); });
+        hls.on(Hls.Events.ERROR, (e, d) => {
+          if (!d.fatal) return;
+          hls.destroy(); hls = null; v.classList.remove('on'); card.classList.remove('playing');
+          if (tries++ < 3) setTimeout(boot, 6000);   // the channel can take a few seconds to wake up
+        });
+      };
+      if (window.Hls) { go(); return; }
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
+      s.onload = go;
+      document.head.appendChild(s);
+    }
+    function start() { if (started) { if (v.paused) v.play().catch(() => {}); return; } started = true; boot(); }
+    function pause() { if (!v.paused) v.pause(); }
+    new IntersectionObserver(es => {
+      visible = es[0].isIntersecting;
+      if (visible && !document.hidden) start(); else pause();
+    }, { threshold: 0.3 }).observe(card);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (visible) start(); });
+  })();
 </script>
 
 <script>
