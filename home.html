@@ -3437,7 +3437,7 @@
             <div class="event-cards-col">
 
                 <!-- TOP: two featured channels side by side (temporary while the gala is coming up) -->
-                <div class="ec-pair ec-single">
+                <div class="ec-pair ec-puzzle">
                 <!-- DOLLY PARTON TRIBUTE CHANNEL CARD -->
                     <div onclick="openDollyPartonCard()" class="mu-event-card" style="text-decoration:none;cursor:pointer;">
                                         <img src="assets/images/dolly-parton-banner.webp"
@@ -3455,6 +3455,18 @@
                     </div>
                 </div>
 
+                <!-- FILAM TV (Dec 2026: moved here, wide, next to Dolly: puzzle look) — plays FilAm TV's 24/7 channel (muted) and opens its live page on FilAmTV2.com -->
+                    <a href="https://filamtv2.com/live.html" class="fp-card fp-filam" id="fpFilamCard" title="FilAm TV Live">
+                        <div class="fp-filam-fill"></div>
+                        <video class="fp-filam-video" id="fpFilamVideo" muted playsinline autoplay preload="none" aria-hidden="true"></video>
+                        <img src="assets/images/FilAm.png" class="fp-filam-logo" alt="FilAm TV" onerror="this.style.display='none'">
+                        <span class="fp-live-pill"><span class="dot"></span>LIVE</span>
+                        <div class="fp-shade"></div>
+                        <div class="fp-text">
+                            <div class="fp-title">FILAM TV</div>
+                            <div class="fp-sub">WATCH LIVE ON FILAMTV2.COM &#8599;</div>
+                        </div>
+                    </a>
                 </div>
 
                 <!-- MICHAEL JACKSON'S MOONWALKER FEATURED CARD (wide spot) (plays a muted preview; click to watch) -->
@@ -3548,19 +3560,7 @@
                 <div class="flm-ad-header">
                     <span class="flm-ad-label">FEATURED CHANNELS</span>
                 </div>
-                <div class="fp-pair">
-                    <!-- FILAM TV — plays FilAm TV's 24/7 channel (muted) and opens its live page on FilAmTV2.com -->
-                    <a href="https://filamtv2.com/live.html" class="fp-card fp-filam" id="fpFilamCard" title="FilAm TV Live">
-                        <div class="fp-filam-fill"></div>
-                        <video class="fp-filam-video" id="fpFilamVideo" muted playsinline autoplay preload="none" aria-hidden="true"></video>
-                        <img src="assets/images/FilAm.png" class="fp-filam-logo" alt="FilAm TV" onerror="this.style.display='none'">
-                        <span class="fp-live-pill"><span class="dot"></span>LIVE</span>
-                        <div class="fp-shade"></div>
-                        <div class="fp-text">
-                            <div class="fp-title">FILAM TV</div>
-                            <div class="fp-sub">WATCH LIVE ON FILAMTV2.COM &#8599;</div>
-                        </div>
-                    </a>
+                <div class="fp-pair fp-single">
                     <!-- KIDS CORNER -->
                     <a href="kids-corner.html" class="fp-card fp-kids" title="Kids Corner">
                         <img src="assets/images/kids-avatar.png" class="fp-kids-img" alt="Kids Corner" onerror="this.style.display='none'">
@@ -3650,6 +3650,24 @@
                 padding:2px 8px 1px; border-radius:999px; }
             .fp-live-pill .dot { width:6px; height:6px; border-radius:50%; background:#fff; animation:liveDot 1.2s ease-in-out infinite; }
             @keyframes liveDot{0%,100%{opacity:1}50%{opacity:0.2}}
+            /* Dec 2026 PUZZLE: narrow Dolly + wide FilAm TV share the top row; Kids Corner gets the right column's top spot */
+            .ec-pair.ec-puzzle { grid-template-columns: 38fr 62fr; aspect-ratio: 460 / 171; }
+            .ec-pair.ec-puzzle > .mu-event-card, .ec-pair.ec-puzzle > .fp-card { aspect-ratio: auto; height: 100%; }
+            .ec-puzzle .fp-filam { border-radius: 14px; }
+            .ec-puzzle .fp-filam-logo { left: 18%; right: 18%; width: 64%; top: 8%; height: 58%; }
+            .ec-puzzle .fp-filam.playing .fp-filam-logo { top: 10px; left: auto; right: 10px; width: 24%; height: auto; }
+            .ec-puzzle .fp-title { font-size: 1.35rem; }
+            .ec-puzzle .fp-sub { font-size: 0.8rem; margin-top: 4px; }
+            .ec-puzzle .fp-text { padding: 10px 14px; }
+            .fp-pair.fp-single { grid-template-columns: 1fr; }
+            .fp-pair.fp-single .fp-card { aspect-ratio: 2 / 1; }
+            .fp-pair.fp-single .fp-kids-img { top: 8%; width: auto; height: 60%; }
+            @media (max-width: 768px) {
+                .ec-pair.ec-puzzle { aspect-ratio: auto; grid-template-columns: 1fr; }
+                .ec-pair.ec-puzzle > .mu-event-card, .ec-pair.ec-puzzle > .fp-card { aspect-ratio: 460 / 171; height: auto; }
+                .fp-pair.fp-single .fp-card { aspect-ratio: 16 / 7; }
+            }
+            .is-firestick .ec-pair.ec-puzzle > .mu-event-card, .is-firestick .ec-pair.ec-puzzle > .fp-card { aspect-ratio: 460 / 171 !important; height: auto !important; }
             </style>
             <script>
             // FilAm TV card: play FilAm TV's 24/7 channel (ErsatzTV channel 2, through Caddy), muted,
