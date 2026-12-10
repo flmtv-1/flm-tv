@@ -1,10 +1,19 @@
 <!DOCTYPE html>
+<!-- FLM TV live.html · 2026-12-10: yellow CC button never shows on Firestick/TV (control bar has CC), fades after 3s everywhere else -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" id="flmViewportMeta">
 <script>
+  // One check for "this is a TV" (Firestick / Fire TV app / other TV browsers), used everywhere on this page.
+  // Also catches the FLM TV Fire TV app if its browser doesn't say "AFT": an Android screen with no touch.
+  window.flmIsTV = function () {
+    var ua = navigator.userAgent || '';
+    return /AFT|FireTV|Fire TV|Silk|AmazonWebAppPlatform|Android TV|GoogleTV|SMART-TV|SmartTV|Tizen|Web0S|BRAVIA/i.test(ua) ||
+           (/Android/i.test(ua) && !/Mobile/i.test(ua) && (navigator.maxTouchPoints || 0) === 0);
+  };
   // Fire TV viewport fix — real Firestick viewport is 960x540 CSS px, DPR=4
+  if (window.flmIsTV()) document.documentElement.classList.add('flm-tv-view');
   if (/AFT|FireTV|Silk/i.test(navigator.userAgent)) {
     var flmVp = document.getElementById('flmViewportMeta');
     if (flmVp) flmVp.setAttribute('content', 'width=960, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
@@ -51,6 +60,7 @@
         position: absolute !important; transform: none !important; z-index: 21 !important;
         outline: 2px solid #ffd700 !important; outline-offset: 2px !important;
     }
+    .flm-tv-view .flm-cc-btn { display: none !important; }
     .flm-cc-btn .flm-cc-state { font-size: 0.7rem; letter-spacing: 1px; }
     @media (max-width: 600px) { .flm-cc-btn { bottom: 64px; top: auto; right: 10px; height: 32px; } }
     </style>
@@ -95,17 +105,21 @@
             });
             paintButton();
 
-            // Fire TV: its own control bar already has a CC button, so hide this floating one there
-            var tvHasOwnCC = /AFT|FireTV|Silk/i.test(navigator.userAgent) && !!document.getElementById('fsBtnCC');
+            // TV (Firestick / Fire TV app): its own control bar already has a CC button,
+            // so the floating yellow one is never shown there and can't be landed on with the remote.
+            var tvHasOwnCC = window.flmIsTV ? window.flmIsTV() : /AFT|FireTV|Silk/i.test(navigator.userAgent);
+            if (tvHasOwnCC) { btn.tabIndex = -1; btn.setAttribute('aria-hidden', 'true'); }
 
             // Fade the button away after a few seconds of no activity; any movement/touch/key brings it back
             var idleTimer = null;
             function wake() {
                 btn.classList.remove('idle');
                 clearTimeout(idleTimer);
+                // vanish after 3 seconds, even if it was the last thing clicked
                 idleTimer = setTimeout(function() {
-                    if (document.activeElement !== btn) btn.classList.add('idle');
-                }, 4000);
+                    if (document.activeElement === btn) btn.blur();
+                    btn.classList.add('idle');
+                }, 3000);
             }
             ['mousemove', 'mousedown', 'touchstart', 'click'].forEach(function(ev) { container.addEventListener(ev, wake, { passive: true }); });
             document.addEventListener('keydown', wake, true);
@@ -534,7 +548,7 @@ html, body {
 
     <script>
     window.addEventListener('load', function() {
-        if (!/AFT|FireTV|Silk/i.test(navigator.userAgent)) return;
+        if (!(window.flmIsTV ? window.flmIsTV() : /AFT|FireTV|Silk/i.test(navigator.userAgent))) return;
 
         var vid  = document.getElementById('liveVideo');
         var ctrl = document.getElementById('fsControls');
