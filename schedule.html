@@ -400,7 +400,7 @@ function renderSchedule(force) {
 
   const wrap = document.getElementById('scheduleWrap');
   const keep = wrap.scrollTop;
-  const items = all.filter(passesFilter);
+  const items = all.filter(passesFilter).filter(e => e.end > now); // past shows are hidden
   if (!items.length) { wrap.innerHTML = '<div class="error-msg">No shows here yet. Check back soon!</div>'; return; }
   let lastDay = '';
   wrap.innerHTML = items.map(e => {
@@ -621,7 +621,7 @@ window.addEventListener('keydown', e => {
 }, true);
 
 // ── TODAY'S SCHEDULE ──────────────────────────────────────────────
-// Updated: 2026-12-11 13:27
+// Updated: 2026-12-11 14:11
 const TODAY_SCHEDULE = [
   {t:"00:44",n:"The Lord of the Rings",d:14132,cat:"movie",date:"2026-12-11"},
   {t:"04:40",n:"Avatar",d:11557,cat:"movie",date:"2026-12-11"},
