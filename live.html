@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <!-- FLM TV live.html · 2026-12-10: yellow CC button never shows on Firestick/TV (control bar has CC), fades after 3s everywhere else -->
+<!-- 2026-12-11: phone view rebuilt — page scrolls, video sized 16:9, swipeable button bar under the video (phones only, never on TV);
+     steadier stream: bigger buffer, auto-recovery from hiccups, muted autoplay fallback on phones -->
+
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -24,7 +27,7 @@
 <link rel="icon" type="image/png" href="assets/logos/flm-logo.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@500;700&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <!--  FLM TV LIVE CAPTIONS: CC on/off button for the live player     -->
     <!--  Reads captions.json that the caption helper saves next to the  -->
@@ -491,6 +494,67 @@ html, body {
 }
 /* CC button sits at the top right of the picture on this page */
 /* (CC button now sits at the bottom right and fades when idle) */
+
+/* ── PHONE BUTTON BAR (swipe left/right, like the home page rows) ── */
+.flm-mbar { display: none; }
+.flm-mbtn {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 42px; padding: 0 16px;
+  border-radius: 22px;
+  border: 1px solid rgba(201,168,76,0.55);
+  background: rgba(201,168,76,0.1);
+  color: var(--gold);
+  font: 700 13px Arial, sans-serif; letter-spacing: 1px;
+  text-decoration: none; white-space: nowrap;
+  cursor: pointer; scroll-snap-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+.flm-mbtn i { font-size: 14px; }
+.flm-mbtn:active { transform: scale(0.96); }
+.flm-mbtn.on { background: var(--gold); color: #000; border-color: var(--gold); }
+.flm-mbtn.alert { background: var(--red); color: #fff; border-color: var(--red); animation: mbPulse 1.6s ease-in-out infinite; }
+@keyframes mbPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(192,39,45,0.6); } 50% { box-shadow: 0 0 0 6px rgba(192,39,45,0); } }
+
+/* ── PHONE VIEW ── */
+@media (max-width: 768px) {
+  html, body { height: auto; overflow-x: hidden; overflow-y: auto; }
+  .app { display: block; height: auto; }
+
+  .topnav {
+    position: sticky; top: 0;
+    height: 50px; padding: 0 12px;
+  }
+  .nav-left { gap: 10px; }
+  .nav-right { display: none; }            /* channel name + Fullscreen moved into the button bar */
+  .back-btn { padding: 6px 10px; font-size: 11px; white-space: nowrap; }
+  .nav-logo { font-size: 18px; letter-spacing: 2px; }
+
+  .player-area { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+
+  .flm-mbar {
+    display: flex; gap: 8px;
+    padding: 10px 40px 10px 12px;
+    overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    background: var(--dark);
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+    /* soft fade on the right edge tells people "swipe for more" */
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+            mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .flm-mbar::-webkit-scrollbar { display: none; }
+
+  .sidebar { max-height: none; overflow: visible; border-top: none; }
+  .stations-btn-wrap { margin-top: 0; }
+
+  /* the bar has a CC button that never fades, so the floating one is only used in full screen */
+  .player-area:not(:fullscreen) .flm-cc-btn { display: none !important; }
+}
+/* never on Firestick / TV — they keep their own remote control bar */
+.flm-tv-view .flm-mbar { display: none !important; }
 </style>
 </head>
 <body>
@@ -655,6 +719,17 @@ html, body {
     </div>
   </div>
 
+  <!-- PHONE BUTTON BAR — swipe left/right; hidden on computers and TVs -->
+  <nav class="flm-mbar" id="flmMobileBar" aria-label="Player buttons">
+    <a href="home.html" class="flm-mbtn"><i class="fas fa-house"></i> Home</a>
+    <button type="button" class="flm-mbtn" id="mbSound"><i class="fas fa-volume-high"></i> <span>Sound On</span></button>
+    <button type="button" class="flm-mbtn" id="mbFS"><i class="fas fa-expand"></i> Full Screen</button>
+    <button type="button" class="flm-mbtn" id="mbCC"><i class="fas fa-closed-captioning"></i> <span>CC Off</span></button>
+    <a href="schedule.html" class="flm-mbtn"><i class="fas fa-calendar-day"></i> Schedule</a>
+    <a href="live-stations.html" class="flm-mbtn"><i class="fas fa-tv"></i> TV Stations</a>
+    <button type="button" class="flm-mbtn" onclick="liveAdClick()"><i class="fas fa-shirt"></i> SheBoujay</button>
+  </nav>
+
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
 
@@ -719,6 +794,14 @@ const video = document.getElementById('liveVideo');
 const loadingOverlay = document.getElementById('loadingOverlay');
 const errorOverlay = document.getElementById('errorOverlay');
 
+// Phones block autoplay with sound: start muted instead of sitting on a black screen.
+// The red "Tap for Sound" button in the bar turns the sound on. (Not used on TVs.)
+function flmAutoplayFallback() {
+  if (window.flmIsTV && window.flmIsTV()) return;
+  video.muted = true;
+  video.play().catch(() => {});
+}
+
 function initStream() {
   errorOverlay.classList.remove('show');
   loadingOverlay.classList.remove('hidden');
@@ -727,28 +810,46 @@ function initStream() {
   const timeout = setTimeout(() => loadingOverlay.classList.add('hidden'), 6000);
 
   if (typeof Hls !== 'undefined' && Hls.isSupported()) {
-    const hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+    if (window._flmHls) { try { window._flmHls.destroy(); } catch (e) {} }   // Retry button: don't stack players
+    // Steadier live playback: stay a little further behind live so short hiccups don't freeze the picture
+    const hls = new Hls({
+      enableWorker: true,
+      lowLatencyMode: false,
+      liveSyncDurationCount: 4,
+      liveMaxLatencyDurationCount: 12,
+      maxBufferLength: 30,
+      backBufferLength: 30,
+      manifestLoadingMaxRetry: 6,
+      levelLoadingMaxRetry: 6,
+      fragLoadingMaxRetry: 6
+    });
     window._flmHls = hls;
     hls.loadSource(STREAM_URL);
     hls.attachMedia(video);
     hls.on(Hls.Events.MANIFEST_PARSED, () => {
       clearTimeout(timeout);
       loadingOverlay.classList.add('hidden');
-      video.play().catch(() => {});
+      video.play().catch(flmAutoplayFallback);
     });
+    // Try to fix problems quietly before showing "Stream temporarily unavailable"
+    let recoveries = 0, firstRecovery = 0;
     hls.on(Hls.Events.ERROR, (e, data) => {
-      if (data.fatal) {
-        clearTimeout(timeout);
-        loadingOverlay.classList.add('hidden');
-        errorOverlay.classList.add('show');
-      }
+      if (!data.fatal) return;
+      const now = Date.now();
+      if (now - firstRecovery > 60000) { recoveries = 0; firstRecovery = now; }
+      recoveries++;
+      if (recoveries <= 5 && data.type === Hls.ErrorTypes.NETWORK_ERROR) { hls.startLoad(); return; }
+      if (recoveries <= 5 && data.type === Hls.ErrorTypes.MEDIA_ERROR)   { hls.recoverMediaError(); return; }
+      clearTimeout(timeout);
+      loadingOverlay.classList.add('hidden');
+      errorOverlay.classList.add('show');
     });
   } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
     video.src = STREAM_URL;
     video.addEventListener('loadedmetadata', () => {
       clearTimeout(timeout);
       loadingOverlay.classList.add('hidden');
-      video.play().catch(() => {});
+      video.play().catch(flmAutoplayFallback);
     }, { once: true });
     video.addEventListener('error', () => {
       clearTimeout(timeout);
@@ -828,6 +929,65 @@ initStream();
 window._flmCC = window.FLMCaptions
   ? FLMCaptions.attach(video, document.getElementById('playerArea'), function() { return window._flmHls || null; })
   : null;
+
+// ── PHONE BUTTON BAR wiring (does nothing on Firestick / TV) ──
+(function () {
+  if (window.flmIsTV && window.flmIsTV()) return;
+  var bar = document.getElementById('flmMobileBar');
+  if (!bar) return;
+  var pa = document.getElementById('playerArea');
+
+  // Sound
+  var snd = document.getElementById('mbSound');
+  function paintSound() {
+    var off = video.muted || video.volume === 0;
+    snd.classList.toggle('alert', off);
+    snd.querySelector('i').className = off ? 'fas fa-volume-xmark' : 'fas fa-volume-high';
+    snd.querySelector('span').textContent = off ? 'Tap for Sound' : 'Sound On';
+  }
+  snd.addEventListener('click', function () {
+    video.muted = !video.muted;
+    if (!video.muted && video.volume === 0) video.volume = 1;
+    if (video.paused) video.play().catch(function () {});
+    paintSound();
+  });
+  video.addEventListener('volumechange', paintSound);
+  paintSound();
+
+  // Full screen — iPhone can only make the video itself full screen
+  document.getElementById('mbFS').addEventListener('click', function () {
+    var req = pa.requestFullscreen || pa.webkitRequestFullscreen;
+    if (req) {
+      var p = req.call(pa);
+      if (p && p.then) p.then(function () {
+        try { screen.orientation.lock('landscape').catch(function () {}); } catch (e) {}
+      }).catch(function () {});
+    } else if (video.webkitEnterFullscreen) {
+      video.webkitEnterFullscreen();
+    }
+  });
+  function unlockTurn() {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      try { screen.orientation.unlock(); } catch (e) {}
+    }
+  }
+  document.addEventListener('fullscreenchange', unlockTurn);
+  document.addEventListener('webkitfullscreenchange', unlockTurn);
+
+  // Captions on / off
+  var cc = document.getElementById('mbCC');
+  if (!window._flmCC) { cc.style.display = 'none'; }
+  else {
+    var paintCC = function () {
+      var on = window._flmCC.isOn();
+      cc.classList.toggle('on', on);
+      cc.querySelector('span').textContent = on ? 'CC On' : 'CC Off';
+    };
+    cc.addEventListener('click', function () { window._flmCC.toggle(); paintCC(); });
+    setInterval(paintCC, 1000);   // stays in step with the CC button used in full screen
+    paintCC();
+  }
+})();
 </script>
 <script>
 (function(){
