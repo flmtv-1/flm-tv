@@ -25,6 +25,50 @@
             var flmTvSafe = document.createElement('style');
             flmTvSafe.textContent = 'html.is-firestick body{padding:18px 30px 24px !important;} html.is-firestick .header{top:18px !important;}';
             document.head.appendChild(flmTvSafe);
+
+            // ── 2026-12-11 QUICK FIX: steadier remote navigation on the Firestick ──
+            // 1) Every scroll is instant (no gliding). Smooth scrolling + focus jumps = the shaky feeling.
+            (function () {
+                function noSmooth(o) { return (o && typeof o === 'object') ? Object.assign({}, o, { behavior: 'auto' }) : o; }
+                var siv = Element.prototype.scrollIntoView;
+                Element.prototype.scrollIntoView = function (o) { return siv.call(this, noSmooth(o)); };
+                ['scrollTo', 'scrollBy'].forEach(function (m) {
+                    var w = window[m], e = Element.prototype[m];
+                    window[m] = function (a, b) { return (a && typeof a === 'object') ? w.call(window, noSmooth(a)) : w.apply(window, arguments); };
+                    if (e) Element.prototype[m] = function (a, b) { return (a && typeof a === 'object') ? e.call(this, noSmooth(a)) : e.apply(this, arguments); };
+                });
+            })();
+            // 2) No growing, gliding or flashing: the selected item just gets the gold ring, instantly.
+            //    The red ticker is hidden on the Firestick.
+            var flmTvCalm = document.createElement('style');
+            flmTvCalm.textContent =
+                'html.is-firestick{scroll-behavior:auto !important;}' +
+                'html.is-firestick *{transition:none !important;}' +
+                'html.is-firestick *{animation:none !important;}' +
+                'html.is-firestick #flmOffAirTicker{display:none !important;}' +
+                'html.is-firestick .content-card:focus,html.is-firestick .movie-card:focus,html.is-firestick .live-channel-card:focus,' +
+                'html.is-firestick .category-nav-item:focus,html.is-firestick .mu-event-card:focus,html.is-firestick .fp-card:focus,' +
+                'html.is-firestick .btn:focus,html.is-firestick .view-all-btn:focus,html.is-firestick .live-watch-btn:focus,' +
+                'html.is-firestick .live-guide-btn:focus,html.is-firestick .flm-guide-btn:focus,html.is-firestick .trailer-btn:focus,' +
+                'html.is-firestick .btn-hero-primary:focus,html.is-firestick .btn-icon:focus,html.is-firestick .btn-icon-text:focus,' +
+                'html.is-firestick .wtv-card:focus,html.is-firestick .wtv-chip:focus,html.is-firestick .zj-home-card:focus,' +
+                'html.is-firestick .flm-tv-stations-card:focus,html.is-firestick #flmKidsCornerCard:focus,html.is-firestick .bottom-nav-item:focus' +
+                '{transform:none !important;}';
+            document.head.appendChild(flmTvCalm);
+            // 3) No background videos on the home page (hero trailers, card previews) — they slow the Firestick down.
+            //    Trailers and shows the viewer chooses still play normally.
+            (function () {
+                function isBackground(v) {
+                    return v && (v.classList.contains('hero-video') || v.classList.contains('fp-filam-video') ||
+                                 v.id === 'mwCardVideo' || v.id === 'previewVideo');
+                }
+                var play = HTMLMediaElement.prototype.play;
+                HTMLMediaElement.prototype.play = function () {
+                    if (isBackground(this)) { try { this.pause(); } catch (e) {} return Promise.reject(new Error('TV: background video off')); }
+                    return play.apply(this, arguments);
+                };
+                document.addEventListener('playing', function (e) { if (isBackground(e.target)) e.target.pause(); }, true);
+            })();
             // NOTE: Do NOT force a fixed viewport width (e.g. width=960) here.
             // That number was tuned for one specific Fire TV model's device-pixel-ratio.
             // On any other Fire Stick/Cube it makes the real browser render the page
