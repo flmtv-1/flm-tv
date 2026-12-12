@@ -19,8 +19,20 @@
   if (window.flmIsTV()) document.documentElement.classList.add('flm-tv-view');
   if (/AFT|FireTV|Silk/i.test(navigator.userAgent)) {
     var flmVp = document.getElementById('flmViewportMeta');
-    // 1152 (not 960) = zoomed out a little so the page isn't so big on the TV
-    if (flmVp) flmVp.setAttribute('content', 'width=1152, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+    // Use the Firestick's real screen size (a fixed width cut off the side panel)...
+    if (flmVp) flmVp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+    // ...and shrink the page itself, because the Fire TV app ignores viewport zoom (same as home.html).
+    document.documentElement.style.zoom = '0.8';
+    // keep the player + panel filling the whole TV screen after shrinking
+    window.addEventListener('load', function () {
+      var app = document.getElementById('app');
+      function fit() {
+        if (!app) return;
+        app.style.height = '';
+        if (app.getBoundingClientRect().height < window.innerHeight - 4) app.style.height = (window.innerHeight / 0.8) + 'px';
+      }
+      fit(); window.addEventListener('resize', fit);
+    });
   }
 </script>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
