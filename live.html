@@ -22,17 +22,22 @@
     // Use the Firestick's real screen size (a fixed width cut off the side panel)...
     if (flmVp) flmVp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
     // ...and shrink the page itself, because the Fire TV app ignores viewport zoom (same as home.html).
-    document.documentElement.style.zoom = '0.8';
-    // keep the player + panel filling the whole TV screen after shrinking
-    window.addEventListener('load', function () {
+    var FLM_TV_ZOOM = 0.8;
+    document.documentElement.style.zoom = String(FLM_TV_ZOOM);
+    // TV-safe margin: TVs crop ~3% off every edge ("overscan"), so keep everything inside it.
+    // Size the page in pixels from the real screen height so it fills the TV exactly
+    // (older Fire TV browsers shrink "100vh" along with the zoom, which left the bottom empty).
+    var FLM_SAFE_Y = 18, FLM_SAFE_X = 30;   // page pixels (before the 80% zoom)
+    var flmTvStyle = document.createElement('style');
+    flmTvStyle.textContent = 'html.flm-tv-view body{padding:' + FLM_SAFE_Y + 'px ' + FLM_SAFE_X + 'px;}';
+    document.head.appendChild(flmTvStyle);
+    var flmFitTV = function () {
       var app = document.getElementById('app');
-      function fit() {
-        if (!app) return;
-        app.style.height = '';
-        if (app.getBoundingClientRect().height < window.innerHeight - 4) app.style.height = (window.innerHeight / 0.8) + 'px';
-      }
-      fit(); window.addEventListener('resize', fit);
-    });
+      if (app) app.style.height = Math.floor(window.innerHeight / FLM_TV_ZOOM - FLM_SAFE_Y * 2) + 'px';
+    };
+    document.addEventListener('DOMContentLoaded', flmFitTV);
+    window.addEventListener('load', flmFitTV);
+    window.addEventListener('resize', flmFitTV);
   }
 </script>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">

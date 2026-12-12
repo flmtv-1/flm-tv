@@ -20,6 +20,11 @@
             // 2026-12-11: the Fire TV app ignores the viewport zoom, so shrink the page itself
             // (everything ~20% smaller on the TV). PC and phones are not affected.
             document.documentElement.style.zoom = '0.8';
+            // TV-safe margin: TVs crop ~3% off every edge ("overscan"), so the red ticker and
+            // top bar were being cut off. Keep the page inside the part of the screen the TV shows.
+            var flmTvSafe = document.createElement('style');
+            flmTvSafe.textContent = 'html.is-firestick body{padding:18px 30px 24px !important;} html.is-firestick .header{top:18px !important;}';
+            document.head.appendChild(flmTvSafe);
             // NOTE: Do NOT force a fixed viewport width (e.g. width=960) here.
             // That number was tuned for one specific Fire TV model's device-pixel-ratio.
             // On any other Fire Stick/Cube it makes the real browser render the page
