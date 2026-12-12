@@ -4516,6 +4516,33 @@
 
     .live-vol-btn:hover { background: rgba(255,215,0,0.2); }
 
+    /* ── 2026-12-11: FLM TV card buttons ──
+       Watch Live = GREEN (the main button). TV Guide = RED, no flashing, moved to the far right
+       of the card so it never looks "selected" next to Watch Live on the Firestick. */
+    .live-showcase-actions .live-watch-btn {
+        background: #22c55e; color: #000;
+        box-shadow: 0 4px 14px rgba(34,197,94,0.35);
+    }
+    .live-showcase-actions .live-watch-btn:hover { background: #4ade80; }
+    .live-showcase-actions .live-vol-btn { order: 2; }
+    .live-showcase-actions .live-guide-btn {
+        order: 3; margin-left: auto;
+        background: #c0272d; color: #fff; border: 2px solid #c0272d;
+        animation: none !important; box-shadow: none;
+    }
+    .live-showcase-actions .live-guide-btn .flm-guide-label small { color: #fff; opacity: 0.85; }
+    .live-showcase-actions .live-guide-btn:hover { background: #dc2f36; border-color: #dc2f36; }
+    /* Firestick: only the button the remote is on gets the gold ring */
+    .is-firestick .live-showcase-actions .live-guide-btn:focus { background: #dc2f36 !important; }
+    .is-firestick .live-showcase-actions .live-watch-btn:focus { background: #22c55e !important; }
+    /* Top bar TV GUIDE button: red to match the card, no flashing */
+    .nav-actions .flm-guide-btn {
+        background: #c0272d; color: #fff !important;
+        animation: none !important; box-shadow: none;
+    }
+    .nav-actions .flm-guide-btn .flm-guide-label small { color: #fff; opacity: 0.85; }
+    .nav-actions .flm-guide-btn:hover { background: #dc2f36; }
+
     /* RIGHT SIDE CATEGORIES */
     .live-showcase-right {
         display: flex;
