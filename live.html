@@ -19,7 +19,8 @@
   if (window.flmIsTV()) document.documentElement.classList.add('flm-tv-view');
   if (/AFT|FireTV|Silk/i.test(navigator.userAgent)) {
     var flmVp = document.getElementById('flmViewportMeta');
-    if (flmVp) flmVp.setAttribute('content', 'width=960, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+    // 1152 (not 960) = zoomed out a little so the page isn't so big on the TV
+    if (flmVp) flmVp.setAttribute('content', 'width=1152, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
   }
 </script>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -220,7 +221,7 @@ html, body {
 .app {
   display: grid;
   grid-template-rows: 54px 1fr;
-  grid-template-columns: 1fr 300px;
+  grid-template-columns: 1fr 260px;
   height: 100vh;
 }
 
@@ -338,7 +339,7 @@ html, body {
 }
 
 .sidebar-section {
-  padding: 18px 18px 14px;
+  padding: 14px 16px 12px;
   border-bottom: 1px solid rgba(255,255,255,0.05);
 }
 
@@ -350,7 +351,7 @@ html, body {
 
 /* Now playing */
 .now-playing-title {
-  font-size: 16px; font-weight: 700;
+  font-size: 15px; font-weight: 700;
   color: var(--text); margin-bottom: 4px;
   font-family: 'Arial', sans-serif;
 }
@@ -495,6 +496,77 @@ html, body {
 /* CC button sits at the top right of the picture on this page */
 /* (CC button now sits at the bottom right and fades when idle) */
 
+/* ── OUR SPONSORS drop-down ── */
+.sponsors { border-bottom: 1px solid rgba(255,255,255,0.05); }
+.sponsors > summary {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; font-size: 10px; letter-spacing: 2px; font-weight: 700;
+  color: var(--gold); text-transform: uppercase;
+}
+.sponsors > summary::-webkit-details-marker { display: none; }
+.sponsors > summary i.fa-star { margin-right: 6px; }
+.sponsors .sp-chev { transition: transform 0.25s; }
+.sponsors[open] .sp-chev { transform: rotate(180deg); }
+.sponsors > summary:hover, .sponsors > summary:focus { background: rgba(201,168,76,0.08); outline: none; }
+.sponsors-body { padding: 0 16px 12px; }
+
+/* ── UP NEXT (plain list of titles) ── */
+.upnext-list { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.upnext-list li { display: flex; gap: 10px; align-items: baseline; font-size: 13px; line-height: 1.3; }
+.upnext-list .t { flex: 0 0 58px; color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+.upnext-list .n { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── SIDE PANEL: scrolls instead of getting cut off, at any zoom ── */
+.sidebar { position: relative; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(34,197,94,0.4) transparent; }
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(34,197,94,0.4); border-radius: 3px; }
+
+/* ── CLOSE PANEL / OPEN PANEL buttons (black and green, easy to spot) ── */
+.panel-close, .panel-open {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: #000; color: var(--green);
+  border: 2px solid var(--green);
+  font: 800 12px Arial, sans-serif; letter-spacing: 1.5px; text-transform: uppercase;
+  cursor: pointer; white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+.panel-close:hover, .panel-close:focus, .panel-open:hover, .panel-open:focus {
+  background: var(--green); color: #000; outline: none;
+}
+.panel-close { margin: 10px 12px 0; padding: 8px 12px; border-radius: 8px; flex-shrink: 0; }
+.panel-open {
+  display: none; position: absolute; top: 14px; right: 14px; z-index: 22;
+  padding: 9px 14px; border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.6);
+}
+.app.panel-hidden { grid-template-columns: 1fr; }
+.app.panel-hidden .sidebar { display: none; }
+.app.panel-hidden .panel-open { display: flex; }
+:fullscreen .panel-open { display: none !important; }
+
+/* ── COMPUTERS / LAPTOPS WITH SHORTER SCREENS: everything a bit smaller so no zooming out is needed ── */
+@media (min-width: 769px) and (max-height: 820px) {
+  .app { grid-template-rows: 46px 1fr; grid-template-columns: 1fr 240px; }
+  .topnav { padding: 0 16px; }
+  .back-btn { padding: 4px 10px; font-size: 11px; }
+  .nav-logo { font-size: 19px; }
+  .ch-name { font-size: 12px; }
+  #fsBtn { padding: 4px 10px !important; font-size: 11px !important; }
+  .panel-close { margin: 8px 10px 0; padding: 6px 10px; font-size: 11px; }
+  .sidebar-section { padding: 10px 14px 9px; }
+  .sidebar-label { font-size: 9px; margin-bottom: 6px; }
+  .now-playing-title { font-size: 14px; }
+  .watch-on-list { gap: 4px; }
+  .watch-on-item, .schedule-link { font-size: 11px; }
+  .upnext-list { gap: 6px; }
+  .upnext-list li { font-size: 12px; }
+  .upnext-list .t { flex-basis: 54px; font-size: 10px; }
+  .stations-btn-wrap { padding: 10px; }
+  .flm-tv-stations-card { min-height: 64px; padding: 10px 12px; }
+  .flm-tvs-title { font-size: 1.15rem; }
+}
+
 /* ── PHONE BUTTON BAR (swipe left/right, like the home page rows) ── */
 .flm-mbar { display: none; }
 .flm-mbtn {
@@ -548,6 +620,8 @@ html, body {
   .flm-mbar::-webkit-scrollbar { display: none; }
 
   .sidebar { max-height: none; overflow: visible; border-top: none; }
+  .panel-close, .panel-open { display: none !important; }   /* phones: panel sits under the video already */
+  .app.panel-hidden .sidebar { display: flex; }
   .stations-btn-wrap { margin-top: 0; }
 
   /* the bar has a CC button that never fades, so the floating one is only used in full screen */
@@ -583,8 +657,11 @@ html, body {
   <div class="player-area" id="playerArea">
     <video id="liveVideo" playsinline autoplay controls style="width:100%;height:100%;object-fit:contain;"></video>
 
+    <!-- shows when the side panel is hidden; brings it back -->
+    <button type="button" class="panel-open" id="panelOpen" title="Open the side panel">&#9776; Open Panel</button>
+
     <!-- FIRESTICK CONTROL BAR — fades when idle, shows on any button press -->
-    <div id="fsOverlay" style="display:none;position:fixed;inset:0;z-index:99999;pointer-events:none;">
+    <div id="fsOverlay" style="display:none;position:absolute;inset:0;z-index:99999;pointer-events:none;">
       <div id="fsControls" style="
         position:absolute;bottom:0;left:0;right:0;
         background:linear-gradient(transparent,rgba(0,0,0,0.88));
@@ -601,6 +678,7 @@ html, body {
         <div style="flex:1;height:4px;background:rgba(255,255,255,0.2);border-radius:2px;">
           <div id="fsVolFill" style="height:100%;background:#ffd700;border-radius:2px;width:100%;"></div>
         </div>
+        <button class="fs-btn" id="fsBtnPanel">✕ Close Panel</button>
         <button class="fs-btn" id="fsBtnFS">⛶ Full</button>
       </div>
     </div>
@@ -620,7 +698,7 @@ html, body {
         document.getElementById('fsOverlay').style.display = 'block';
         vid.removeAttribute('controls');
 
-        var btns = ['fsBtnHome','fsBtnPlay','fsBtnVolDown','fsBtnVolUp','fsBtnMute','fsBtnCC','fsBtnFS'];
+        var btns = ['fsBtnHome','fsBtnPlay','fsBtnVolDown','fsBtnVolUp','fsBtnMute','fsBtnCC','fsBtnPanel','fsBtnFS'];
         var idx = 1, timer;
 
         function show() {
@@ -669,6 +747,10 @@ html, body {
         paintCC();
         ccBtn.addEventListener('click', function() {
             if (window._flmCC) { window._flmCC.toggle(); paintCC(); }
+        });
+        document.getElementById('fsBtnPanel').addEventListener('click', function() {
+            if (window.flmTogglePanel) window.flmTogglePanel();
+            this.textContent = document.getElementById('app').classList.contains('panel-hidden') ? '☰ Open Panel' : '✕ Close Panel';
         });
         document.getElementById('fsBtnFS').addEventListener('click', function() {
             var pa = document.getElementById('playerArea');
@@ -732,6 +814,7 @@ html, body {
 
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
+    <button type="button" class="panel-close" id="panelClose" title="Close this side panel">&#10005; Close Panel</button>
 
     <div class="sidebar-section">
       <div class="sidebar-label">Now Playing</div>
@@ -757,18 +840,28 @@ html, body {
       </a>
     </div>
 
-    <div class="sidebar-section" style="padding-top:0;">
-      <div style="position:relative;border-radius:12px;overflow:hidden;background:#0a0f1a;border:1px solid rgba(255,215,0,0.15);aspect-ratio:4/3;">
-        <img id="liveAdImg" src="assets/images/Fashion1.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a0f1a;" alt="SheBoujay">
-        <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.88));padding:8px 10px 6px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:6px;">
-          <span style="color:#fff;font-family:Arial,sans-serif;letter-spacing:1px;font-size:10px;">👗 WOMEN'S FASHION<br><span style="color:#C9A84C;font-size:9px;">SheBoujay.com</span></span>
-          <div style="display:flex;gap:5px;flex-shrink:0;">
-            <a href="https://SheBoujay.com" target="_blank" rel="noopener" style="background:#C9A84C;color:#0a0f1a;font-size:10px;letter-spacing:1px;padding:3px 8px;border-radius:4px;text-decoration:none;font-weight:700;">VISIT</a>
-            <span onclick="liveAdClick()" style="background:rgba(255,255,255,0.15);color:#fff;font-size:10px;letter-spacing:1px;padding:3px 8px;border-radius:4px;cursor:pointer;border:1px solid rgba(255,255,255,0.3);">▶ AD</span>
+    <!-- SPONSORS: closed drop-down, tap to see the ads -->
+    <details class="sponsors" id="sponsorsBox">
+      <summary><span><i class="fas fa-star"></i> Our Sponsors</span><i class="fas fa-chevron-down sp-chev"></i></summary>
+      <div class="sponsors-body">
+        <div style="position:relative;border-radius:12px;overflow:hidden;background:#0a0f1a;border:1px solid rgba(255,215,0,0.15);aspect-ratio:4/3;">
+          <img id="liveAdImg" src="assets/images/Fashion1.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a0f1a;" alt="SheBoujay">
+          <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.88));padding:8px 10px 6px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="color:#fff;font-family:Arial,sans-serif;letter-spacing:1px;font-size:10px;">👗 WOMEN'S FASHION<br><span style="color:#C9A84C;font-size:9px;">SheBoujay.com</span></span>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <a href="https://SheBoujay.com" target="_blank" rel="noopener" style="background:#C9A84C;color:#0a0f1a;font-size:10px;letter-spacing:1px;padding:3px 8px;border-radius:4px;text-decoration:none;font-weight:700;">VISIT</a>
+              <span onclick="liveAdClick()" style="background:rgba(255,255,255,0.15);color:#fff;font-size:10px;letter-spacing:1px;padding:3px 8px;border-radius:4px;cursor:pointer;border:1px solid rgba(255,255,255,0.3);">▶ AD</span>
+            </div>
           </div>
+          <div id="liveAdDots" style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:3;"></div>
         </div>
-        <div id="liveAdDots" style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:3;"></div>
       </div>
+    </details>
+
+    <!-- UP NEXT: just the titles, nothing to click -->
+    <div class="sidebar-section upnext-section" id="upNextSection" style="display:none;">
+      <div class="sidebar-label">Up Next</div>
+      <ul class="upnext-list" id="upNextList"></ul>
     </div>
 
     <div class="stations-btn-wrap">
@@ -993,6 +1086,7 @@ window._flmCC = window.FLMCaptions
 (function(){
   var imgs=["assets/images/Fashion1.jpg","assets/images/fashion2.jpg","assets/images/fashion3.jpg","assets/images/fashion4.jpg","assets/images/fashion5.jpg","assets/images/fashion6.jpg"];
   var cur=0,el=document.getElementById('liveAdImg'),dotsEl=document.getElementById('liveAdDots'),dots=[];
+  if(!el||!dotsEl)return;   // ad box removed from the side panel
   imgs.forEach(function(s,i){var d=document.createElement('span');d.style.cssText='display:inline-block;width:6px;height:6px;border-radius:50%;background:'+(i===0?'#C9A84C':'rgba(255,255,255,0.4)')+';cursor:pointer;';d.onclick=function(e){e.stopPropagation();go(i);};dotsEl.appendChild(d);dots.push(d);});
   function go(n){cur=(n+imgs.length)%imgs.length;el.src=imgs[cur];dots.forEach(function(d,i){d.style.background=i===cur?'#C9A84C':'rgba(255,255,255,0.4)';});}
   setInterval(function(){go(cur+1);},4000);
@@ -1004,6 +1098,131 @@ function liveAdClick(){
   div.onclick=function(e){if(e.target===this)this.remove();};
   document.body.appendChild(div);
 }
+</script>
+<script>
+// ── HIDE / SHOW SIDE PANEL (remembered for next visit) ──
+(function () {
+  var app = document.getElementById('app');
+  function set(hidden) {
+    app.classList.toggle('panel-hidden', hidden);
+    try { localStorage.setItem('flmLivePanelHidden', hidden ? '1' : '0'); } catch (e) {}
+  }
+  window.flmTogglePanel = function () { set(!app.classList.contains('panel-hidden')); };
+  document.getElementById('panelClose').addEventListener('click', function () { set(true); });
+  document.getElementById('panelOpen').addEventListener('click', function () { set(false); });
+  try { if (localStorage.getItem('flmLivePanelHidden') === '1') set(true); } catch (e) {}
+})();
+
+// ── ON NOW & UP NEXT — reads the same list the TV Guide page shows ──
+(function () {
+  var listEl = document.getElementById('upNextList');
+  var section = document.getElementById('upNextSection');
+  var nowTitle = document.getElementById('nowPlayingTitle');
+  var SHOWS_TO_LIST = 5;
+  var shows = [];
+
+  // Las Vegas clock helpers (schedule times are Las Vegas times)
+  var LV = 'America/Los_Angeles';
+  function lvParts(ms) {
+    var p = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: LV, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+    return p;
+  }
+  function lvOffset(ms) {
+    var p = lvParts(ms);
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+  }
+  function lvToMs(dateStr, hhmm) {
+    var d = dateStr.split('-'), t = String(hhmm).split(':');
+    var guess = Date.UTC(+d[0], +d[1] - 1, +d[2], +t[0], +(t[1] || 0));
+    var ms = guess - lvOffset(guess);
+    return guess - lvOffset(ms);
+  }
+  function lvToday() { var p = lvParts(Date.now()); return p.year + '-' + p.month + '-' + p.day; }
+
+  // Pull the schedule list out of schedule.html (works whether it's a list or grouped by date)
+  function grabLiteral(src) {
+    // the real list, not the word in comments: "TODAY_SCHEDULE = [" 
+    var m = /TODAY_SCHEDULE\s*=\s*[\[{]/.exec(src);
+    if (!m) return null;
+    var s = m.index + m[0].length - 1;
+    var depth = 0, q = null;
+    for (var k = s; k < src.length; k++) {
+      var c = src[k];
+      if (q) { if (c === '\\') { k++; continue; } if (c === q) q = null; continue; }
+      if (c === '"' || c === "'" || c === '`') { q = c; continue; }
+      if (c === '[' || c === '{') depth++;
+      else if (c === ']' || c === '}') { depth--; if (depth === 0) return src.slice(s, k + 1); }
+    }
+    return null;
+  }
+  function collect(x, dateKey, out) {
+    if (!x) return;
+    if (Array.isArray(x)) { x.forEach(function (y) { collect(y, dateKey, out); }); return; }
+    if (typeof x !== 'object') return;
+    var start = x.t || x.startTime || x.start || x.time;
+    var name = x.n || x.name || x.title || x.show;
+    var dur = +(x.d || x.duration || 0);
+    if (start && name) { out.push({ name: name, start: start, dur: dur, cat: x.cat || x.category || '', date: x.date || dateKey }); return; }
+    Object.keys(x).forEach(function (k) {
+      collect(x[k], /^\d{4}-\d{2}-\d{2}$/.test(k) ? k : dateKey, out);
+    });
+  }
+
+  function load() {
+    fetch('schedule.html?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        var lit = grabLiteral(html);
+        if (!lit) throw new Error('no schedule');
+        var data;
+        try { data = JSON.parse(lit); } catch (e) { data = (new Function('return ' + lit))(); }
+        var raw = [];
+        collect(data, null, raw);
+        var today = lvToday();
+        shows = raw.map(function (s) {
+          var t = lvToMs(s.date || today, s.start);
+          return { name: s.name, cat: s.cat, t: t, end: s.dur ? t + s.dur * 1000 : 0, dur: s.dur };
+        }).filter(function (s) { return !isNaN(s.t); })
+          .sort(function (a, b) { return a.t - b.t; });
+        // each show runs until the next one starts (same as the TV Guide page)
+        shows.forEach(function (s, i) {
+          var nxt = shows[i + 1];
+          if (nxt && nxt.t > s.t) s.end = nxt.t;
+          else if (!s.end) s.end = s.t + 30 * 60000;
+        });
+        // leave off commercials and short bumpers (under 4 minutes), like the TV Guide does
+        shows = shows.filter(function (s) {
+          var c = String(s.cat).toLowerCase();
+          return !(c === 'commercial' || c === 'ad' || c === 'promo') && (s.end - s.t) >= 240000;
+        });
+        draw();
+      })
+      .catch(function () { shows = []; draw(); });
+  }
+
+  function fmt(ms) { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function draw() {
+    var now = Date.now();
+    var current = null;
+    shows.forEach(function (s) { if (s.t <= now && now < s.end) current = s; });
+    if (current && nowTitle) nowTitle.textContent = current.name;
+    var next = shows.filter(function (s) { return s.t > now; }).slice(0, SHOWS_TO_LIST);
+    if (!next.length) { section.style.display = 'none'; return; }
+    listEl.innerHTML = next.map(function (s) {
+      return '<li><span class="t">' + fmt(s.t) + '</span><span class="n">' + esc(s.name) + '</span></li>';
+    }).join('');
+    section.style.display = '';
+  }
+
+  load();
+  setInterval(draw, 30000);           // move the ON NOW marker along
+  setInterval(load, 10 * 60000);      // pick up schedule updates
+})();
 </script>
 </body>
 </html>
