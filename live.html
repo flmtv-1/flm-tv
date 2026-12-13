@@ -334,6 +334,13 @@ html, body {
   gap: 16px; z-index: 10;
 }
 .error-overlay.show { display:flex; }
+/* small "Reconnecting…" note over the last picture (no wall, nothing to press) */
+.flm-reconnect { position:absolute; left:50%; bottom:12%; transform:translateX(-50%); z-index:20; display:none; align-items:center; gap:10px;
+  background:rgba(7,7,9,0.75); color:#F0EDE8; border:1px solid rgba(201,168,76,0.5); border-radius:999px; padding:10px 22px;
+  font-family:'Barlow Condensed',Arial,sans-serif; font-size:16px; font-weight:600; letter-spacing:2px; pointer-events:none; }
+.flm-reconnect.show { display:flex; }
+.flm-rc-spin { width:14px; height:14px; border-radius:50%; border:2px solid rgba(201,168,76,0.3); border-top-color:#C9A84C; animation:flmRcSpin 0.8s linear infinite; }
+@keyframes flmRcSpin { to { transform:rotate(360deg); } }
 .error-icon { font-size:48px; color:var(--red); opacity:0.6; }
 .error-text { font-size:14px; color:var(--text-dim); letter-spacing:1px; }
 .retry-btn {
@@ -744,6 +751,7 @@ html, body {
         });
         document.getElementById('fsBtnPlay').addEventListener('click', function() {
             if (vid.paused) vid.play(); else vid.pause();
+            window.flmUserPaused = vid.paused;
             this.textContent = vid.paused ? '▶' : '⏸';
         });
         document.getElementById('fsBtnVolDown').addEventListener('click', function() {
@@ -808,6 +816,8 @@ html, body {
       <div class="loading-text">Connecting to FLM TV...</div>
       <div class="loading-bar"></div>
     </div>
+
+    <div class="flm-reconnect" id="flmReconnect"><span class="flm-rc-spin"></span> Reconnecting…</div>
 
     <div class="error-overlay" id="errorOverlay">
       <div class="error-icon"><i class="fas fa-signal"></i></div>
@@ -912,9 +922,11 @@ function flmAutoplayFallback() {
   video.play().catch(() => {});
 }
 
+let flmEverPlayed = false;
 function initStream() {
   errorOverlay.classList.remove('show');
-  loadingOverlay.classList.remove('hidden');
+  // first start: the FLM TV loading screen. Reconnects: keep the last picture, just a small "Reconnecting…" note
+  if (flmEverPlayed) flmShowReconnect(true); else loadingOverlay.classList.remove('hidden');
 
   // Safety timeout — hide loading after 6s
   const timeout = setTimeout(() => loadingOverlay.classList.add('hidden'), 6000);
@@ -927,8 +939,8 @@ function initStream() {
       lowLatencyMode: false,
       liveSyncDurationCount: 4,
       liveMaxLatencyDurationCount: 12,
-      maxBufferLength: 30,
-      backBufferLength: 30,
+      maxBufferLength: (window.flmIsTV && window.flmIsTV()) ? 20 : 30,
+      backBufferLength: (window.flmIsTV && window.flmIsTV()) ? 10 : 30,   // Firestick has little memory: don't hoard old video
       manifestLoadingMaxRetry: 6,
       levelLoadingMaxRetry: 6,
       fragLoadingMaxRetry: 6
@@ -937,7 +949,7 @@ function initStream() {
     hls.loadSource(STREAM_URL);
     hls.attachMedia(video);
     hls.on(Hls.Events.MANIFEST_PARSED, () => {
-      clearTimeout(timeout);
+      clearTimeout(timeout); clearTimeout(flmRestartTimer); flmRestartTimer = null;
       loadingOverlay.classList.add('hidden');
       video.play().catch(flmAutoplayFallback);
     });
@@ -952,7 +964,7 @@ function initStream() {
       if (recoveries <= 5 && data.type === Hls.ErrorTypes.MEDIA_ERROR)   { hls.recoverMediaError(); return; }
       clearTimeout(timeout);
       loadingOverlay.classList.add('hidden');
-      errorOverlay.classList.add('show');
+      flmReconnectSoon();   // never give up and never show a "not available" wall
     });
   } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
     video.src = STREAM_URL;
@@ -964,7 +976,7 @@ function initStream() {
     video.addEventListener('error', () => {
       clearTimeout(timeout);
       loadingOverlay.classList.add('hidden');
-      errorOverlay.classList.add('show');
+      flmReconnectSoon();
     }, { once: true });
   } else {
     clearTimeout(timeout);
@@ -972,6 +984,46 @@ function initStream() {
     errorOverlay.classList.add('show');
   }
 }
+
+// ── WATCHDOG: if the picture freezes, start the stream fresh by itself ──
+// (Firestick fix: it used to stop after 10-20 minutes and needed the app restarted.)
+// Checks every 3 seconds. If the video hasn't moved for 12 seconds and nobody paused it,
+// the player is rebuilt and joins the live stream again. Also jumps back to live if it drifts far behind.
+let flmLastTime = -1, flmStuckFor = 0, flmRestartTimer = null, flmRestarts = 0;
+window.flmUserPaused = false;
+function flmShowReconnect(on) { const r = document.getElementById('flmReconnect'); if (r) r.classList.toggle('show', !!on); }
+// keep trying: quickly at first, then every 10 seconds, for as long as it takes
+let flmFailsInARow = 0;
+function flmReconnectSoon() {
+  flmShowReconnect(true);
+  if (flmRestartTimer) return;
+  flmFailsInARow++;
+  const wait = Math.min(10000, 2000 * flmFailsInARow);
+  flmRestartTimer = setTimeout(() => { flmRestartTimer = null; flmStuckFor = 0; flmLastTime = -1; initStream(); }, wait);
+}
+video.addEventListener('playing', () => { flmEverPlayed = true; flmFailsInARow = 0; flmShowReconnect(false); errorOverlay.classList.remove('show'); });
+function flmRestartNow(reason) {
+  flmRestarts++;
+  console.warn('FLM TV: restarting the stream (' + reason + '), restart #' + flmRestarts);
+  flmStuckFor = 0; flmLastTime = -1;
+  initStream();
+}
+setInterval(() => {
+  if (flmRestartTimer) return;   // a restart is already on the way
+  if (window.flmUserPaused || document.hidden) { flmStuckFor = 0; flmLastTime = video.currentTime; return; }
+  const t = video.currentTime;
+  if (t === flmLastTime) flmStuckFor += 3; else flmStuckFor = 0;
+  flmLastTime = t;
+  if (flmStuckFor >= 12) { flmRestartNow('picture frozen'); return; }
+  if (video.paused && !window.flmUserPaused && video.readyState >= 3) video.play().catch(() => {});
+  // drifted more than a minute behind live: jump back to live
+  const h = window._flmHls;
+  if (h && typeof h.liveSyncPosition === 'number' && h.liveSyncPosition - t > 60) video.currentTime = h.liveSyncPosition;
+}, 3000);
+// Coming back to the app (Firestick home button, screensaver): start fresh if it froze meanwhile
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !window.flmUserPaused) { flmStuckFor = 0; flmLastTime = -1; setTimeout(() => { if (video.paused || video.readyState < 3) flmRestartNow('came back to the app'); }, 2000); }
+});
 
 function toggleFullscreen() {
   var playerArea = document.getElementById('playerArea');
@@ -991,6 +1043,7 @@ function exitFS() {
 function togglePlay() {
   var v = document.getElementById('liveVideo');
   if (v.paused) v.play(); else v.pause();
+  window.flmUserPaused = v.paused;   // the watchdog leaves a paused video alone
   var btn = document.getElementById('fsBtnPlay');
   if (btn) btn.textContent = v.paused ? '▶' : '⏸';
 }

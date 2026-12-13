@@ -74,9 +74,19 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
 .chan .sub { font-size: 16px; color: #D8D5CF; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .tile { width: 200px; flex-shrink: 0; }
-.tile .pic { width: 200px; height: 300px; border-radius: 12px; background: #1C1C24; overflow: hidden; display: flex; align-items: flex-end; padding: 12px; font-size: 26px; line-height: 1; border: 1px solid rgba(201,168,76,0.2); }
-.tile .pic img { width: 100%; height: 100%; object-fit: cover; margin: -12px; width: calc(100% + 24px); height: calc(100% + 24px); }
+.tile .pic { position: relative; width: 200px; height: 300px; border-radius: 12px; background: #1C1C24; overflow: hidden; border: 1px solid rgba(201,168,76,0.2); }
+.tile .pic .tx { position: absolute; left: 12px; right: 12px; bottom: 12px; font-size: 26px; line-height: 1; color: #E8C97A; }
+.tile .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tile .nm { font-size: 18px; font-weight: 600; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #C9C6C0; }
+.tile .sb { font-size: 15px; color: #888898; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .len { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,0.8); color: #fff; font-size: 15px; font-weight: 700; padding: 3px 8px; border-radius: 5px; }
+.tile.wide, .tile.wide .pic { width: 380px; } .tile.wide .pic { height: 214px; }
+.tile.wide .pic .tx { font-size: 34px; }
+.tile.stn, .tile.stn .pic { width: 300px; } .tile.stn .pic { height: 169px; background: #1C1C24; }
+.tile.stn .pic img { object-fit: contain; padding: 18px 22px; }
+.tile.stn .pic .tx { top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 44px; letter-spacing: 2px; color: #7A6330; }
+.tile .lv { position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 5px; background: #C0272D; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; padding: 3px 8px; border-radius: 4px; }
+.tile .lv i { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
 .tile.f { outline: none !important; box-shadow: none !important; }
 .tile.f .pic { border-color: #FFD700; outline: 6px solid #FFD700; outline-offset: 3px; box-shadow: 0 0 30px rgba(255,215,0,0.45); }
 .tile.f .nm { color: #fff; }
@@ -86,6 +96,32 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
 #help { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; padding: 0 96px 30px; display: flex; align-items: flex-end; justify-content: center; gap: 40px; font-size: 19px; color: #C9C6C0; z-index: 5;
   background: linear-gradient(rgba(7,7,10,0), #07070A 60%); }
 #help b { color: #FFD700; }
+.tile.viewall .pic { display: flex; background: #1A160A; border: 2px solid #C9A84C; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 16px; color: #FFD700; font-size: 40px; letter-spacing: 2px; }
+.tile.viewall .pic small { font-family: Inter, sans-serif; font-size: 17px; letter-spacing: 1px; color: #E8C97A; font-weight: 700; }
+.tile.viewall .pic svg { width: 46px; height: 46px; }
+
+/* VIEW ALL: a full TV grid of one category */
+#grid { position: absolute; inset: 0; background: #07070A; z-index: 4; display: none; padding: 178px 96px 0; }
+#grid.open { display: block; }
+#gridHead { display: flex; align-items: baseline; gap: 22px; margin-bottom: 18px; }
+#gridHead h2 { font-size: 52px; letter-spacing: 3px; color: #FFD700; }
+#gridHead span { font-size: 20px; color: #C9C6C0; }
+#gridWrap { height: 760px; overflow: hidden; margin: 0 -96px; padding: 10px 96px 0; }
+#gridInner { display: grid; row-gap: 26px; }
+
+/* other screens (Kids, ZJTV, TV Stations, Las Vegas Tonight) reuse the hero */
+#hero .kick { font-size: 20px; color: #E8C97A; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
+#hero .desc { font-size: 24px; color: #D8D5CF; line-height: 1.35; max-width: 860px; }
+#heroImg.contain { object-fit: contain; width: 38%; right: 70px; opacity: 1; }
+#hero .ghost { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); font-size: 260px; letter-spacing: 12px; color: rgba(201,168,76,0.07); white-space: nowrap; }
+
+/* story book reader */
+#reader { position: absolute; inset: 0; background: #050508; z-index: 8; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+#reader.open { display: flex; }
+#readerTitle { font-size: 44px; letter-spacing: 3px; color: #FFD700; }
+#readerCanvas { background: #fff; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.7); }
+#readerMsg { font-size: 26px; color: #C9C6C0; }
+#readerHelp { font-size: 20px; color: #C9C6C0; display: flex; gap: 40px; } #readerHelp b { color: #FFD700; }
 </style>
 <script>
   // Scale the 1920x1080 screen to whatever the TV reports (Firestick = 960x540).
@@ -125,14 +161,93 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
     <div id="rowList"></div>
   </div>
 
+  <div id="grid"><div id="gridHead"><h2 class="bebas" id="gridTitle"></h2><span id="gridCount"></span></div><div id="gridWrap"><div id="gridInner"></div></div></div>
+
+  <div id="reader"><div id="readerTitle" class="bebas"></div><canvas id="readerCanvas"></canvas><div id="readerMsg"></div>
+    <div id="readerHelp"><span><b>◀ ▶</b> Turn the page</span><span><b>BACK</b> Close the book</span></div></div>
+
   <div id="help"><span><b>◀ ▶ ▲ ▼</b> Move</span><span><b>OK</b> Select</span><span><b>BACK</b> Back to the top</span></div>
 </div>
 
 <script>
 (function () {
   var J = { SERVER: 'https://flmtv.com/jellyfin', API_KEY: '62131ee22c0141c6b651be75a7444350', USER_ID: '2562494c1df24f8789cd0ad8a38a7bf4' };
+  var QS = new URLSearchParams(location.search);
+  // Which screen: tv.html (home), tv.html?p=kids, ?p=zjtv, ?p=stations, ?p=vegas
+  var P = QS.get('p') || 'home';
 
-  // Category rows, in the same order as the website (video libraries only)
+  // ════════════════ SHARED HELPERS ════════════════
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function norm(t) { return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function abbr(n) { return String(n || '?').split(/\s+/).map(function (w) { return w[0] || ''; }).join('').toUpperCase().slice(0, 4); }
+  function list(r) { return (r && r.Items) ? r.Items : []; }
+  function minutes(ticks) { if (!ticks) return ''; var m = Math.round(ticks / 600000000); return m >= 60 ? Math.floor(m / 60) + ' hr ' + (m % 60) + ' min' : m + ' min'; }
+  function go(url) { window.location.href = url; }
+
+  // Jellyfin request (waits up to 15 seconds, tries twice)
+  function jf(endpoint, params, retry) {
+    var q = new URLSearchParams({ api_key: J.API_KEY });
+    Object.keys(params || {}).forEach(function (k) { if (params[k] != null) q.append(k, params[k]); });
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+    return fetch(J.SERVER + endpoint + '?' + q, { credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(t); return r.ok ? r.json() : null; })
+      .catch(function () { clearTimeout(t); return retry ? null : jf(endpoint, params, true); });
+  }
+  function img(id, type, tag, w, h, index) {
+    return J.SERVER + '/Items/' + id + '/Images/' + type + (index != null ? '/' + index : '') + '?api_key=' + J.API_KEY +
+      (tag ? '&tag=' + tag : '') + '&fillWidth=' + w + (h ? '&fillHeight=' + h : '') + '&quality=80';
+  }
+  // best picture: poster (or 16:9 thumb for wide cards), then the show's, then a backdrop
+  function cardPic(i, wide) {
+    var t = i.ImageTags || {}, w = wide ? 380 : 200, h = wide ? 214 : 300;
+    if (wide && t.Thumb) return img(i.Id, 'Thumb', t.Thumb, w, h);
+    if (t.Primary) return img(i.Id, 'Primary', t.Primary, w, h);
+    if (wide && i.ParentThumbItemId && i.ParentThumbImageTag) return img(i.ParentThumbItemId, 'Thumb', i.ParentThumbImageTag, w, h);
+    if (i.BackdropImageTags && i.BackdropImageTags.length) return img(i.Id, 'Backdrop', i.BackdropImageTags[0], w, h, 0);
+    if (i.ParentBackdropItemId && i.ParentBackdropImageTags && i.ParentBackdropImageTags.length) return img(i.ParentBackdropItemId, 'Backdrop', i.ParentBackdropImageTags[0], w, h, 0);
+    if (i.SeriesId && i.SeriesPrimaryImageTag) return img(i.SeriesId, 'Primary', i.SeriesPrimaryImageTag, w, h);
+    return '';
+  }
+  function watch(id, extra) { return function () { go('movie-frame.html?id=' + id + (extra || '')); }; }
+  function dedupe(items) {
+    var seen = {};
+    return items.filter(function (i) {
+      var k = norm(i.Name).replace(/[^a-z0-9]+/g, ' ').trim() + '|' + (i.ProductionYear || '');
+      if (seen[k]) return false; seen[k] = 1; return true;
+    });
+  }
+  function jumpRow(key) { for (var i = 0; i < rows.length; i++) if (rows[i].key === key && !rows[i].empty) { R = i; draw(); return; } }
+  function rowByKey(key) { for (var i = 0; i < rows.length; i++) if (rows[i].key === key) return rows[i]; return null; }
+
+  // ── free live stations (one list for the whole app) ──
+  var chanPromise = null;
+  function channels() {
+    if (!chanPromise) chanPromise = jf('/LiveTv/Channels', { UserId: J.USER_ID, Limit: '5000', EnableImages: 'true', ImageTypeLimit: '1', Fields: 'Genres,Tags', EnableUserData: 'false' })
+      .then(function (r) {
+        return list(r).filter(function (ch) { return ch.Name && ch.Name.trim() && ch.Name.toLowerCase() !== 'unknown' && !/\[\s*geo[\s-]*blocked\s*\]/i.test(ch.Name); });
+      });
+    return chanPromise;
+  }
+  function cleanStation(n) { return String(n || '').replace(/\s*\(\d{3,4}[pi]\)/gi, '').replace(/\s*\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim(); }
+  function stationEntry(ch, label, sub) {
+    var name = label || cleanStation(ch.Name) || 'Live station';
+    return { name: name, sub: sub || (ch.ChannelNumber ? 'CH ' + ch.ChannelNumber : 'Live TV'),
+      img: ch.ImageTags && ch.ImageTags.Primary ? J.SERVER + '/Items/' + ch.Id + '/Images/Primary?api_key=' + J.API_KEY + '&maxHeight=170&maxWidth=280&quality=85' : '',
+      action: watch(ch.Id) };
+  }
+  function logosFirst(a) {
+    return a.map(function (x, k) { return [x, k]; }).sort(function (p, q) {
+      var lp = p[0].ImageTags && p[0].ImageTags.Primary ? 0 : 1, lq = q[0].ImageTags && q[0].ImageTags.Primary ? 0 : 1;
+      return lp - lq || p[1] - q[1];
+    }).map(function (p) { return p[0]; });
+  }
+
+  // ════════════════ THE SCREENS ════════════════
+  // Each screen: a hero (title + buttons) and rows. A row: { key, title, kind: poster | wide | logo, load(), all() }
+  //   load() gives the row's cards, all() gives everything for "View All".
+
+  // ── HOME ──
   var CATS = [
     { id: '689c3f2fb8ec0ad205e3d8a10f2374c3', name: 'Movies' },
     { id: 'd90d03c78404f7ea661bd134d6f74ed8', name: 'More Movies' },
@@ -151,59 +266,390 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
     { id: '122dc12e42527c115ef0629cc03f6c3d', name: 'Tamil Movies' },
     { id: '082c6738a8de513108f80741b1072c5a', name: 'Family Shows in Arabic' }
   ];
-
   var CHANNELS = [
     { name: '<span style="color:#FFD700">FLM</span> <span style="color:#22C55E">TV</span>', sub: 'Live now', tag: '● LIVE', tagBg: '#C0272D', tagFg: '#fff', bg: '#14141A', border: '#C9A84C', url: 'live.html', id: 'flmlive' },
     { name: 'FilAm TV', sub: 'Filipino-American TV, live', tag: '● LIVE', tagBg: '#C0272D', tagFg: '#fff', bg: '#0F1A3A', img: 'assets/images/FilAm.png', color: '#FFD700', url: 'https://filamtv2.com/live.html' },
-    { name: 'Zaina Juliette TV', sub: 'Shows, concerts & more', tag: 'NEW', tagBg: '#E8558F', tagFg: '#fff', bg: '#2A0F2E', img: 'assets/images/zjtv-card.webp', color: '#fff', small: true, url: 'zjtv.html' },
+    { name: 'Zaina Juliette TV', sub: 'Shows, concerts & more', tag: 'NEW', tagBg: '#E8558F', tagFg: '#fff', bg: '#2A0F2E', img: 'assets/images/zjtv-card.webp', color: '#fff', small: true, url: 'tv.html?p=zjtv' },
+    { name: 'Las Vegas Tonight', sub: 'with Dale Davidson', tag: 'SHOW', tagBg: '#C9A84C', tagFg: '#07070A', bg: '#1A0D10', img: 'assets/images/DaleLogo.jpg', color: '#FFD700', small: true, url: 'tv.html?p=vegas' },
     { name: 'Dolly Parton', sub: 'Tribute channel', tag: 'TRIBUTE', tagBg: '#C0272D', tagFg: '#fff', bg: '#2B1C12', img: 'assets/images/dolly-parton-banner.webp', color: '#FFD700', url: 'movie-frame.html?id=917358f8f0af59b63ad0a46b3029ee09&catId=cabadb1afd83ba3edd464eb9c73f9bf0&catName=TV%20WONDER' },
-    { name: 'Moonwalker', sub: 'On Zaina Juliette TV', tag: 'NOW STREAMING', tagBg: '#FFD27A', tagFg: '#07070A', bg: '#1A1410', color: '#FFD700', url: 'zjtv.html?view=mj' },
-    { name: 'Kids Corner', sub: 'Family-friendly shows', tag: 'FAMILY', tagBg: '#22C55E', tagFg: '#07070A', bg: '#12233A', img: 'assets/images/kids-avatar.png', color: '#7DD3FC', url: 'kids-corner.html' },
-    { name: 'TV Stations', sub: '2,500+ free channels', tag: 'FREE', tagBg: '#22C55E', tagFg: '#07070A', bg: '#0E1F17', color: '#FFD700', url: 'live-stations.html' }
+    { name: 'Moonwalker', sub: 'On Zaina Juliette TV', tag: 'NOW STREAMING', tagBg: '#FFD27A', tagFg: '#07070A', bg: '#1A1410', color: '#FFD700', url: 'tv.html?p=zjtv&row=mj' },
+    { name: 'Kids Corner', sub: 'Cartoons, stories & more', tag: 'FAMILY', tagBg: '#22C55E', tagFg: '#07070A', bg: '#12233A', img: 'assets/images/kids-avatar.png', color: '#7DD3FC', url: 'tv.html?p=kids' },
+    { name: 'TV Stations', sub: '2,500+ free channels', tag: 'FREE', tagBg: '#22C55E', tagFg: '#07070A', bg: '#0E1F17', color: '#FFD700', url: 'tv.html?p=stations' }
   ];
+  function libraryRow(cat) {
+    var base = '/Users/' + J.USER_ID + '/Items';
+    var catQ = '&catId=' + cat.id + '&catName=' + encodeURIComponent(cat.name.toUpperCase());
+    function toEntry(it) { return { name: it.Name, img: it.ImageTags && it.ImageTags.Primary ? img(it.Id, 'Primary', it.ImageTags.Primary, 200, 300) : '', action: watch(it.Id, catQ) }; }
+    return { key: cat.name, title: cat.name, kind: 'poster',
+      load: function () { return jf(base, { ParentId: cat.id, Recursive: 'true', IncludeItemTypes: 'Movie,Series', SortBy: 'DateCreated,SortName', SortOrder: 'Descending', Limit: '30', ImageTypeLimit: '1', EnableImageTypes: 'Primary' }).then(function (r) { return list(r).map(toEntry); }); },
+      all: function () { return jf(base, { ParentId: cat.id, Recursive: 'true', IncludeItemTypes: 'Movie,Series', SortBy: 'SortName', SortOrder: 'Ascending', Limit: '500', ImageTypeLimit: '1', EnableImageTypes: 'Primary' }).then(function (r) { return list(r).map(toEntry); }); },
+      allNote: 'A–Z' };
+  }
 
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function go(url) { window.location.href = url; }
+  // ── KIDS CORNER ── (same libraries as kids-corner.html)
+  var KIDS = {
+    CARTOONS: '721f4a924b7d17ff69c721701538b3be', COMICS: '55a4ec8198568dc0d53d77ce31ef582e',
+    STORIES: 'c0008eeeb6b0a99b8450194800eb77d4', AUDIO: '82157e90ee02c1ced8b2c9db574b0054',
+    // Live Kids TV: part of the station's name is enough
+    LIVE: [
+      { find: 'kids movie club', label: 'Kids Movie Club' },
+      { find: 'kids flix', label: 'Kids Flix' },
+      { find: 'cine familiar', label: 'Cine Familiar', spanish: true },
+      { find: 'maxine family', label: 'Maxine Family', spanish: true }
+    ]
+  };
+  function cleanBook(n) { return String(n || '').replace(/\.[^.]+$/, '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s*\[[^\]]*\]\s*/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function kidsLib(id, types, toAction, limit) {
+    return jf('/Users/' + J.USER_ID + '/Items', { ParentId: id, Recursive: 'true', IncludeItemTypes: types, SortBy: 'SortName', Fields: 'Path', Limit: limit, ImageTypeLimit: '1', EnableImageTypes: 'Primary' })
+      .then(function (r) { return list(r).map(function (it) {
+        return { name: types === 'Book' ? cleanBook(it.Name) : it.Name, img: it.ImageTags && it.ImageTags.Primary ? img(it.Id, 'Primary', it.ImageTags.Primary, 200, 300) : '', action: toAction(it) };
+      }); });
+  }
+  function kidsRow(key, title, id, types, toAction) {
+    return { key: key, title: title, kind: 'poster',
+      load: function () { return kidsLib(id, types, toAction, '30'); },
+      all: function () { return kidsLib(id, types, toAction, '500'); }, allNote: 'A–Z' };
+  }
+  function liveKids() {
+    return channels().then(function (all) {
+      var n = function (t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+      var out = [];
+      KIDS.LIVE.forEach(function (st) {
+        var m = all.filter(function (ch) { return n(ch.Name).indexOf(n(st.find)) >= 0; });
+        var ch = m.filter(function (c) { return c.ImageTags && c.ImageTags.Primary; })[0] || m[0];
+        if (ch) out.push(stationEntry(ch, st.label, st.spanish ? 'En Español' : 'Live 24/7'));
+      });
+      return out;
+    });
+  }
 
-  // ── NAVIGATION MODEL: rows of items, one selected ──
-  // rows[i] = { el: lane element or null, items: [{ el, action }], col: remembered position }
+  // ── ZAINA JULIETTE TV ── (same settings as zjtv.html)
+  var ZJ = {
+    LIB: 'f0486e44c5d6038d7682e808a4f4f6f1',
+    SHOW_IDS: ['f1a028d526873824823afeeebd5882ad', '84d8f54614de1ef112941c209f542df6'],
+    CATS: [
+      { key: 'show', type: 'show', title: 'Zaina Juliette & Friends' },
+      { key: 'mj', type: 'topic', title: 'The Michael Jackson Collection', search: ['Michael Jackson', 'Moonwalker', 'Jackson 5', 'Jacksons'],
+        match: /michael\s*jackson|moonwalk|\bmjj?\b|king of pop|jackson\s*(5|five)|the jacksons/i, feature: 'Moonwalker (1988)-tmdbid-13192.mkv' },
+      { key: 'music-videos', type: 'folder', folder: ['Zaina Juliette Songs', 'Zaina Music Videos'], title: 'Zaina Juliette Music Videos' },
+      { key: 'concerts', type: 'folder', folder: ['LEGENDARY CONCERTS', 'CONCERTS'], title: 'Legendary Concerts', search: ['Concert', 'Live at', 'Live in'], match: /concert|live at|live in|\btour\b/i },
+      { key: 'noir', type: 'folder', folder: ['NOIR-CLASSICS', 'NOIR CLASSICS', '01.The_Best_of_Noir_Canon_AFS_Cinema'], title: 'Noir Classics' },
+      { key: 'movies', type: 'folder', folder: ['Z MOVIES', '04-MOVIES'], title: 'Movies' },
+      { key: 'classic-movies', type: 'folder', folder: ['05-CLASSIC MOVIES'], title: 'Classic Movies' },
+      { key: 'stations', type: 'stations', title: 'Music Stations, Live 24/7' },
+      { key: 'new', type: 'new', title: 'New on ZJTV' }
+    ],
+    MUSIC_WORDS: ['music','musica','música','mtv','vevo','hits','jazz','hip hop','hiphop','country','gospel','karaoke','rock','pop','r&b','reggae','salsa','soul','motown','oldies','disco','classic hits','concert','radio'],
+    MUSIC_NOT: ['movie','film','cinema','cine ','news','sport'],
+    HIDE: [/\((a|b|part\s*\d)\)\s*$/i, /trailer/i]
+  };
+  var ZCOMMON = { Fields: 'Path,ProductionYear,Genres,Tags,DateCreated,ParentId,RunTimeTicks', EnableImages: 'true', ImageTypeLimit: '1', EnableImageTypes: 'Primary,Backdrop,Thumb' };
+  function zx(extra) { var o = {}; Object.keys(ZCOMMON).forEach(function (k) { o[k] = ZCOMMON[k]; }); Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); return o; }
+  function baseName(p) { return String(p || '').split(/[\\/]/).pop().replace(/\.[a-z0-9]+$/i, '').toLowerCase().trim(); }
+  var showFiles = {}, zUsed = {}, bigFolderPaths = [];
+  function isShowCopy(i) { return showFiles[baseName(i.Path)] || /zaina juliette show|zaina juliette (&|and) friends/i.test(String(i.Path || '')) || (i.Type === 'Series' && /^zaina juliette (&|and) friends$/i.test(String(i.Name || '').trim())); }
+  function zHidden(i) { return isShowCopy(i) || ZJ.HIDE.some(function (re) { return re.test(i.Name || '') || re.test(String(i.Path || '').replace(/\.[a-z0-9]+$/i, '')); }); }
+  function haystack(i) { return (i.Name || '') + ' ' + (i.Path || '') + ' ' + (i.Genres || []).join(' ') + ' ' + (i.Tags || []).join(' '); }
+  function epTitle(ep) {
+    var n = String(ep.Name || '');
+    if (/^zaina juliette (&|and) friends$/i.test(n.trim())) { var f = String(ep.Path || '').split(/[\\/]/).pop().replace(/\.[a-z0-9]+$/i, ''); if (f) n = f; }
+    n = n.replace(/^(ZJF|ZJS)\s*[-–]\s*/i, '').replace(/_\d+$/, '').replace(/_/g, ' ').replace(/\s*-\s*(FLM|final)\s*$/i, '').replace(/\s+/g, ' ').trim();
+    return n || 'Episode';
+  }
+  var zPromise = null;
+  function zjData() {
+    if (zPromise) return zPromise;
+    zPromise = Promise.all([
+      jf('/Items', { Ids: ZJ.LIB, EnableImages: 'true' }),
+      jf('/Items', zx({ ParentId: ZJ.LIB, Recursive: 'true', IncludeItemTypes: 'Movie,Series,Video,MusicVideo', SortBy: 'DateCreated,SortName', SortOrder: 'Descending', Limit: '400' })),
+      Promise.all(ZJ.SHOW_IDS.map(function (id) { return jf('/Shows/' + id + '/Episodes', zx({ Limit: '800' })); }))
+    ]).then(function (res) {
+      var real = function (r) { return list(r).filter(function (e) { return e.LocationType !== 'Virtual'; }); };
+      var eps = real(res[2].filter(function (r) { return real(r).length; })[0]);
+      eps.forEach(function (e) { if (e.Path) showFiles[baseName(e.Path)] = 1; });
+      return { lib: list(res[0])[0] || null, items: list(res[1]), episodes: eps };
+    });
+    return zPromise;
+  }
+  var folderCache = {}, topFolders = null;
+  function nameOf(f) { return norm(String(f.Path || '').replace(/[\\/]+$/, '').split(/[\\/]/).pop()); }
+  function findFolderInZjtv(name) {
+    var want = norm(name);
+    var q = function (extra) { return jf('/Items', Object.assign({ ParentId: ZJ.LIB, Recursive: 'true', IncludeItemTypes: 'Folder', Fields: 'Path', Limit: '20' }, extra)).then(function (r) { return list(r).filter(function (f) { return nameOf(f) === want; })[0]; }); };
+    return q({ SearchTerm: name }).then(function (hit) { return hit || q({ NameStartsWith: name }); }).then(function (hit) {
+      if (hit) return hit;
+      var top = topFolders ? Promise.resolve(topFolders) : jf('/Items', { ParentId: ZJ.LIB, Fields: 'Path' }).then(function (r) { return (topFolders = list(r).filter(function (f) { return f.IsFolder; })); });
+      return top.then(function (tops) {
+        var h = tops.filter(function (f) { return nameOf(f) === want; })[0];
+        if (h) return h;
+        var subs = tops.filter(function (f) { return f.Type === 'Folder'; });
+        return subs.reduce(function (p, f) {
+          return p.then(function (found) { return found || jf('/Items', { ParentId: f.Id, Fields: 'Path', IncludeItemTypes: 'Folder' }).then(function (r) { return list(r).filter(function (k) { return nameOf(k) === want; })[0] || null; }); });
+        }, Promise.resolve(null));
+      });
+    });
+  }
+  function findFolder(names) {
+    return names.reduce(function (p, name) {
+      return p.then(function (found) {
+        if (found) return found;
+        if (name in folderCache) return folderCache[name];
+        return findFolderInZjtv(name).then(function (hit) {
+          return hit || jf('/Items', { Recursive: 'true', IncludeItemTypes: 'Folder', SearchTerm: name, Fields: 'Path', Limit: '30' }).then(function (r) { return list(r).filter(function (f) { return nameOf(f) === norm(name); })[0] || null; });
+        }).then(function (hit) { folderCache[name] = hit; return hit; });
+      });
+    }, Promise.resolve(null));
+  }
+  function folderItems(folder, limit) {
+    return jf('/Items', zx({ ParentId: folder.Id, Recursive: 'true', IncludeItemTypes: 'Movie,Series,Video,MusicVideo', SortBy: 'DateCreated,SortName', SortOrder: 'Descending', Limit: String(limit) }))
+      .then(function (r) { return list(r).filter(function (i) { return !zHidden(i); }); });
+  }
+  function searchMatches(cat) {
+    if (!cat.search) return Promise.resolve([]);
+    return Promise.all([zjData()].concat(cat.search.map(function (q) { return jf('/Items', zx({ ParentId: ZJ.LIB, Recursive: 'true', IncludeItemTypes: 'Movie,Series,Video,MusicVideo', SearchTerm: q, Limit: '80' })); })))
+      .then(function (res) {
+        var all = res[0].items.slice(); res.slice(1).forEach(function (r) { all = all.concat(list(r)); });
+        return all.filter(function (i) { return !zHidden(i) && cat.match.test(haystack(i)); });
+      });
+  }
+  function isMusicStation(ch) {
+    var name = (ch.Name || '').toLowerCase();
+    if (ZJ.MUSIC_NOT.some(function (w) { return name.indexOf(w) >= 0; })) return false;
+    var text = ' ' + ((ch.Name || '') + ' ' + (ch.Genres || []).join(' ') + ' ' + (ch.Tags || []).join(' ')).toLowerCase() + ' ';
+    return ZJ.MUSIC_WORDS.some(function (w) { return w.length <= 3 ? new RegExp('[^a-z0-9]' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^a-z0-9]').test(text) : text.indexOf(w) >= 0; });
+  }
+  function musicStations(max) {
+    return channels().then(function (all) {
+      var seen = {};
+      return logosFirst(all.filter(isMusicStation).filter(function (ch) { var k = norm(cleanStation(ch.Name)); if (seen[k]) return false; seen[k] = 1; return true; }))
+        .slice(0, max).map(function (ch) { return stationEntry(ch); });
+    });
+  }
+  function zPoster(i) { return { name: String(i.Name || '').trim(), sub: i.ProductionYear || '', img: cardPic(i, false), action: watch(i.Id) }; }
+  function zWide(e, withSeason) {
+    var sub = e.IndexNumber != null && e.ParentIndexNumber ? 'Episode ' + e.IndexNumber : '';
+    if (withSeason && e.SeasonName) sub = e.SeasonName.replace(/^SPECIAL CLIPS$/i, 'Special Clips') + (sub ? ' · ' + sub : '');
+    return { name: epTitle(e), sub: sub, len: minutes(e.RunTimeTicks), img: cardPic(e, true), action: watch(e.Id) };
+  }
+  function zRow(cat) {
+    var row = { key: cat.key, title: cat.title, kind: cat.type === 'show' ? 'wide' : cat.type === 'stations' ? 'logo' : 'poster' };
+    var mark = function (items) { items.forEach(function (i) { zUsed[i.Id] = 1; }); return items; };
+    if (cat.type === 'show') {
+      var isFull = function (e) { return e.ParentIndexNumber > 0 && (!e.RunTimeTicks || e.RunTimeTicks > 6000000000); };
+      row.load = function () { return zjData().then(function (d) {
+        var full = d.episodes.filter(isFull);
+        return (full.length ? full : d.episodes).slice().sort(function (a, b) { return new Date(b.DateCreated || 0) - new Date(a.DateCreated || 0); }).slice(0, 30).map(function (e) { return zWide(e); });
+      }); };
+      row.all = function () { return zjData().then(function (d) {
+        var ord = function (e) { return (e.ParentIndexNumber == null || e.ParentIndexNumber === 0) ? 999 : e.ParentIndexNumber; };
+        return d.episodes.slice().sort(function (a, b) { return ord(a) - ord(b) || (a.IndexNumber == null ? 999 : a.IndexNumber) - (b.IndexNumber == null ? 999 : b.IndexNumber); }).map(function (e) { return zWide(e, true); });
+      }); };
+      row.allNote = 'Every season';
+    } else if (cat.type === 'topic') {
+      var topic = function () { return Promise.all([searchMatches(cat), zjData()]).then(function (res) {
+        var items = dedupe(res[0]);
+        var star = items.filter(function (i) { return String(i.Path || '').split(/[\\/]/).pop().toLowerCase() === cat.feature.toLowerCase(); })[0];
+        if (star) { items = [star].concat(items.filter(function (i) { return i !== star; })); }
+        var eps = res[1].episodes.filter(function (e) { return cat.match.test(haystack(e)); });
+        return { items: mark(items), eps: eps, star: !!star };
+      }); };
+      row.load = function () { return topic().then(function (t) {
+        var out = t.items.slice(0, 30).map(zPoster);
+        if (t.star) out[0].sub = 'Watch Moonwalker';
+        if (!out.length) out = t.eps.slice(0, 30).map(function (e) { return zPoster(e); });
+        return out;
+      }); };
+      row.all = function () { return topic().then(function (t) { return t.items.map(zPoster).concat(t.eps.map(zPoster)); }); };
+    } else if (cat.type === 'folder') {
+      var fold = function (limit) { return findFolder(cat.folder).then(function (folder) {
+        if (folder) { var fp = norm(folder.Path).replace(/\\/g, '/'); if (bigFolderPaths.indexOf(fp) < 0) bigFolderPaths.push(fp); }
+        return Promise.all([folder ? folderItems(folder, limit) : [], cat.match ? searchMatches(cat) : []]);
+      }).then(function (res) { return dedupe(res[0].concat(res[1])); }); };
+      row.load = function () { return fold(60).then(function (items) { return mark(items.slice(0, 30)).map(zPoster); }); };
+      row.all = function () { return fold(500).then(function (items) { return items.map(zPoster); }); };
+    } else if (cat.type === 'stations') {
+      row.load = function () { return musicStations(30); };
+      row.all = function () { return musicStations(1000); };
+    } else if (cat.type === 'new') {
+      var fresh = function () {
+        // wait for the other ZJTV rows, so this row doesn't repeat them
+        var others = rows.filter(function (r) { return r.zj && r.key !== 'new' && r.key !== 'stations'; });
+        return Promise.all(others.map(function (r) { return ensure(r).catch(function () {}); })).then(zjData).then(function (d) {
+          var inBig = function (i) { var p = norm(i.Path).replace(/\\/g, '/'); return bigFolderPaths.some(function (f) { return p.indexOf(f + '/') === 0; }); };
+          return dedupe(d.items.filter(function (i) { return !zHidden(i) && !zUsed[i.Id] && !inBig(i); }));
+        });
+      };
+      row.load = function () { return fresh().then(function (items) { return items.slice(0, 30).map(zPoster); }); };
+      row.all = function () { return fresh().then(function (items) { return items.map(zPoster); }); };
+    }
+    row.zj = true;
+    return row;
+  }
+
+  // ── TV STATIONS ── (same categories as live-stations.html)
+  var WTV_CATS = [
+  { key:'escape', label:'Escape · Relax', icon:'🌿', not:['hbo signature','news','sport','cinema','movie'], words:['relax','meditat','medita','mindful','calm','chill','lofi','lo-fi','ambient','zen','yoga','spa','sleep','serenity','serene','tranquil','peaceful','soothing','healing music','nature','scenic','slow tv','aquarium','fireplace',' rain ','rainfall','ocean waves','waves','waterfall','forest','birdsong','sunset','stillness','4k relax','drone','naturescape','ambiance','ambience','ambient tv','scenery','scenic','landscape','ocean','beach','seaside','mountain','aerial','earth touch','travel earth','relaxation','peace of mind','screensaver','moods','4k uhd','8k','dreamscape'] },
+  { key:'spanish', label:'En Español', icon:'🗣️', words:['español','espanol','spanish','latino','latina','telemundo','univision','unimas','azteca','televisa','mexico','méxico','argentina','colombia','chile','peru','perú','venezuela','ecuador','bolivia','uruguay','paraguay','honduras','guatemala','salvador','dominicana','puerto rico','cuba','tve','antena 3','telesur','noticias','novelas','canal 1','canal 2','canal 5','canal 13','caracol','rcn','estrella','tlnovelas','cine latino','deportes','en vivo','tv publica','televisión','televisión'] },
+  { key:'soccer', label:'Soccer', icon:'⚽', words:['soccer','football','fútbol','futbol','goal','fifa','liga','bein','premier league','calcio','bundesliga','serie a','tudn','fc '] },
+  { key:'sports', label:'Sports', icon:'🏆', words:['sport','sports','espn','nba','nfl','mlb','nhl','golf','racing','motor','fight','boxing','wrestling','ufc','tennis','bein','olymp','outdoor','fishing','hunting','fubo','stadium','tudn','deportes','deportivo','soccer','football','fútbol','futbol'] },
+  { key:'news', label:'News', icon:'📰', words:['news','noticias','cnn','bbc','abc','cbs','nbc','fox','bloomberg','cnbc','france 24','dw','euronews','sky','reuters','al jazeera','aljazeera','weather','newsmax','c-span','cspan','ndtv','cgtn','nhk world','trt world','i24','africanews','info','24/7','headline'] },
+  { key:'kids', label:'Cartoons & Kids', icon:'🧸', words:['kids','kid','cartoon','toon','junior','baby','nick','disney','pbs kids','anime','animation','children','infantil','niños','ninos','kartoon','pocoyo','smurf','teletubbies','family','familia'] },
+  { key:'music', label:'Music', icon:'🎵', not:['movie','film','cinema','cine ','news'], words:['music','musica','música','mtv','vevo','hits','jazz','hip hop','hiphop','country','gospel','karaoke','rock','pop','r&b','reggae','salsa','banda','concert','radio'] },
+  { key:'movies', label:'Movies', icon:'🎬', words:['movie','movies','cinema','film','films','cine','classic','western','drama','novela','series','tv land'] },
+  { key:'classic', label:'Classic TV', icon:'📺', words:['classic','retro','vintage','oldies','nostalgia','western','westerns','golden','throwback','tv land','metv','me tv','antenna tv','decades','rewind','black & white','70s','80s','90s'] },
+  { key:'comedy', label:'Comedy', icon:'😂', words:['comedy','comedia','funny','laugh','humor','humour','sitcom','stand-up','standup','jokes','comic'] },
+  { key:'faith', label:'Faith & Gospel', icon:'⛪', words:['gospel','church','christian','faith','jesus','god','bible','catholic','ewtn','tbn','daystar','worship','praise','ministry','ministries','evangel','iglesia','cristo','cristiana','dios','islam','quran','muslim','hindu','buddh','torah','jewish','prayer','hope','miracle'] },
+  { key:'docs', label:'Documentaries & Science', icon:'🔭', words:['documentary','documentaries','docu','science','nasa','space','nature','wild','wildlife','animal','history','discovery','geographic','explore','planet','earth','ocean','learn','education','knowledge','smithsonian','curiosity'] },
+  { key:'food', label:'Food & Travel', icon:'🍳', words:['food','cook','cooking','kitchen','chef','cuisine','recipe','travel','tourism','voyage','adventure','home & garden','lifestyle','fashion','style','beauty','home'] },
+  { key:'business', label:'Business', icon:'💼', words:['business','bloomberg','cnbc','finance','financial','money','market','markets','stock','economy','economic','fox business','yahoo finance','wall street','invest','trading','crypto'] },
+  { key:'middleeast', label:'Middle East', icon:'🕌', words:['arab','arabic','al jazeera','aljazeera','al arabiya','alarabiya','dubai','abu dhabi','saudi','qatar','kuwait','bahrain','oman','iraq','iran','persian','farsi','turk','trt','lebanon','egypt','mbc','rotana','jordan','syria','israel','i24','kurd','afghan','yemen','palestine'] },
+  { key:'asia', label:'Asia', icon:'🏯', words:['asia','india','hindi','tamil','telugu','punjabi','bangla','bengali','pakistan','urdu','china','chinese','cgtn','cctv','hong kong','taiwan','japan','nhk','korea','kbs','sbs','arirang','philippines','filipino','abs-cbn','gma','thai','vietnam','indonesia','malaysia','singapore','cambodia','nepal','sri lanka','zee','ndtv','aaj tak'] },
+  { key:'africa', label:'Africa', icon:'🌍', words:['africa','african','nigeria','nigerian','ghana','kenya','south africa','ethiopia','uganda','tanzania','senegal','cameroon','zimbabwe','zambia','rwanda','congo','ivory coast','morocco','algeria','tunisia','nollywood','afro','arise','channels tv','sabc','nta','ktn','citizen tv'] },
+  { key:'europe', label:'Europe', icon:'🏰', words:['europe','euro','uk','british','bbc','itv','france','french','français','germany','german','deutsch','italy','italia','italian','rai','spain','españa','rtve','portugal','portugu','netherlands','dutch','belgium','swiss','austria','sweden','norway','denmark','finland','poland','polska','greece','greek','ireland','irish','rte','scotland','ukraine','czech','hungary','romania','serbia','croatia'] },
+  { key:'caribbean', label:'Caribbean', icon:'🌴', words:['caribbean','jamaica','jamaican','haiti','haitian','trinidad','tobago','barbados','bahamas','dominica','grenada','st lucia','saint lucia','cayman','aruba','curacao','curaçao','puerto rico','cuba','dominicana','reggae','soca','calypso'] },
+  { key:'international', label:'International', icon:'🌐', words:['international','world','global','france','french','français','german','deutsch','dw','italia','italian','rai','russia','russian','africa','african','nigeria','ghana','kenya','brazil','brasil','portugal','portugu','greek','polska','euro','europe','uk','british','bbc','canada','cbc','australia','caribbean','jamaica','haiti','ireland','netherlands','sweden','norway','spain','españa','cgtn','nhk','arirang','trt','al jazeera','france 24'] }
+];
+  function wtvMatches(ch, cat) {
+    if (cat.not) { var nm = (ch.Name || '').toLowerCase(); for (var x = 0; x < cat.not.length; x++) if (nm.indexOf(cat.not[x]) >= 0) return false; }
+    var text = ' ' + ((ch.Name || '') + ' ' + (ch.Genres || []).join(' ') + ' ' + (ch.Tags || []).join(' ')).toLowerCase() + ' ';
+    for (var j = 0; j < cat.words.length; j++) {
+      var w = cat.words[j];
+      if (w.length <= 3) { if (new RegExp('[^a-z0-9]' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^a-z0-9]').test(text)) return true; }
+      else if (text.indexOf(w) >= 0) return true;
+    }
+    return false;
+  }
+  function stationsRow(cat) {
+    var pick = function () { return channels().then(function (all) { return logosFirst(all.filter(function (ch) { return wtvMatches(ch, cat); })); }); };
+    return { key: cat.key, title: cat.label, kind: 'logo',
+      load: function () { return pick().then(function (a) { return a.slice(0, 30).map(function (ch) { return stationEntry(ch); }); }); },
+      all: function () { return pick().then(function (a) { return a.map(function (ch) { return stationEntry(ch); }); }); } };
+  }
+  function allStations() { return channels().then(function (a) { return a.map(function (ch) { return stationEntry(ch); }); }); }
+
+  // ── LAS VEGAS TONIGHT ── (same show as dr-dale-christian-tv.html)
+  var DALE = { SERIES: '214f0f8dfbfd1a8123455417bbd9c8a4', NAME: 'Las Vegas Tonight', LOGO: 'assets/images/DaleLogo.jpg' };
+  function guestName(ep) { var n = (ep.Name || '').replace(/^.*?S\d+\s*E\d+\s*-\s*/i, '').trim(); return n || (ep.Name || 'Episode'); }
+  function daleEpisodes(seriesId, seriesName) {
+    return jf('/Shows/' + seriesId + '/Episodes', { Fields: 'PrimaryImageAspectRatio', EnableImages: 'true', ImageTypeLimit: '1' }).then(function (r) {
+      return list(r).slice().sort(function (a, b) { return ((b.ParentIndexNumber || 0) - (a.ParentIndexNumber || 0)) || ((b.IndexNumber || 0) - (a.IndexNumber || 0)); })
+        .map(function (ep) {
+          var pic = ep.ImageTags && ep.ImageTags.Primary ? img(ep.Id, 'Primary', ep.ImageTags.Primary, 380, 214)
+            : ep.SeriesPrimaryImageTag ? img(ep.SeriesId, 'Primary', ep.SeriesPrimaryImageTag, 380, 214) : DALE.LOGO;
+          return { name: guestName(ep), sub: (ep.IndexNumber != null ? 'Episode ' + ep.IndexNumber : seriesName), len: minutes(ep.RunTimeTicks), img: pic, action: watch(ep.Id) };
+        });
+    });
+  }
+  function daleOtherShows() {
+    return jf('/Items', { Ids: DALE.SERIES, Fields: 'ParentId' }).then(function (k) {
+      var pid = list(k)[0] && list(k)[0].ParentId;
+      if (!pid) return [];
+      return jf('/Items', { ParentId: pid, IncludeItemTypes: 'Series', Recursive: 'true', SortBy: 'SortName', EnableImages: 'true', ImageTypeLimit: '1' })
+        .then(function (r) { return list(r).filter(function (s) { return s.Id !== DALE.SERIES; }); });
+    });
+  }
+
+  // ── the screen settings ──
+  var SCREENS = {
+    home: { nav: 'Home', rows: [] },
+    kids: { nav: 'Kids', kick: 'FLM TV Family', title: 'Kids Corner', titleColor: '#7DD3FC', border: '#7DD3FC',
+      desc: 'Cartoons, live kids TV, comics, story books and audiobooks. All free, all family-friendly.',
+      img: 'assets/images/kids-avatar.png', imgContain: true,
+      btns: [{ label: 'Watch Cartoons', cls: 'green', play: true, action: function () { jumpRow('cartoons'); } },
+             { label: 'Live Kids TV', cls: 'red', live: true, action: function () { jumpRow('livekids'); } }],
+      rows: [
+        kidsRow('cartoons', 'Cartoons', KIDS.CARTOONS, 'Series', function (it) { return watch(it.Id); }),
+        { key: 'livekids', title: 'Live Kids TV', kind: 'logo', load: liveKids },
+        kidsRow('comics', 'Big Kids Comics', KIDS.COMICS, 'Book', function (it) { return function () { go('comic-reader.html?id=' + it.Id + '&name=' + encodeURIComponent(cleanBook(it.Name) || 'Comic')); }; }),
+        kidsRow('stories', 'Story Books', KIDS.STORIES, 'Book', function (it) { return function () { openReader(it); }; }),
+        kidsRow('audio', 'Audiobooks', KIDS.AUDIO, 'MusicAlbum', function (it) { return watch(it.Id); })
+      ] },
+    zjtv: { kick: 'ZJ Spotlight Productions presents', title: 'Zaina Juliette <span style="color:#E8558F">TV</span>', border: '#E8558F',
+      desc: 'Lights. Camera. Zaina. Her shows, her songs, her heroes and her network, all on one channel.',
+      img: 'assets/images/zjtv-card.webp',
+      btns: [{ label: 'Zaina Juliette & Friends', cls: 'green', play: true, action: function () { jumpRow('show'); } },
+             { label: 'Watch FLM TV Live', cls: 'red', live: true, action: function () { go('live.html'); } }],
+      rows: ZJ.CATS.map(zRow) },
+    stations: { kick: 'FLM TV · Las Vegas · Worldwide', title: 'Live <span style="color:#FFD700">Stations</span>', ghost: 'STATIONS',
+      desc: '2,500+ free live channels. Free stations come and go, so if one doesn\'t load, just try another.',
+      btns: [{ label: 'All Stations', cls: 'green', grid: true, action: function () { openGrid({ title: 'All Stations', kind: 'logo', all: allStations }); } },
+             { label: 'Watch FLM TV Live', cls: 'red', live: true, action: function () { go('live.html'); } }],
+      rows: WTV_CATS.map(stationsRow) },
+    vegas: { kick: 'Presented by FLM TV', title: '<span style="color:#C0272D">Las Vegas</span> <span style="color:#C9A84C">Tonight</span>', border: '#C9A84C',
+      desc: 'with Dale Davidson. Where the Strip meets the Spirit.', img: DALE.LOGO,
+      btns: [{ label: 'Watch Live', cls: 'green', play: true, action: function () { go('dale-live.html'); } },
+             { label: 'Episodes', cls: 'red', grid: true, action: function () { jumpRow('lvt'); } }],
+      rows: [
+        { key: 'lvt', title: 'Las Vegas Tonight · Episodes', kind: 'wide', load: function () { return daleEpisodes(DALE.SERIES, DALE.NAME).then(function (a) { return a.slice(0, 30); }); }, all: function () { return daleEpisodes(DALE.SERIES, DALE.NAME); }, allNote: 'Newest first' },
+        { key: 'more', title: 'More Shows from Dale', kind: 'poster', load: function () {
+          return daleOtherShows().then(function (shows) { return shows.map(function (s) {
+            return { name: s.Name, img: s.ImageTags && s.ImageTags.Primary ? img(s.Id, 'Primary', s.ImageTags.Primary, 200, 300) : DALE.LOGO,
+              action: function () { openGrid({ title: s.Name, kind: 'wide', all: function () { return daleEpisodes(s.Id, s.Name); }, allNote: 'Newest first' }); } };
+          }); });
+        } }
+      ] }
+  };
+  var S = SCREENS[P] || SCREENS.home;
+  if (!SCREENS[P]) P = 'home';
+
+  // ════════════════ BUILD THE SCREEN ════════════════
+  // rows[i] = { items: [{ el, action }], col, ... }; one item has the gold frame
   var rows = [], R = 1;
-
   function addRow(row) { rows.push(row); return row; }
 
   // top bar
   var nav = document.getElementById('nav');
   var navItems = [
-    { label: 'Home', on: true, action: function () { R = 1; draw(); } },
+    { label: 'Home', action: function () { if (P === 'home') { R = 1; draw(); } else go('tv.html'); } },
     { label: 'Live', action: function () { go('live.html'); } },
     { label: 'TV Guide', action: function () { go('schedule.html'); } },
-    { label: 'Movies', action: function () { jumpTo('Movies'); } },
-    { label: 'TV Shows', action: function () { jumpTo('Awesome TV Shows'); } },
-    { label: 'Kids', action: function () { jumpTo('Kids World'); } },
+    { label: 'Movies', action: function () { if (P === 'home') jumpRow('Movies'); else go('tv.html?row=Movies'); } },
+    { label: 'TV Shows', action: function () { if (P === 'home') jumpRow('Awesome TV Shows'); else go('tv.html?row=' + encodeURIComponent('Awesome TV Shows')); } },
+    { label: 'Kids', action: function () { if (P === 'kids') { R = 1; draw(); } else go('tv.html?p=kids'); } },
     { label: 'Full Website', action: function () { try { sessionStorage.setItem('flmFullSite', '1'); } catch (e) {} go('home.html?site=1'); } }
   ];
-  addRow({ items: navItems.map(function (n) {
+  addRow({ key: 'nav', items: navItems.map(function (n) {
     var d = document.createElement('div');
-    d.className = 'item' + (n.on ? ' on' : '');
+    d.className = 'item' + (S.nav === n.label ? ' on' : '');
     d.textContent = n.label;
     nav.appendChild(d);
     return { el: d, action: n.action };
   }), col: 0, top: true });
 
-  // hero buttons
-  var hb = document.getElementById('heroBtns');
-  hb.innerHTML =
-    '<div class="btn green"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#07070A"/></svg>Watch Live</div>' +
-    '<div class="btn red"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>TV Guide</div>';
-  addRow({ items: [
-    { el: hb.children[0], action: function () { go('live.html'); } },
-    { el: hb.children[1], action: function () { go('schedule.html'); } }
-  ], col: 0, hero: true, block: document.getElementById('hero') });
+  // hero
+  var hero = document.getElementById('hero'), hb = document.getElementById('heroBtns');
+  var ICON = {
+    play: '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="#07070A"/></svg>',
+    guide: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    live: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="#fff"/></svg>',
+    grid: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>'
+  };
+  var heroBtns;
+  if (P === 'home') {
+    heroBtns = [{ label: 'Watch Live', cls: 'green', play: true, action: function () { go('live.html'); } },
+                { label: 'TV Guide', cls: 'red', guide: true, action: function () { go('schedule.html'); } }];
+  } else {
+    heroBtns = S.btns;
+    var left = hero.querySelector('.left');
+    left.innerHTML = '<div class="kick">' + esc(S.kick) + '</div><div id="nowTitle" class="bebas" style="color:' + (S.titleColor || '#fff') + '">' + S.title + '</div>' +
+      '<div class="desc">' + esc(S.desc) + '</div><div class="btns" id="heroBtns"></div>';
+    hb = document.getElementById('heroBtns');
+    hero.querySelector('#upnext').remove();
+    if (S.border) hero.style.borderColor = S.border;
+    var hi = document.getElementById('heroImg');
+    if (S.img) { hi.src = S.img; hi.style.display = ''; if (S.imgContain) hi.className = 'contain'; } else hi.remove();
+    if (S.ghost) hero.insertAdjacentHTML('afterbegin', '<div class="ghost bebas">' + S.ghost + '</div>');
+    document.title = (S.title.replace(/<[^>]+>/g, '')) + ' · FLM TV';
+  }
+  hb.innerHTML = heroBtns.map(function (b) {
+    return '<div class="btn ' + b.cls + '">' + (b.play ? ICON.play : b.guide ? ICON.guide : b.live ? ICON.live : b.grid ? ICON.grid : '') + esc(b.label) + '</div>';
+  }).join('');
+  addRow({ key: 'hero', items: heroBtns.map(function (b, k) { return { el: hb.children[k], action: b.action }; }), col: 0, hero: true, block: hero });
 
   var rowList = document.getElementById('rowList');
 
-  // channels row
-  (function () {
+  // channels row (home only)
+  if (P === 'home') (function () {
     var sec = document.createElement('section'); sec.className = 'row';
     sec.innerHTML = '<h2 class="bebas">FLM Channels</h2><div class="lane"><div class="track"></div></div>';
     var track = sec.querySelector('.track');
@@ -220,108 +666,250 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
       return { el: d, action: function () { go(c.url); } };
     });
     rowList.appendChild(sec);
-    addRow({ items: items, col: 0, lane: track, block: sec });
+    addRow({ key: 'channels', items: items, col: 0, lane: track, block: sec });
   })();
+  var contentRows = P === 'home' ? CATS.map(libraryRow) : S.rows;
 
-  // category rows (filled from Jellyfin)
-  CATS.forEach(function (cat) {
+  // content rows (filled when they come near the screen)
+  contentRows.forEach(function (row) {
     var sec = document.createElement('section'); sec.className = 'row';
-    sec.innerHTML = '<h2 class="bebas">' + esc(cat.name) + '</h2><div class="lane"><div class="track"><div class="loadingrow">Loading…</div></div></div>';
+    sec.innerHTML = '<h2 class="bebas">' + esc(row.title) + '</h2><div class="lane"><div class="track"><div class="loadingrow">Loading…</div></div></div>';
     rowList.appendChild(sec);
-    var row = addRow({ items: [], col: 0, lane: sec.querySelector('.track'), block: sec, cat: cat, loaded: false });
-    cat.row = row;
+    row.items = []; row.col = 0; row.lane = sec.querySelector('.track'); row.block = sec; row.content = true;
+    addRow(row);
   });
 
-  function jumpTo(name) {
-    for (var i = 0; i < rows.length; i++) if (rows[i].cat && rows[i].cat.name === name) { R = i; draw(); return; }
+  var VIEWALL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
+  function tileEl(kind, e, lazy) {
+    var d = document.createElement('div');
+    d.className = 'tile' + (kind === 'poster' ? '' : kind === 'logo' ? ' stn' : ' ' + kind);
+    var tx = '<span class="tx bebas">' + esc(kind === 'logo' ? abbr(e.name) : e.name) + '</span>';
+    var pic = e.img && !lazy ? '<img alt="" src="' + e.img + '" onerror="this.remove()">' : '';
+    var extra = kind === 'logo' ? '<span class="lv"><i></i>LIVE</span>' : (e.len ? '<span class="len">' + esc(e.len) + '</span>' : '');
+    d.innerHTML = '<div class="pic">' + tx + pic + extra + '</div><div class="nm">' + esc(e.name) + '</div>' + (e.sub ? '<div class="sb">' + esc(e.sub) + '</div>' : '');
+    return d;
   }
+  function lazyPic(el, src) { var tx = el.querySelector('.tx'); if (tx) tx.insertAdjacentHTML('afterend', '<img alt="" src="' + src + '" onerror="this.remove()">'); }
 
-  function loadCat(row) {
-    if (row.loaded) return; row.loaded = true;
-    var cat = row.cat;
-    var url = J.SERVER + '/Users/' + J.USER_ID + '/Items?api_key=' + J.API_KEY +
-      '&ParentId=' + cat.id + '&Recursive=true&IncludeItemTypes=Movie,Series&SortBy=DateCreated,SortName&SortOrder=Descending&Limit=30&Fields=PrimaryImageAspectRatio&ImageTypeLimit=1&EnableImageTypes=Primary';
-    fetch(url, { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (data) {
-      var list = (data && data.Items) || [];
+  // load a row once; returns its cards
+  function ensure(row) {
+    if (!row.promise) row.promise = Promise.resolve().then(row.load).then(function (a) { return a || []; });
+    return row.promise;
+  }
+  function loadRow(row) {
+    if (row.started) return; row.started = true;
+    ensure(row).then(function (entries) {
       row.lane.innerHTML = '';
-      if (!list.length) { row.block.style.display = 'none'; row.items = []; row.empty = true; draw(); return; }
-      row.items = list.map(function (it) {
-        var d = document.createElement('div'); d.className = 'tile';
-        var img = it.ImageTags && it.ImageTags.Primary
-          ? J.SERVER + '/Items/' + it.Id + '/Images/Primary?api_key=' + J.API_KEY + '&tag=' + it.ImageTags.Primary + '&fillWidth=200&fillHeight=300&quality=80'
-          : '';
-        d.innerHTML = '<div class="pic bebas">' + (img ? '<img alt="" loading="lazy" src="' + img + '">' : esc(it.Name)) + '</div><div class="nm">' + esc(it.Name) + '</div>';
-        row.lane.appendChild(d);
-        return { el: d, action: function () { go('movie-frame.html?id=' + it.Id + '&catId=' + cat.id + '&catName=' + encodeURIComponent(cat.name.toUpperCase())); } };
-      });
+      if (!entries.length) { row.block.style.display = 'none'; row.items = []; row.empty = true; if (rows[R] === row) move(1, 0); else draw(); return; }
+      var items = [];
+      if (row.all) {
+        var va = document.createElement('div'); va.className = 'tile viewall' + (row.kind === 'poster' ? '' : row.kind === 'logo' ? ' stn' : ' ' + row.kind);
+        va.innerHTML = '<div class="pic bebas">' + VIEWALL_ICON + 'View All<small>' + esc(row.title) + '</small></div><div class="nm">See everything</div>';
+        row.lane.appendChild(va);
+        items.push({ el: va, action: function () { openGrid(row); } });
+      }
+      entries.forEach(function (e) { var d = tileEl(row.kind, e); row.lane.appendChild(d); items.push({ el: d, action: e.action }); });
+      row.items = items;
+      if (row.wantCol != null) { row.col = Math.min(row.wantCol, items.length - 1); row.wantCol = null; }
+      if (row.wantGrid != null) { var gi = row.wantGrid; row.wantGrid = null; openGrid(row, gi); return; }
       draw();
     }).catch(function () {
       row.lane.innerHTML = '<div class="loadingrow">Couldn\'t load right now.</div>';
-      row.loaded = false;
+      row.started = false; row.promise = null;
     });
   }
 
   // ── DRAW: gold frame on the selected item, rows slide into view (instant, no gliding) ──
   var rowsEl = document.getElementById('rows');
   var current = null;
-  function visibleRow(i) { var r = rows[i]; return r && !r.empty && (r.items.length || (r.cat && !r.loaded) || r.cat); }
   function draw() {
     var row = rows[R];
     if (!row) return;
-    if (row.col >= row.items.length) row.col = Math.max(0, row.items.length - 1);
+    if (row.items.length && row.col >= row.items.length) row.col = row.items.length - 1;
     if (current) current.classList.remove('f');
     var it = row.items[row.col];
     current = it ? it.el : null;
     if (current) current.classList.add('f');
-
-    // vertical: the top bar and hero stay put; deeper rows slide up under the top bar
     var y = 0;
-    if (!row.top && !row.hero && row.block) {
-      y = Math.max(0, row.block.offsetTop - 180);
-    }
+    if (!row.top && !row.hero && row.block) y = Math.max(0, row.block.offsetTop - 180);
     rowsEl.style.transform = 'translateY(' + (-y) + 'px)';
-
-    // horizontal: keep the selected item in view (2 items of lead-in)
     if (row.lane && it) {
       var w = it.el.offsetWidth + 22;
       var max = Math.max(0, row.lane.scrollWidth - (1920 - 192));
       var x = Math.min(max, Math.max(0, (row.col - 2) * w));
       row.lane.style.transform = 'translateX(' + (-x) + 'px)';
     }
-    // load this row and the next two
-    for (var k = R; k < Math.min(rows.length, R + 3); k++) if (rows[k].cat) loadCat(rows[k]);
+    for (var k = R; k < Math.min(rows.length, R + 3); k++) if (rows[k].content) loadRow(rows[k]);
   }
-
   function move(dr, dc) {
     if (dc) {
-      var row = rows[R];
-      var c = row.col + dc;
+      var row = rows[R], c = row.col + dc;
       if (c >= 0 && c < row.items.length) { row.col = c; draw(); }
       return;
     }
     var n = R + dr;
     while (n >= 0 && n < rows.length && rows[n].empty) n += dr;
     if (n < 0 || n >= rows.length) return;
-    R = n;
-    if (rows[R].cat) loadCat(rows[R]);
-    draw();
+    R = n; draw();
   }
 
+  // ── remember where you were, so BACK from a movie lands on the same card ──
+  function savePos(extra) {
+    var row = rows[R]; if (!row || !row.key) return;
+    var pos = { p: P, key: row.key, col: row.col, t: Date.now() };
+    if (extra) Object.keys(extra).forEach(function (k) { pos[k] = extra[k]; });
+    try { sessionStorage.setItem('flmTvPos', JSON.stringify(pos)); } catch (e) {}
+  }
+  function restorePos() {
+    var want = QS.get('row');
+    if (want) { var r0 = rowByKey(want); if (r0) { R = rows.indexOf(r0); if (want === 'mj') r0.wantCol = 1; } return; }
+    var pos = null; try { pos = JSON.parse(sessionStorage.getItem('flmTvPos') || 'null'); } catch (e) {}
+    if (!pos || pos.p !== P || Date.now() - pos.t > 3 * 3600000) return;
+    var r = rowByKey(pos.key); if (!r) return;
+    R = rows.indexOf(r);
+    if (r.content) { r.wantCol = pos.col; if (pos.grid != null && r.all) r.wantGrid = pos.grid; }
+    else r.col = Math.min(pos.col, r.items.length - 1);
+  }
+  function run(item) { if (!item) return; savePos(); item.action(); }
+
+  // ── VIEW ALL GRID ──
+  var gridEl = document.getElementById('grid'), gridInner = document.getElementById('gridInner');
+  var KIND = { poster: { w: 200, cols: 7 }, wide: { w: 380, cols: 4 }, logo: { w: 300, cols: 5 } };
+  var grid = { open: false, items: [], i: 0, cols: 7, rowH: 358, row: null };
+  var helpEl = document.getElementById('help');
+  function helpHome() {
+    helpEl.innerHTML = '<span><b>◀ ▶ ▲ ▼</b> Move</span><span><b>OK</b> Select</span><span><b>BACK</b> ' + (P === 'home' ? 'Back to the top' : 'FLM TV Home') + '</span>';
+  }
+  function openGrid(row, startAt) {
+    var k = KIND[row.kind] || KIND.poster;
+    grid.open = true; grid.items = []; grid.i = 0; grid.cols = k.cols; grid.row = row;
+    gridEl.classList.add('open');
+    gridInner.style.gridTemplateColumns = 'repeat(' + k.cols + ', ' + k.w + 'px)';
+    gridInner.style.columnGap = Math.floor((1728 - k.cols * k.w) / (k.cols - 1)) + 'px';
+    document.getElementById('gridTitle').textContent = row.title;
+    document.getElementById('gridCount').textContent = 'Loading…';
+    helpEl.innerHTML = '<span><b>◀ ▶ ▲ ▼</b> Move</span><span><b>OK</b> Select</span><span><b>BACK</b> Back to ' + esc(row.title) + '</span>';
+    gridInner.innerHTML = ''; gridInner.style.transform = '';
+    if (current) { current.classList.remove('f'); current = null; }
+    var mine = row;
+    Promise.resolve().then(row.all).then(function (list) {
+      if (!grid.open || grid.row !== mine) return;
+      list = list || [];
+      var word = row.kind === 'logo' ? (list.length === 1 ? ' station' : ' stations') : row.kind === 'wide' ? (list.length === 1 ? ' video' : ' videos') : (list.length === 1 ? ' title' : ' titles');
+      document.getElementById('gridCount').textContent = list.length + word + (row.allNote ? '  ·  ' + row.allNote : '');
+      if (!list.length) { document.getElementById('gridCount').textContent = 'Nothing here yet. Press BACK.'; return; }
+      grid.items = list.map(function (e) {
+        var d = tileEl(row.kind, e, true);
+        gridInner.appendChild(d);
+        return { el: d, img: e.img, shown: false, action: e.action };
+      });
+      grid.rowH = grid.items.length > grid.cols ? grid.items[grid.cols].el.offsetTop - grid.items[0].el.offsetTop : 358;
+      grid.i = Math.min(startAt || 0, grid.items.length - 1);
+      drawGrid();
+    }).catch(function () { document.getElementById('gridCount').textContent = 'Couldn\'t load right now. Press BACK.'; });
+  }
+  function closeGrid() {
+    grid.open = false; grid.row = null; gridEl.classList.remove('open'); gridInner.innerHTML = ''; grid.items = [];
+    helpHome(); draw();
+  }
+  function drawGrid() {
+    if (!grid.items.length) return;
+    if (current) current.classList.remove('f');
+    current = grid.items[grid.i].el; current.classList.add('f');
+    var r = Math.floor(grid.i / grid.cols);
+    gridInner.style.transform = 'translateY(' + (-Math.max(0, r - 1) * grid.rowH) + 'px)';
+    // pictures only for the rows on screen (keeps the Firestick fast)
+    var from = Math.max(0, (r - 2) * grid.cols), to = Math.min(grid.items.length, (r + 4) * grid.cols);
+    for (var k = from; k < to; k++) { var g = grid.items[k]; if (!g.shown && g.img) { g.shown = true; lazyPic(g.el, g.img); } }
+  }
+  function moveGrid(step) {
+    var n = grid.i + step;
+    if (step === 1 || step === -1) { if (n < 0 || Math.floor(n / grid.cols) !== Math.floor(grid.i / grid.cols)) return; }
+    if (n < 0) return;
+    if (n >= grid.items.length) { if (step === grid.cols && Math.floor((grid.items.length - 1) / grid.cols) > Math.floor(grid.i / grid.cols)) n = grid.items.length - 1; else return; }
+    grid.i = n; drawGrid();
+  }
+  function runGrid(gi) {
+    var it = grid.items[gi]; if (!it) return;
+    // the grid came from a row: remember it so BACK from the movie reopens the grid here
+    if (grid.row && grid.row.key && rows.indexOf(grid.row) >= 0) { R = rows.indexOf(grid.row); savePos({ grid: gi }); }
+    it.action();
+  }
+
+  // ── STORY BOOK READER (PDF, built in) ──
+  var reader = { open: false, pdf: null, page: 1, busy: false };
+  var rdEl = document.getElementById('reader'), rdCanvas = document.getElementById('readerCanvas'), rdMsg = document.getElementById('readerMsg');
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve();
+    return new Promise(function (ok, bad) {
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.onload = function () { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(); };
+      s.onerror = bad; document.head.appendChild(s);
+    });
+  }
+  function openReader(it) {
+    reader.open = true; reader.pdf = null; reader.page = 1;
+    rdEl.classList.add('open');
+    document.getElementById('readerTitle').textContent = cleanBook(it.Name);
+    rdCanvas.style.display = 'none'; rdMsg.textContent = 'Opening the book…';
+    loadPdfJs().then(function () {
+      return pdfjsLib.getDocument(J.SERVER + '/Items/' + it.Id + '/Download?api_key=' + J.API_KEY).promise;
+    }).then(function (pdf) {
+      if (!reader.open) return;
+      reader.pdf = pdf; showPage(1);
+    }).catch(function () { rdMsg.textContent = 'This book couldn\'t open right now. Press BACK.'; });
+  }
+  function showPage(n) {
+    if (!reader.pdf || reader.busy || n < 1 || n > reader.pdf.numPages) return;
+    reader.busy = true;
+    reader.pdf.getPage(n).then(function (page) {
+      var v1 = page.getViewport({ scale: 1 });
+      var fit = Math.min(1700 / v1.width, 820 / v1.height), sharp = 2;
+      var vp = page.getViewport({ scale: fit * sharp });
+      rdCanvas.width = vp.width; rdCanvas.height = vp.height;
+      rdCanvas.style.width = (vp.width / sharp) + 'px'; rdCanvas.style.height = (vp.height / sharp) + 'px';
+      return page.render({ canvasContext: rdCanvas.getContext('2d'), viewport: vp }).promise;
+    }).then(function () {
+      reader.page = n; reader.busy = false;
+      rdCanvas.style.display = ''; rdMsg.textContent = 'Page ' + n + ' of ' + reader.pdf.numPages;
+    }).catch(function () { reader.busy = false; });
+  }
+  function closeReader() { reader.open = false; reader.pdf = null; rdEl.classList.remove('open'); draw(); }
+
+  // ── REMOTE ──
+  function isBack(k, code) { return k === 'Backspace' || k === 'Escape' || k === 'GoBack' || k === 'BrowserBack' || code === 4; }
   document.addEventListener('keydown', function (e) {
     var k = e.key, code = e.keyCode;
-    if (k === 'ArrowRight' || code === 22) { e.preventDefault(); move(0, 1); return; }
-    if (k === 'ArrowLeft' || code === 21) { e.preventDefault(); move(0, -1); return; }
-    if (k === 'ArrowDown' || code === 20) { e.preventDefault(); move(1, 0); return; }
-    if (k === 'ArrowUp' || code === 19) { e.preventDefault(); move(-1, 0); return; }
-    if (k === 'Enter' || code === 13 || code === 23) {
+    var right = k === 'ArrowRight' || code === 22, leftK = k === 'ArrowLeft' || code === 21,
+        down = k === 'ArrowDown' || code === 20, up = k === 'ArrowUp' || code === 19,
+        ok = k === 'Enter' || code === 13 || code === 23;
+    if (reader.open) {
       e.preventDefault();
-      var it = rows[R] && rows[R].items[rows[R].col];
-      if (it) it.action();
+      if (right || down) showPage(reader.page + 1);
+      else if (leftK || up) showPage(reader.page - 1);
+      else if (isBack(k, code)) closeReader();
       return;
     }
-    if (k === 'Backspace' || k === 'Escape' || k === 'GoBack' || code === 4) {
-      // Back: return to Watch Live at the top. Already there? let the app handle it (exit).
+    if (grid.open) {
+      if (right) { e.preventDefault(); moveGrid(1); return; }
+      if (leftK) { e.preventDefault(); moveGrid(-1); return; }
+      if (down) { e.preventDefault(); moveGrid(grid.cols); return; }
+      if (up) { e.preventDefault(); moveGrid(-grid.cols); return; }
+      if (ok) { e.preventDefault(); runGrid(grid.i); return; }
+      if (isBack(k, code)) { e.preventDefault(); closeGrid(); return; }
+      return;
+    }
+    if (right) { e.preventDefault(); move(0, 1); return; }
+    if (leftK) { e.preventDefault(); move(0, -1); return; }
+    if (down) { e.preventDefault(); move(1, 0); return; }
+    if (up) { e.preventDefault(); move(-1, 0); return; }
+    if (ok) { e.preventDefault(); run(rows[R] && rows[R].items[rows[R].col]); return; }
+    if (isBack(k, code)) {
+      // BACK: first to the top buttons; on another screen, from there to FLM TV Home.
+      // On Home at the top already, let the app handle it (exit).
       if (R !== 1 || rows[1].col !== 0) { e.preventDefault(); R = 1; rows[1].col = 0; draw(); }
+      else if (P !== 'home') { e.preventDefault(); try { sessionStorage.removeItem('flmTvPos'); } catch (x) {} go('tv.html'); }
     }
   }, true);
 
@@ -330,93 +918,110 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
   document.addEventListener('wheel', function (e) {
     e.preventDefault();
     var now = Date.now(); if (now - wheelLock < 250) return; wheelLock = now;
+    if (reader.open) { showPage(reader.page + (e.deltaY > 0 ? 1 : -1)); return; }
+    if (grid.open) { moveGrid(e.deltaY > 0 ? grid.cols : -grid.cols); return; }
     if (Math.abs(e.deltaY) >= Math.abs(e.deltaX)) move(e.deltaY > 0 ? 1 : -1, 0);
     else move(0, e.deltaX > 0 ? 1 : -1);
   }, { passive: false });
 
-  // mouse / touch still work (handy for testing on a computer)
+  // mouse / touch still work
   document.addEventListener('click', function (e) {
+    if (reader.open) { if (e.target === rdCanvas) showPage(reader.page + 1); else closeReader(); return; }
+    if (grid.open) {
+      for (var gi = 0; gi < grid.items.length; gi++) if (grid.items[gi].el.contains(e.target)) { grid.i = gi; drawGrid(); runGrid(gi); return; }
+      return;
+    }
     for (var i = 0; i < rows.length; i++) for (var j = 0; j < rows[i].items.length; j++) {
-      if (rows[i].items[j].el.contains(e.target)) { R = i; rows[i].col = j; draw(); rows[i].items[j].action(); return; }
+      if (rows[i].items[j].el.contains(e.target)) { R = i; rows[i].col = j; draw(); run(rows[i].items[j]); return; }
     }
   });
 
   // ── CLOCK ──
-  function tick() {
-    document.getElementById('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  }
+  function tick() { document.getElementById('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
   tick(); setInterval(tick, 15000);
 
-  // ── ON NOW & UP NEXT (read from the TV Guide page, same as live.html) ──
-  var LV = 'America/Los_Angeles';
-  function lvParts(ms) {
-    var p = {};
-    new Intl.DateTimeFormat('en-US', { timeZone: LV, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
-      .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
-    return p;
-  }
-  function lvOffset(ms) { var p = lvParts(ms); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000; }
-  function lvToMs(dateStr, hhmm) {
-    var d = dateStr.split('-'), t = String(hhmm).split(':');
-    var guess = Date.UTC(+d[0], +d[1] - 1, +d[2], +t[0], +(t[1] || 0));
-    return guess - lvOffset(guess - lvOffset(guess));
-  }
-  function lvToday() { var p = lvParts(Date.now()); return p.year + '-' + p.month + '-' + p.day; }
-  function grabLiteral(src) {
-    var m = /TODAY_SCHEDULE\s*=\s*[\[{]/.exec(src); if (!m) return null;
-    var s = m.index + m[0].length - 1, depth = 0, q = null;
-    for (var k = s; k < src.length; k++) {
-      var c = src[k];
-      if (q) { if (c === '\\') { k++; continue; } if (c === q) q = null; continue; }
-      if (c === '"' || c === "'" || c === '`') { q = c; continue; }
-      if (c === '[' || c === '{') depth++;
-      else if (c === ']' || c === '}') { depth--; if (depth === 0) return src.slice(s, k + 1); }
+  // ── HERO PICTURES on the other screens (from Jellyfin, when there is one) ──
+  if (P === 'zjtv') zjData().then(function (d) {
+    var lib = d.lib, hi = document.getElementById('heroImg');
+    if (hi && lib && lib.BackdropImageTags && lib.BackdropImageTags.length) {
+      var k = Math.floor(Math.random() * lib.BackdropImageTags.length);
+      var src = img(lib.Id, 'Backdrop', lib.BackdropImageTags[k], 1340, 440, k);
+      var pre = new Image(); pre.onload = function () { hi.src = src; }; pre.src = src;
     }
-    return null;
-  }
-  function collect(x, dateKey, out) {
-    if (!x) return;
-    if (Array.isArray(x)) { x.forEach(function (y) { collect(y, dateKey, out); }); return; }
-    if (typeof x !== 'object') return;
-    var start = x.t || x.startTime, name = x.n || x.name;
-    if (start && name) { out.push({ name: name, start: start, dur: +(x.d || x.duration || 0), cat: x.cat || x.category || '', date: x.date || dateKey }); return; }
-    Object.keys(x).forEach(function (k) { collect(x[k], /^\d{4}-\d{2}-\d{2}$/.test(k) ? k : dateKey, out); });
-  }
-  var shows = [];
-  function fmt(ms) { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
-  function loadSchedule() {
-    fetch('schedule.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
-      var lit = grabLiteral(html); if (!lit) return;
-      var data; try { data = JSON.parse(lit); } catch (e) { data = (new Function('return ' + lit))(); }
-      var raw = []; collect(data, null, raw);
-      var today = lvToday();
-      shows = raw.map(function (s) { var t = lvToMs(s.date || today, s.start); return { name: s.name, cat: s.cat, t: t, end: s.dur ? t + s.dur * 1000 : 0 }; })
-        .filter(function (s) { return !isNaN(s.t); }).sort(function (a, b) { return a.t - b.t; });
-      shows.forEach(function (s, i) { var n = shows[i + 1]; if (n && n.t > s.t) s.end = n.t; else if (!s.end) s.end = s.t + 1800000; });
-      shows = shows.filter(function (s) { var c = String(s.cat).toLowerCase(); return c !== 'commercial' && c !== 'ad' && c !== 'promo' && (s.end - s.t) >= 240000; });
-      drawNow();
-    }).catch(function () {});
-  }
-  function drawNow() {
-    var now = Date.now(), cur = null;
-    shows.forEach(function (s) { if (s.t <= now && now < s.end) cur = s; });
-    if (cur) {
-      document.getElementById('nowTitle').textContent = cur.name;
-      document.getElementById('nowMeta').textContent = (cur.cat === 'movie' ? 'Movie  •  ' : '') + fmt(cur.t) + ' – ' + fmt(cur.end);
-      document.getElementById('nowBar').style.width = Math.min(100, (now - cur.t) / (cur.end - cur.t) * 100) + '%';
-      var cn = document.getElementById('chanNow'); if (cn) cn.textContent = cur.name;
-    }
-    var next = shows.filter(function (s) { return s.t > now; }).slice(0, 4);
-    if (next.length) {
-      document.getElementById('upList').innerHTML = next.map(function (s) {
-        return '<div class="r"><span>' + fmt(s.t) + '</span><span>' + esc(s.name) + '</span></div>';
-      }).join('');
-      document.getElementById('upnext').style.display = '';
-    }
-  }
-  loadSchedule(); setInterval(drawNow, 30000); setInterval(loadSchedule, 600000);
+  }).catch(function () {});
 
+  // ── ON NOW & UP NEXT (home only; read from the TV Guide page, same as live.html) ──
+  if (P === 'home') (function () {
+    var LV = 'America/Los_Angeles';
+    function lvParts(ms) {
+      var p = {};
+      new Intl.DateTimeFormat('en-US', { timeZone: LV, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+        .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+      return p;
+    }
+    function lvOffset(ms) { var p = lvParts(ms); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000; }
+    function lvToMs(dateStr, hhmm) {
+      var d = dateStr.split('-'), t = String(hhmm).split(':');
+      var guess = Date.UTC(+d[0], +d[1] - 1, +d[2], +t[0], +(t[1] || 0));
+      return guess - lvOffset(guess - lvOffset(guess));
+    }
+    function lvToday() { var p = lvParts(Date.now()); return p.year + '-' + p.month + '-' + p.day; }
+    function grabLiteral(src) {
+      var m = /TODAY_SCHEDULE\s*=\s*[\[{]/.exec(src); if (!m) return null;
+      var s = m.index + m[0].length - 1, depth = 0, q = null;
+      for (var k = s; k < src.length; k++) {
+        var c = src[k];
+        if (q) { if (c === '\\') { k++; continue; } if (c === q) q = null; continue; }
+        if (c === '"' || c === "'" || c === '`') { q = c; continue; }
+        if (c === '[' || c === '{') depth++;
+        else if (c === ']' || c === '}') { depth--; if (depth === 0) return src.slice(s, k + 1); }
+      }
+      return null;
+    }
+    function collect(x, dateKey, out) {
+      if (!x) return;
+      if (Array.isArray(x)) { x.forEach(function (y) { collect(y, dateKey, out); }); return; }
+      if (typeof x !== 'object') return;
+      var start = x.t || x.startTime, name = x.n || x.name;
+      if (start && name) { out.push({ name: name, start: start, dur: +(x.d || x.duration || 0), cat: x.cat || x.category || '', date: x.date || dateKey }); return; }
+      Object.keys(x).forEach(function (k) { collect(x[k], /^\d{4}-\d{2}-\d{2}$/.test(k) ? k : dateKey, out); });
+    }
+    var shows = [];
+    function fmt(ms) { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+    function loadSchedule() {
+      fetch('schedule.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
+        var lit = grabLiteral(html); if (!lit) return;
+        var data; try { data = JSON.parse(lit); } catch (e) { data = (new Function('return ' + lit))(); }
+        var raw = []; collect(data, null, raw);
+        var today = lvToday();
+        shows = raw.map(function (s) { var t = lvToMs(s.date || today, s.start); return { name: s.name, cat: s.cat, t: t, end: s.dur ? t + s.dur * 1000 : 0 }; })
+          .filter(function (s) { return !isNaN(s.t); }).sort(function (a, b) { return a.t - b.t; });
+        shows.forEach(function (s, i) { var n = shows[i + 1]; if (n && n.t > s.t) s.end = n.t; else if (!s.end) s.end = s.t + 1800000; });
+        shows = shows.filter(function (s) { var c = String(s.cat).toLowerCase(); return c !== 'commercial' && c !== 'ad' && c !== 'promo' && (s.end - s.t) >= 240000; });
+        drawNow();
+      }).catch(function () {});
+    }
+    function drawNow() {
+      var now = Date.now(), cur = null;
+      shows.forEach(function (s) { if (s.t <= now && now < s.end) cur = s; });
+      if (cur) {
+        document.getElementById('nowTitle').textContent = cur.name;
+        document.getElementById('nowMeta').textContent = (cur.cat === 'movie' ? 'Movie  •  ' : '') + fmt(cur.t) + ' – ' + fmt(cur.end);
+        document.getElementById('nowBar').style.width = Math.min(100, (now - cur.t) / (cur.end - cur.t) * 100) + '%';
+        var cn = document.getElementById('chanNow'); if (cn) cn.textContent = cur.name;
+      }
+      var next = shows.filter(function (s) { return s.t > now; }).slice(0, 4);
+      if (next.length) {
+        document.getElementById('upList').innerHTML = next.map(function (s) { return '<div class="r"><span>' + fmt(s.t) + '</span><span>' + esc(s.name) + '</span></div>'; }).join('');
+        document.getElementById('upnext').style.display = '';
+      }
+    }
+    loadSchedule(); setInterval(drawNow, 30000); setInterval(loadSchedule, 600000);
+  })();
+
+  helpHome();
   flmFitScreen();
+  restorePos();
   draw();
 })();
 </script>
