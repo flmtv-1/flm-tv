@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="en" data-flm-version="2026-10-18-live-cc">
 <head>
+    <script>
+    // 2026-12-12: TVs (Firestick / Fire TV / Google TV / Android TV) get the TV version, tv.html.
+    // Phones and computers stay here. "Full Website" on the TV page (home.html?site=1) opens this site on a TV.
+    (function () {
+        var ua = navigator.userAgent || '';
+        var tv = /AFT|FireTV|Fire TV|AmazonWebAppPlatform|Android TV|GoogleTV|SMART-TV|SmartTV|BRAVIA/i.test(ua) ||
+                 (/Android/i.test(ua) && !/Mobile/i.test(ua) && (navigator.maxTouchPoints || 0) === 0);
+        if (!tv) return;
+        try {
+            if (/[?&]site=1/.test(location.search)) sessionStorage.setItem('flmFullSite', '1');
+            if (sessionStorage.getItem('flmFullSite') === '1') return;
+        } catch (e) {}
+        location.replace('tv.html');
+    })();
+    </script>
     <!-- FLM TV home.html · VERSION 2026-12-03 · ZJTV + sign-off ticker · Dale card off top · speed fix restored · no Home picks · live CC button (search "VERSION" with Ctrl+U to check which file is live) -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -9859,46 +9874,92 @@ document.addEventListener('keydown', function(e) {
         return el.getBoundingClientRect();
     }
 
+    // 2026-12-11: ROW-BY-ROW navigation (Netflix-style)
+    //  • Left/Right only moves inside the row you're in (never jumps to another row).
+    //  • Up/Down moves exactly one row, to the closest item in that row (never skips a row).
+    //  • Coming back to a scrolling row lands on the item you were on before.
+    var _flmRowMemory = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+    function hScroller(el) {
+        // nearest parent that scrolls sideways (a carousel row), if any
+        var p = el.parentElement;
+        while (p && p !== document.body) {
+            if (p.scrollWidth > p.clientWidth + 4) {
+                var ox = getComputedStyle(p).overflowX;
+                if (ox === 'auto' || ox === 'scroll' || ox === 'hidden') return p;
+            }
+            p = p.parentElement;
+        }
+        return null;
+    }
+    function rememberRow(el) {
+        var sc = el && hScroller(el);
+        if (sc && _flmRowMemory) _flmRowMemory.set(sc, el);
+    }
+    document.addEventListener('focusin', function (e) { rememberRow(e.target); }, true);
+
     function findBest(current, all, direction) {
         var cr = getRect(current);
         var cx = cr.left + cr.width / 2;
         var cy = cr.top + cr.height / 2;
+        var myRow = hScroller(current);
 
-        var candidates = all.filter(function(el) {
+        if (direction === 'left' || direction === 'right') {
+            // same row only: same carousel, or overlapping the same horizontal band
+            var same = all.filter(function (el) {
+                if (el === current) return false;
+                var r = getRect(el), ex = r.left + r.width / 2;
+                if (direction === 'right' ? !(ex > cx + 2) : !(ex < cx - 2)) return false;
+                if (myRow) return hScroller(el) === myRow;
+                var overlap = Math.min(r.bottom, cr.bottom) - Math.max(r.top, cr.top);
+                return overlap > Math.min(r.height, cr.height) * 0.35;
+            });
+            var bestLR = null, bestD = Infinity;
+            same.forEach(function (el) {
+                var r = getRect(el), d = Math.abs((r.left + r.width / 2) - cx) + Math.abs((r.top + r.height / 2) - cy) * 0.3;
+                if (d < bestD) { bestD = d; bestLR = el; }
+            });
+            return bestLR;
+        }
+
+        // UP / DOWN: find the nearest row in that direction
+        var cands = all.filter(function (el) {
             if (el === current) return false;
+            if (myRow && hScroller(el) === myRow) return false;   // stay out of my own row
             var r = getRect(el);
-            var ex = r.left + r.width / 2;
-            var ey = r.top + r.height / 2;
-            if (direction === 'right') return ex > cr.right - 5;
-            if (direction === 'left')  return ex < cr.left + 5;
-            if (direction === 'down')  return ey > cr.bottom + 10;
-            if (direction === 'up')    return ey < cr.top - 10;
+            return direction === 'down' ? (r.top >= cr.bottom - 6) : (r.bottom <= cr.top + 6);
         });
-
-        if (candidates.length === 0) return null;
-
-        // Score by distance + alignment
-        var best = null;
-        var bestScore = Infinity;
-        candidates.forEach(function(el) {
+        // the pinned top bar is always on screen: only go up to it when nothing else is above,
+        // and pressing Up inside the top bar does nothing (the handler takes you to the top of the page)
+        if (current.closest('header')) { if (direction === 'up') return null; }
+        else {
+            var notHeader = cands.filter(function (el) { return !el.closest('header'); });
+            if (notHeader.length) cands = notHeader;
+        }
+        if (!cands.length) return null;
+        var gap = function (el) {
             var r = getRect(el);
-            var ex = r.left + r.width / 2;
-            var ey = r.top + r.height / 2;
-            var dx = ex - cx;
-            var dy = ey - cy;
-            var primary, secondary;
-            if (direction === 'right' || direction === 'left') {
-                primary = Math.abs(dx);
-                secondary = Math.abs(dy);
-            } else {
-                primary = Math.abs(dy);
-                secondary = Math.abs(dx);
+            return direction === 'down' ? (r.top - cr.bottom) : (cr.top - r.bottom);
+        };
+        var nearest = Infinity;
+        cands.forEach(function (el) { var g = gap(el); if (g < nearest) nearest = g; });
+        // everything that starts within 40px of the nearest one = the next row
+        var row = cands.filter(function (el) { return gap(el) <= nearest + 40; });
+
+        // returning to a carousel row? go back to the item you were on
+        if (_flmRowMemory) {
+            for (var i = 0; i < row.length; i++) {
+                var sc = hScroller(row[i]);
+                var mem = sc && _flmRowMemory.get(sc);
+                if (mem && row.indexOf(mem) >= 0) return mem;
+                if (mem && document.contains(mem) && sc.contains(mem) && all.indexOf(mem) >= 0) return mem;
             }
-            var score = primary + secondary * 1.5;
-            if (score < bestScore) {
-                bestScore = score;
-                best = el;
-            }
+        }
+        // otherwise the item in that row closest to straight above/below
+        var best = null, bestX = Infinity;
+        row.forEach(function (el) {
+            var r = getRect(el);
+            var dx = cx < r.left ? r.left - cx : (cx > r.right ? cx - r.right : 0);
+            if (dx < bestX) { bestX = dx; best = el; }
         });
         return best;
     }
