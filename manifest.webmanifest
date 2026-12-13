@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "FLM TV",
+  "short_name": "FLM TV",
+  "description": "FLM TV: film, live TV and music, streaming free from Las Vegas to the world.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07070A",
+  "theme_color": "#07070A",
+  "categories": ["entertainment"],
+  "icons": [
+    {
+      "src": "/assets/logos/favicons-3/web-app-manifest-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/logos/favicons-3/web-app-manifest-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
