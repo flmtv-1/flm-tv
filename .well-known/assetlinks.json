@@ -1,0 +1,11 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "co.median.android.abmzknm",
+      "sha256_cert_fingerprints":
+        ["E3:DE:17:2E:95:11:E4:28:99:FF:C4:9D:24:EA:75:D3:3E:08:F2:47:A4:0D:FE:0C:04:28:49:79:73:58:12:44"]
+    }
+  }
+]
