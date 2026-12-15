@@ -1,14 +1,13 @@
 // FLM TV Service Worker
 // Always gets pages fresh from the internet first. The saved copies are only used
 // when the phone has no connection, so viewers never get stuck on an old version.
-const CACHE_NAME = 'flmtv-v2';   // changing this name clears the old saved copies
+const CACHE_NAME = 'flmtv-v3';   // changing this name clears the old saved copies
 
 const STATIC_ASSETS = [
     '/',
     '/index.html',
     '/home.html',
     '/live.html',
-    '/assets/logos/flm-logo.png',
 ];
 
 // Install - save the main pages for offline use
