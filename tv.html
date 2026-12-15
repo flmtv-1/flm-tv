@@ -106,8 +106,9 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
 #help { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; padding: 0 96px 30px; display: flex; align-items: flex-end; justify-content: center; gap: 40px; font-size: 19px; color: #C9C6C0; z-index: 5;
   background: linear-gradient(rgba(7,7,10,0), #07070A 60%); }
 #help b { color: #FFD700; }
-.tile.viewall .pic { display: flex; background: #1A160A; border: 2px solid #C9A84C; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 16px; color: #FFD700; font-size: 40px; letter-spacing: 2px; }
-.tile.viewall .pic small { font-family: Inter, sans-serif; font-size: 17px; letter-spacing: 1px; color: #E8C97A; font-weight: 700; }
+.tile.viewall .pic { display: flex; background: #1A160A; border: 3px solid #22C55E; box-shadow: 0 0 14px rgba(34,197,94,0.35); flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 16px; color: #22C55E; font-size: 40px; letter-spacing: 2px; }
+.tile.viewall .pic small { font-family: Inter, sans-serif; font-size: 17px; letter-spacing: 1px; color: #86EFAC; font-weight: 700; }
+.tile.viewall .pic svg rect { stroke: #22C55E; }
 .tile.viewall .pic svg { width: 46px; height: 46px; }
 
 /* VIEW ALL: a full TV grid of one category */
@@ -268,7 +269,7 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
     { id: '721f4a924b7d17ff69c721701538b3be', name: 'Kids World' },
     { id: '8e7412f4cf963490c5e64cc64c367b18', name: 'Family' },
     { id: '6c07148bd4a279527dbc82db475e16b7', name: 'Documentaries' },
-    { id: '7bbd76b8a7145c260b38e3f1b1852154', name: 'FilAm TV' },
+    { id: '7bbd76b8a7145c260b38e3f1b1852154', name: 'FilAmTV 2' },
     { id: 'ba8b8bbcbf17886eaa65ec99bfa6dee6', name: 'International Films' },
     { id: '19116110a53a09d86550478370bfc335', name: 'Asian Cinema' },
     { id: '131eab8057d3d6c164acd5f90a827cb0', name: 'Asian TV' },
@@ -278,7 +279,7 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
   ];
   var CHANNELS = [
     { name: '<span style="color:#FFD700">FLM</span> <span style="color:#22C55E">TV</span>', sub: 'Live now', tag: '● LIVE', tagBg: '#C0272D', tagFg: '#fff', bg: '#14141A', border: '#C9A84C', url: 'live.html', id: 'flmlive' },
-    { name: 'FilAm TV', sub: 'Filipino-American TV', tag: '● LIVE', tagBg: '#C0272D', tagFg: '#fff', bg: '#0F1A3A', img: 'assets/images/FilAm.png', color: '#FFD700', url: 'tv.html?p=filam' },
+    { name: 'FilAmTV 2', sub: 'Filipino-American TV', tag: '● LIVE', tagBg: '#C0272D', tagFg: '#fff', bg: '#0F1A3A', img: 'assets/images/FilAm.png', color: '#FFD700', url: 'tv.html?p=filam' },
     { name: 'Zaina Juliette TV', sub: 'Shows, concerts & more', tag: 'NEW', tagBg: '#E8558F', tagFg: '#fff', bg: '#2A0F2E', img: 'assets/images/zjtv-card.webp', color: '#fff', small: true, url: 'tv.html?p=zjtv' },
     { name: 'Las Vegas Tonight', sub: 'with Dale Davidson', tag: 'SHOW', tagBg: '#C9A84C', tagFg: '#07070A', bg: '#1A0D10', img: 'assets/images/DaleLogo.jpg', color: '#FFD700', small: true, url: 'tv.html?p=vegas' },
     { name: 'Dolly Parton', sub: 'Tribute channel', tag: 'TRIBUTE', tagBg: '#C0272D', tagFg: '#fff', bg: '#2B1C12', img: 'assets/images/dolly-parton-banner.webp', color: '#FFD700', url: 'movie-frame.html?id=917358f8f0af59b63ad0a46b3029ee09&catId=cabadb1afd83ba3edd464eb9c73f9bf0&catName=TV%20WONDER' },
@@ -714,7 +715,7 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
              { label: 'Up Next', cls: 'red', guide: true, action: function () { jumpRow('now'); } }],
       rows: [guideRow('now', 'On Now & Up Next'), guideRow('morning', 'This Morning'), guideRow('afternoon', 'This Afternoon'),
              guideRow('tonight', 'Tonight'), guideRow('late', 'Late Night'), guideRow('tomorrow', 'Tomorrow'), guideRow('later', 'Coming Up')] },
-    filam: { kick: 'For Fil-Ams. By Fil-Ams.', title: '<span style="color:#FFD700">FilAm</span> TV', border: '#3B6BFF',
+    filam: { kick: 'For Fil-Ams. By Fil-Ams.', title: '<span style="color:#FFD700">FilAm</span>TV 2', border: '#3B6BFF',
       desc: 'The Pulse, Locals in Las Vegas, Filipino movies and series. Live 24/7 and on demand, in partnership with FLM Television Network.',
       img: 'assets/images/FilAm.png', imgContain: true,
       btns: [{ label: 'Watch FilAm Live', cls: 'green', play: true, action: function () { go('https://filamtv2.com/live.html'); } },
