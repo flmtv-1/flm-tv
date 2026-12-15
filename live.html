@@ -933,12 +933,11 @@ function initStream() {
 
   if (typeof Hls !== 'undefined' && Hls.isSupported()) {
     if (window._flmHls) { try { window._flmHls.destroy(); } catch (e) {} }   // Retry button: don't stack players
-    // Steadier live playback: stay a little further behind live so short hiccups don't freeze the picture
+    // Live playback settings: standard distance behind live, with quiet retries
     const hls = new Hls({
       enableWorker: true,
       lowLatencyMode: false,
-      liveSyncDurationCount: 4,
-      liveMaxLatencyDurationCount: 12,
+      liveSyncDurationCount: 3,          // back to the standard distance from live (what ran fine all day before Dec 12)
       maxBufferLength: (window.flmIsTV && window.flmIsTV()) ? 20 : 30,
       backBufferLength: (window.flmIsTV && window.flmIsTV()) ? 10 : 30,   // Firestick has little memory: don't hoard old video
       manifestLoadingMaxRetry: 6,
@@ -1292,6 +1291,14 @@ function liveAdClick(){
   load();
   setInterval(draw, 30000);           // move the ON NOW marker along
   setInterval(load, 10 * 60000);      // pick up schedule updates
+})();
+</script>
+<script>
+// On TVs (Firestick, Android TV), the schedule links open the TV Guide screen made for the remote
+(function () {
+  if (!(window.flmIsTV && window.flmIsTV())) return;
+  function fix() { document.querySelectorAll('a[href="schedule.html"]').forEach(function (a) { a.setAttribute('href', 'tv.html?p=guide'); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
 })();
 </script>
 </body>

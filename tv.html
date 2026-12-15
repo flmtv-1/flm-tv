@@ -91,6 +91,16 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
 .tile.f .pic { border-color: #FFD700; outline: 6px solid #FFD700; outline-offset: 3px; box-shadow: 0 0 30px rgba(255,215,0,0.45); }
 .tile.f .nm { color: #fff; }
 .loadingrow { font-size: 22px; color: #888898; padding: 20px 0; }
+/* TV Guide cards */
+.tile.gd { width: 380px; }
+.tile.gd .pic { width: 380px; height: 190px; background: #15151D; display: flex; flex-direction: column; justify-content: space-between; padding: 18px 20px; }
+.tile.gd .gt { font-size: 40px; color: #FFD700; letter-spacing: 1px; line-height: 1; }
+.tile.gd .gn { font-size: 26px; font-weight: 700; color: #F0EDE8; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tile.gd .gm { font-size: 17px; color: #888898; }
+.tile.gd.now .pic { background: #2A1013; border-color: #C0272D; }
+.tile.gd .onnowtag { position: absolute; right: 14px; top: 14px; background: #C0272D; color: #fff; font-size: 14px; font-weight: 800; letter-spacing: 2px; padding: 4px 10px; border-radius: 4px; }
+#toast { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); background: rgba(7,7,9,0.92); border: 2px solid #C9A84C; color: #F0EDE8; font-size: 26px; padding: 18px 34px; border-radius: 12px; z-index: 7; display: none; max-width: 1400px; text-align: center; }
+#toast.show { display: block; }
 
 /* help line */
 #help { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; padding: 0 96px 30px; display: flex; align-items: flex-end; justify-content: center; gap: 40px; font-size: 19px; color: #C9C6C0; z-index: 5;
@@ -268,7 +278,7 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
   ];
   var CHANNELS = [
     { name: '<span style="color:#FFD700">FLM</span> <span style="color:#22C55E">TV</span>', sub: 'Live now', tag: '● LIVE', tagBg: '#C0272D', tagFg: '#fff', bg: '#14141A', border: '#C9A84C', url: 'live.html', id: 'flmlive' },
-    { name: 'FilAm TV', sub: 'Filipino-American TV, live', tag: '● LIVE', tagBg: '#C0272D', tagFg: '#fff', bg: '#0F1A3A', img: 'assets/images/FilAm.png', color: '#FFD700', url: 'https://filamtv2.com/live.html' },
+    { name: 'FilAm TV', sub: 'Filipino-American TV', tag: '● LIVE', tagBg: '#C0272D', tagFg: '#fff', bg: '#0F1A3A', img: 'assets/images/FilAm.png', color: '#FFD700', url: 'tv.html?p=filam' },
     { name: 'Zaina Juliette TV', sub: 'Shows, concerts & more', tag: 'NEW', tagBg: '#E8558F', tagFg: '#fff', bg: '#2A0F2E', img: 'assets/images/zjtv-card.webp', color: '#fff', small: true, url: 'tv.html?p=zjtv' },
     { name: 'Las Vegas Tonight', sub: 'with Dale Davidson', tag: 'SHOW', tagBg: '#C9A84C', tagFg: '#07070A', bg: '#1A0D10', img: 'assets/images/DaleLogo.jpg', color: '#FFD700', small: true, url: 'tv.html?p=vegas' },
     { name: 'Dolly Parton', sub: 'Tribute channel', tag: 'TRIBUTE', tagBg: '#C0272D', tagFg: '#fff', bg: '#2B1C12', img: 'assets/images/dolly-parton-banner.webp', color: '#FFD700', url: 'movie-frame.html?id=917358f8f0af59b63ad0a46b3029ee09&catId=cabadb1afd83ba3edd464eb9c73f9bf0&catName=TV%20WONDER' },
@@ -549,6 +559,129 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
     });
   }
 
+
+  // ── THE SCHEDULE (read from the TV Guide page, same as live.html) ──
+  var LV = 'America/Los_Angeles';
+  function lvParts(ms) {
+    var p = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: LV, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+    return p;
+  }
+  function lvOffset(ms) { var p = lvParts(ms); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000; }
+  function lvToMs(dateStr, hhmm) {
+    var d = dateStr.split('-'), t = String(hhmm).split(':');
+    var guess = Date.UTC(+d[0], +d[1] - 1, +d[2], +t[0], +(t[1] || 0));
+    return guess - lvOffset(guess - lvOffset(guess));
+  }
+  function lvDay(ms) { var p = lvParts(ms); return p.year + '-' + p.month + '-' + p.day; }
+  function lvHour(ms) { return +lvParts(ms).hour % 24; }
+  function grabLiteral(src) {
+    var m = /TODAY_SCHEDULE\s*=\s*[\[{]/.exec(src); if (!m) return null;
+    var st = m.index + m[0].length - 1, depth = 0, q = null;
+    for (var k = st; k < src.length; k++) {
+      var c = src[k];
+      if (q) { if (c === '\\') { k++; continue; } if (c === q) q = null; continue; }
+      if (c === '"' || c === "'" || c === '`') { q = c; continue; }
+      if (c === '[' || c === '{') depth++;
+      else if (c === ']' || c === '}') { depth--; if (depth === 0) return src.slice(st, k + 1); }
+    }
+    return null;
+  }
+  function collect(x, dateKey, out) {
+    if (!x) return;
+    if (Array.isArray(x)) { x.forEach(function (y) { collect(y, dateKey, out); }); return; }
+    if (typeof x !== 'object') return;
+    var start = x.t || x.startTime, name = x.n || x.name;
+    if (start && name) { out.push({ name: name, start: start, dur: +(x.d || x.duration || 0), cat: x.cat || x.category || '', date: x.date || dateKey }); return; }
+    Object.keys(x).forEach(function (k) { collect(x[k], /^\d{4}-\d{2}-\d{2}$/.test(k) ? k : dateKey, out); });
+  }
+  function fmtTime(ms) { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: LV }); }
+  var schedCache = null, schedAt = 0;
+  // all shows (commercials and very short items left out), sorted; cached for 10 minutes
+  function scheduleShows() {
+    if (schedCache && Date.now() - schedAt < 600000) return schedCache;
+    schedAt = Date.now();
+    schedCache = fetch('schedule.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
+      var lit = grabLiteral(html); if (!lit) return [];
+      var data; try { data = JSON.parse(lit); } catch (e) { data = (new Function('return ' + lit))(); }
+      var raw = []; collect(data, null, raw);
+      var today = lvDay(Date.now());
+      var list = raw.map(function (x) { var t = lvToMs(x.date || today, x.start); return { name: x.name, cat: x.cat, t: t, end: x.dur ? t + x.dur * 1000 : 0 }; })
+        .filter(function (x) { return !isNaN(x.t); }).sort(function (a, b) { return a.t - b.t; });
+      list.forEach(function (x, i) { var n = list[i + 1]; if (n && n.t > x.t) x.end = n.t; else if (!x.end) x.end = x.t + 1800000; });
+      return list.filter(function (x) { var c = String(x.cat).toLowerCase(); return c !== 'commercial' && c !== 'ad' && c !== 'promo' && (x.end - x.t) >= 240000; });
+    }).catch(function () { schedCache = null; return []; });
+    return schedCache;
+  }
+  function durText(ms) { var m = Math.round(ms / 60000); return m >= 60 ? Math.floor(m / 60) + ' hr' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min'; }
+
+  // ── TV GUIDE rows ──
+  var toastTimer = null;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    if (!t) { t = document.createElement('div'); t.id = 'toast'; document.getElementById('screen').appendChild(t); }
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3500);
+  }
+  function guideEntry(x, now) {
+    var on = x.t <= now && now < x.end;
+    return { guide: true, now: on, name: x.name, time: on ? 'ON NOW' : fmtTime(x.t),
+      meta: (on ? fmtTime(x.t) + ' – ' + fmtTime(x.end) : durText(x.end - x.t)) + (String(x.cat).toLowerCase() === 'movie' ? '  ·  Movie' : ''),
+      action: on ? function () { go('live.html'); } : function () { toast('“' + x.name + '” starts at ' + fmtTime(x.t) + ' on FLM TV.'); } };
+  }
+  // which group a show belongs to (after the first "On Now & Up Next" row)
+  function guideGroup(x, now) {
+    var today = lvDay(now), tomorrow = lvDay(now + 86400000), d = lvDay(x.t), h = lvHour(x.t);
+    if (d === today) return h < 12 ? 'morning' : h < 17 ? 'afternoon' : h < 21 ? 'tonight' : 'late';
+    if (d === tomorrow && h < 5) return 'late';
+    if (d === tomorrow) return 'tomorrow';
+    return 'later';
+  }
+  function guideRow(key, title) {
+    return { key: key, title: title, kind: 'guide', load: function () {
+      return scheduleShows().then(function (list) {
+        var now = Date.now();
+        var future = list.filter(function (x) { return x.end > now; });
+        if (key === 'now') return future.slice(0, 7).map(function (x) { return guideEntry(x, now); });
+        return future.slice(7).filter(function (x) { return guideGroup(x, now) === key; }).map(function (x) { return guideEntry(x, now); });
+      });
+    } };
+  }
+
+  // ── FILAM TV ── (same settings as filam-tv.html)
+  var FILAM = { LIB: '7bbd76b8a7145c260b38e3f1b1852154', PULSE: '289a0b599c9e927ae800f9142085ff91',
+    ORIGINALS: ['locals in las vegas-jessica', 'locals in las vegas', 'the pulse'] };
+  function filamOriginal(i) {
+    var p = String(i.Path || '').toLowerCase().replace(/\\/g, '/'), n = String(i.Name || '').toLowerCase().trim();
+    return FILAM.ORIGINALS.some(function (o) { return n === o || p.indexOf('/' + o + '/') >= 0; });
+  }
+  function filamWide(i, sub) { return { name: String(i.Name || '').replace(/_/g, ' ').trim(), sub: sub || '', len: minutes(i.RunTimeTicks), img: cardPic(i, true), action: watch(i.Id) }; }
+  function filamPulse(limit) {
+    return jf('/Users/' + J.USER_ID + '/Items', { ParentId: FILAM.PULSE, Recursive: 'true', IncludeItemTypes: 'Video,Movie,Episode', SortBy: 'DateCreated,SortName', SortOrder: 'Descending', Fields: 'Path,RunTimeTicks', Limit: String(limit), EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: '1' })
+      .then(function (r) { return list(r).map(function (i) { return filamWide(i, 'The Pulse'); }); });
+  }
+  var localsSeries = null;
+  function filamLocals(limit) {
+    if (!localsSeries) localsSeries = jf('/Users/' + J.USER_ID + '/Items', { ParentId: FILAM.LIB, Recursive: 'true', IncludeItemTypes: 'Series', SearchTerm: 'Locals', Limit: '5' })
+      .then(function (r) { return list(r)[0] || null; });
+    return localsSeries.then(function (srs) {
+      if (!srs) return [];
+      return jf('/Shows/' + srs.Id + '/Episodes', { UserId: J.USER_ID, Fields: 'Path,RunTimeTicks', EnableImages: 'true', ImageTypeLimit: '1' }).then(function (r) {
+        return list(r).filter(function (e) { return e.LocationType !== 'Virtual'; })
+          .sort(function (a, b) { return ((b.ParentIndexNumber || 0) - (a.ParentIndexNumber || 0)) || ((b.IndexNumber || 0) - (a.IndexNumber || 0)); })
+          .slice(0, limit).map(function (e) { return filamWide(e, 'Locals in Las Vegas' + (e.IndexNumber != null ? ' · Episode ' + e.IndexNumber : '')); });
+      });
+    });
+  }
+  function filamLib(types, sortNew, limit) {
+    return jf('/Users/' + J.USER_ID + '/Items', { ParentId: FILAM.LIB, Recursive: 'true', IncludeItemTypes: types, Fields: 'Path,ProductionYear',
+      SortBy: sortNew ? 'DateCreated,SortName' : 'SortName', SortOrder: sortNew ? 'Descending' : 'Ascending', Limit: String(limit), ImageTypeLimit: '1', EnableImageTypes: 'Primary' })
+      .then(function (r) { return dedupe(list(r).filter(function (i) { return !filamOriginal(i); })).map(function (i) {
+        return { name: i.Name, sub: i.ProductionYear || '', img: i.ImageTags && i.ImageTags.Primary ? img(i.Id, 'Primary', i.ImageTags.Primary, 200, 300) : '', action: watch(i.Id, '&catId=' + FILAM.LIB + '&catName=FILAM%20TV') };
+      }); });
+  }
+
   // ── the screen settings ──
   var SCREENS = {
     home: { nav: 'Home', rows: [] },
@@ -575,6 +708,23 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
       btns: [{ label: 'All Stations', cls: 'green', grid: true, action: function () { openGrid({ title: 'All Stations', kind: 'logo', all: allStations }); } },
              { label: 'Watch FLM TV Live', cls: 'red', live: true, action: function () { go('live.html'); } }],
       rows: WTV_CATS.map(stationsRow) },
+    guide: { nav: 'TV Guide', kick: 'FLM TV · Las Vegas time', title: 'TV <span style="color:#C0272D">Guide</span>', ghost: 'GUIDE',
+      desc: 'Everything coming up on FLM TV. Pick the show that\'s on now to watch it live.',
+      btns: [{ label: 'Watch Live', cls: 'green', play: true, action: function () { go('live.html'); } },
+             { label: 'Up Next', cls: 'red', guide: true, action: function () { jumpRow('now'); } }],
+      rows: [guideRow('now', 'On Now & Up Next'), guideRow('morning', 'This Morning'), guideRow('afternoon', 'This Afternoon'),
+             guideRow('tonight', 'Tonight'), guideRow('late', 'Late Night'), guideRow('tomorrow', 'Tomorrow'), guideRow('later', 'Coming Up')] },
+    filam: { kick: 'For Fil-Ams. By Fil-Ams.', title: '<span style="color:#FFD700">FilAm</span> TV', border: '#3B6BFF',
+      desc: 'The Pulse, Locals in Las Vegas, Filipino movies and series. Live 24/7 and on demand, in partnership with FLM Television Network.',
+      img: 'assets/images/FilAm.png', imgContain: true,
+      btns: [{ label: 'Watch FilAm Live', cls: 'green', play: true, action: function () { go('https://filamtv2.com/live.html'); } },
+             { label: 'The Pulse', cls: 'red', grid: true, action: function () { jumpRow('pulse'); } }],
+      rows: [
+        { key: 'pulse', title: 'The Pulse', kind: 'wide', load: function () { return filamPulse(30); }, all: function () { return filamPulse(500); }, allNote: 'Newest first' },
+        { key: 'locals', title: 'Locals in Las Vegas', kind: 'wide', load: function () { return filamLocals(30); }, all: function () { return filamLocals(500); }, allNote: 'Newest first' },
+        { key: 'movies', title: 'Filipino Movies', kind: 'poster', load: function () { return filamLib('Movie,Video', true, 60).then(function (a) { return a.slice(0, 30); }); }, all: function () { return filamLib('Movie,Video', false, 500); }, allNote: 'A–Z' },
+        { key: 'series', title: 'Filipino TV Series', kind: 'poster', load: function () { return filamLib('Series', true, 60).then(function (a) { return a.slice(0, 30); }); }, all: function () { return filamLib('Series', false, 500); }, allNote: 'A–Z' }
+      ] },
     vegas: { kick: 'Presented by FLM TV', title: '<span style="color:#C0272D">Las Vegas</span> <span style="color:#C9A84C">Tonight</span>', border: '#C9A84C',
       desc: 'with Dale Davidson. Where the Strip meets the Spirit.', img: DALE.LOGO,
       btns: [{ label: 'Watch Live', cls: 'green', play: true, action: function () { go('dale-live.html'); } },
@@ -602,7 +752,7 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
   var navItems = [
     { label: 'Home', action: function () { if (P === 'home') { R = 1; draw(); } else go('tv.html'); } },
     { label: 'Live', action: function () { go('live.html'); } },
-    { label: 'TV Guide', action: function () { go('schedule.html'); } },
+    { label: 'TV Guide', action: function () { if (P === 'guide') { R = 1; draw(); } else go('tv.html?p=guide'); } },
     { label: 'Movies', action: function () { if (P === 'home') jumpRow('Movies'); else go('tv.html?row=Movies'); } },
     { label: 'TV Shows', action: function () { if (P === 'home') jumpRow('Awesome TV Shows'); else go('tv.html?row=' + encodeURIComponent('Awesome TV Shows')); } },
     { label: 'Kids', action: function () { if (P === 'kids') { R = 1; draw(); } else go('tv.html?p=kids'); } },
@@ -627,7 +777,7 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
   var heroBtns;
   if (P === 'home') {
     heroBtns = [{ label: 'Watch Live', cls: 'green', play: true, action: function () { go('live.html'); } },
-                { label: 'TV Guide', cls: 'red', guide: true, action: function () { go('schedule.html'); } }];
+                { label: 'TV Guide', cls: 'red', guide: true, action: function () { go('tv.html?p=guide'); } }];
   } else {
     heroBtns = S.btns;
     var left = hero.querySelector('.left');
@@ -682,6 +832,11 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
   var VIEWALL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
   function tileEl(kind, e, lazy) {
     var d = document.createElement('div');
+    if (kind === 'guide') {
+      d.className = 'tile gd' + (e.now ? ' now' : '');
+      d.innerHTML = '<div class="pic">' + (e.now ? '<span class="onnowtag">LIVE</span>' : '') + '<div class="gt bebas">' + esc(e.time) + '</div><div class="gn">' + esc(e.name) + '</div><div class="gm">' + esc(e.meta) + '</div></div>';
+      return d;
+    }
     d.className = 'tile' + (kind === 'poster' ? '' : kind === 'logo' ? ' stn' : ' ' + kind);
     var tx = '<span class="tx bebas">' + esc(kind === 'logo' ? abbr(e.name) : e.name) + '</span>';
     var pic = e.img && !lazy ? '<img alt="" src="' + e.img + '" onerror="this.remove()">' : '';
@@ -950,73 +1105,38 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
     }
   }).catch(function () {});
 
-  // ── ON NOW & UP NEXT (home only; read from the TV Guide page, same as live.html) ──
+
+  // ── ON NOW & UP NEXT (home) / what's on now (TV Guide hero) ──
   if (P === 'home') (function () {
-    var LV = 'America/Los_Angeles';
-    function lvParts(ms) {
-      var p = {};
-      new Intl.DateTimeFormat('en-US', { timeZone: LV, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
-        .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
-      return p;
-    }
-    function lvOffset(ms) { var p = lvParts(ms); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000; }
-    function lvToMs(dateStr, hhmm) {
-      var d = dateStr.split('-'), t = String(hhmm).split(':');
-      var guess = Date.UTC(+d[0], +d[1] - 1, +d[2], +t[0], +(t[1] || 0));
-      return guess - lvOffset(guess - lvOffset(guess));
-    }
-    function lvToday() { var p = lvParts(Date.now()); return p.year + '-' + p.month + '-' + p.day; }
-    function grabLiteral(src) {
-      var m = /TODAY_SCHEDULE\s*=\s*[\[{]/.exec(src); if (!m) return null;
-      var s = m.index + m[0].length - 1, depth = 0, q = null;
-      for (var k = s; k < src.length; k++) {
-        var c = src[k];
-        if (q) { if (c === '\\') { k++; continue; } if (c === q) q = null; continue; }
-        if (c === '"' || c === "'" || c === '`') { q = c; continue; }
-        if (c === '[' || c === '{') depth++;
-        else if (c === ']' || c === '}') { depth--; if (depth === 0) return src.slice(s, k + 1); }
-      }
-      return null;
-    }
-    function collect(x, dateKey, out) {
-      if (!x) return;
-      if (Array.isArray(x)) { x.forEach(function (y) { collect(y, dateKey, out); }); return; }
-      if (typeof x !== 'object') return;
-      var start = x.t || x.startTime, name = x.n || x.name;
-      if (start && name) { out.push({ name: name, start: start, dur: +(x.d || x.duration || 0), cat: x.cat || x.category || '', date: x.date || dateKey }); return; }
-      Object.keys(x).forEach(function (k) { collect(x[k], /^\d{4}-\d{2}-\d{2}$/.test(k) ? k : dateKey, out); });
-    }
     var shows = [];
-    function fmt(ms) { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
-    function loadSchedule() {
-      fetch('schedule.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
-        var lit = grabLiteral(html); if (!lit) return;
-        var data; try { data = JSON.parse(lit); } catch (e) { data = (new Function('return ' + lit))(); }
-        var raw = []; collect(data, null, raw);
-        var today = lvToday();
-        shows = raw.map(function (s) { var t = lvToMs(s.date || today, s.start); return { name: s.name, cat: s.cat, t: t, end: s.dur ? t + s.dur * 1000 : 0 }; })
-          .filter(function (s) { return !isNaN(s.t); }).sort(function (a, b) { return a.t - b.t; });
-        shows.forEach(function (s, i) { var n = shows[i + 1]; if (n && n.t > s.t) s.end = n.t; else if (!s.end) s.end = s.t + 1800000; });
-        shows = shows.filter(function (s) { var c = String(s.cat).toLowerCase(); return c !== 'commercial' && c !== 'ad' && c !== 'promo' && (s.end - s.t) >= 240000; });
-        drawNow();
-      }).catch(function () {});
-    }
     function drawNow() {
       var now = Date.now(), cur = null;
-      shows.forEach(function (s) { if (s.t <= now && now < s.end) cur = s; });
+      shows.forEach(function (x) { if (x.t <= now && now < x.end) cur = x; });
       if (cur) {
         document.getElementById('nowTitle').textContent = cur.name;
-        document.getElementById('nowMeta').textContent = (cur.cat === 'movie' ? 'Movie  •  ' : '') + fmt(cur.t) + ' – ' + fmt(cur.end);
+        document.getElementById('nowMeta').textContent = (String(cur.cat).toLowerCase() === 'movie' ? 'Movie  •  ' : '') + fmtTime(cur.t) + ' – ' + fmtTime(cur.end);
         document.getElementById('nowBar').style.width = Math.min(100, (now - cur.t) / (cur.end - cur.t) * 100) + '%';
         var cn = document.getElementById('chanNow'); if (cn) cn.textContent = cur.name;
       }
-      var next = shows.filter(function (s) { return s.t > now; }).slice(0, 4);
+      var next = shows.filter(function (x) { return x.t > now; }).slice(0, 4);
       if (next.length) {
-        document.getElementById('upList').innerHTML = next.map(function (s) { return '<div class="r"><span>' + fmt(s.t) + '</span><span>' + esc(s.name) + '</span></div>'; }).join('');
+        document.getElementById('upList').innerHTML = next.map(function (x) { return '<div class="r"><span>' + fmtTime(x.t) + '</span><span>' + esc(x.name) + '</span></div>'; }).join('');
         document.getElementById('upnext').style.display = '';
       }
     }
-    loadSchedule(); setInterval(drawNow, 30000); setInterval(loadSchedule, 600000);
+    function load() { scheduleShows().then(function (l) { shows = l; drawNow(); }); }
+    load(); setInterval(drawNow, 30000); setInterval(load, 600000);
+  })();
+  if (P === 'guide') (function () {
+    function drawNow() {
+      scheduleShows().then(function (l) {
+        var now = Date.now(), cur = null;
+        l.forEach(function (x) { if (x.t <= now && now < x.end) cur = x; });
+        var d = document.querySelector('#hero .desc');
+        if (d && cur) d.textContent = 'On now: ' + cur.name + '  ·  until ' + fmtTime(cur.end) + '. Select it to watch live.';
+      });
+    }
+    drawNow(); setInterval(drawNow, 60000);
   })();
 
   helpHome();
