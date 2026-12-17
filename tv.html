@@ -180,13 +180,11 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
   <div id="help"><span><b>◀ ▶ ▲ ▼</b> Move</span><span><b>OK</b> Select</span><span><b>BACK</b> Back to the top</span></div>
 </div>
 
-<!-- FLM MAKERS row (2026-12-16): reads the FLM MAKERS library, same file the website uses -->
-<script src="flm-makers.js"></script>
 <script>
 (function () {
   var J = { SERVER: 'https://flmtv.com/jellyfin', API_KEY: '62131ee22c0141c6b651be75a7444350', USER_ID: '2562494c1df24f8789cd0ad8a38a7bf4' };
   var QS = new URLSearchParams(location.search);
-  // Which screen: tv.html (home), tv.html?p=kids, ?p=zjtv, ?p=stations, ?p=vegas
+  // Which screen: tv.html (home), tv.html?p=kids, ?p=zjtv, ?p=stations, ?p=vegas, ?p=guide, ?p=filam, ?p=makers
   var P = QS.get('p') || 'home';
 
   // ════════════════ SHARED HELPERS ════════════════
@@ -263,7 +261,6 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
   // ── HOME ──
   var CATS = [
     { id: '689c3f2fb8ec0ad205e3d8a10f2374c3', name: 'Movies' },
-    { makers: true, name: 'FLM MAKERS' },   // new filmmakers, student films, original series
     { id: 'd90d03c78404f7ea661bd134d6f74ed8', name: 'More Movies' },
     { id: '2bf52839930529f99103629d73a7eddf', name: 'Awesome TV Shows' },
     { id: 'cabadb1afd83ba3edd464eb9c73f9bf0', name: 'TV Wonder' },
@@ -287,6 +284,7 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
     { name: 'Las Vegas Tonight', sub: 'with Dale Davidson', tag: 'SHOW', tagBg: '#C9A84C', tagFg: '#07070A', bg: '#1A0D10', img: 'assets/images/DaleLogo.jpg', color: '#FFD700', small: true, url: 'tv.html?p=vegas' },
     { name: 'Dolly Parton', sub: 'Tribute channel', tag: 'TRIBUTE', tagBg: '#C0272D', tagFg: '#fff', bg: '#2B1C12', img: 'assets/images/dolly-parton-banner.webp', color: '#FFD700', url: 'movie-frame.html?id=917358f8f0af59b63ad0a46b3029ee09&catId=cabadb1afd83ba3edd464eb9c73f9bf0&catName=TV%20WONDER' },
     { name: 'Moonwalker', sub: 'On Zaina Juliette TV', tag: 'NOW STREAMING', tagBg: '#FFD27A', tagFg: '#07070A', bg: '#1A1410', color: '#FFD700', url: 'tv.html?p=zjtv&row=mj' },
+    { name: 'FLM Makers', sub: 'New films from new creators', tag: 'NEW', tagBg: '#22C55E', tagFg: '#07070A', bg: '#0C2A1A', color: '#22C55E', url: 'tv.html?p=makers' },
     { name: 'Kids Corner', sub: 'Cartoons, stories & more', tag: 'FAMILY', tagBg: '#22C55E', tagFg: '#07070A', bg: '#12233A', img: 'assets/images/kids-avatar.png', color: '#7DD3FC', url: 'tv.html?p=kids' },
     { name: 'TV Stations', sub: '2,500+ free channels', tag: 'FREE', tagBg: '#22C55E', tagFg: '#07070A', bg: '#0E1F17', color: '#FFD700', url: 'tv.html?p=stations' }
   ];
@@ -298,24 +296,6 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
       load: function () { return jf(base, { ParentId: cat.id, Recursive: 'true', IncludeItemTypes: 'Movie,Series', SortBy: 'DateCreated,SortName', SortOrder: 'Descending', Limit: '30', ImageTypeLimit: '1', EnableImageTypes: 'Primary' }).then(function (r) { return list(r).map(toEntry); }); },
       all: function () { return jf(base, { ParentId: cat.id, Recursive: 'true', IncludeItemTypes: 'Movie,Series', SortBy: 'SortName', SortOrder: 'Ascending', Limit: '500', ImageTypeLimit: '1', EnableImageTypes: 'Primary' }).then(function (r) { return list(r).map(toEntry); }); },
       allNote: 'A–Z' };
-  }
-
-  // ── FLM MAKERS ── (films come from flm-makers.js; the row stays hidden until there is a film)
-  function makersRow() {
-    function films() {
-      if (!window.FLMMakers) return Promise.resolve([]);
-      return FLMMakers.load().then(function (a) { return a.map(function (f) {
-        return { name: f.title, sub: f.year || '', img: f.poster,
-          action: !f.isSeries && f.episodes.length > 1 ? function () {
-            openGrid({ title: f.title, kind: 'wide', allNote: 'FLM Visionaries', all: function () {
-              return Promise.resolve(f.episodes.map(function (e) { return { name: e.title, len: e.runtime, img: f.still, action: function () { go(e.watch); } }; }));
-            } });
-          } : function () { go(f.watch); } };
-      }); });
-    }
-    return { key: 'FLM Visionaries', title: 'FLM Visionaries', kind: 'poster',
-      load: function () { return films().then(function (a) { return a.slice(0, 30); }); },
-      all: films, allNote: 'Original films and shows' };
   }
 
   // ── KIDS CORNER ── (same libraries as kids-corner.html)
@@ -704,6 +684,28 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
       }); });
   }
 
+  // ── FLM MAKERS ── (Jellyfin library FLM MAKERS; one row per folder; empty folders stay hidden)
+  var MAKERS = { LIB: '4dee708b73ad4dc6a05aaf9ccacae5fa', FOLDERS: [
+    { key: 'features', title: 'Feature Films', id: 'b0226e6f16369f0e05b50a37c408df3c' },
+    { key: 'series', title: 'Series', id: 'e1d7e6e1aa37863ad89b0126fb681396' },
+    { key: 'shorts', title: 'Short Films', id: 'c50f08ac495fb85ceb66b4e35382b70a' },
+    { key: 'docs', title: 'Documentaries', id: '3a04aa1fddd560333eef1f2e7d84ef11' },
+    { key: 'students', title: 'Student Films', id: '0867a2d0c2e80955322bf7713f8be0a9' }
+  ] };
+  function makersItems(folderId, newest, limit) {
+    return jf('/Users/' + J.USER_ID + '/Items', { ParentId: folderId, Recursive: 'true', IncludeItemTypes: 'Movie,Series,Video', Fields: 'ProductionYear',
+      SortBy: newest ? 'DateCreated,SortName' : 'SortName', SortOrder: newest ? 'Descending' : 'Ascending', Limit: String(limit),
+      ImageTypeLimit: '1', EnableImageTypes: 'Primary,Backdrop,Thumb' })
+      .then(function (r) { return dedupe(list(r)).map(function (i) {
+        return { name: i.Name, sub: i.ProductionYear || '', img: cardPic(i, false), action: watch(i.Id, '&catId=' + MAKERS.LIB + '&catName=FLM%20MAKERS') };
+      }); });
+  }
+  function makersRow(f) {
+    return { key: f.key, title: f.title, kind: 'poster',
+      load: function () { return makersItems(f.id, true, 30); },
+      all: function () { return makersItems(f.id, false, 500); }, allNote: 'A–Z' };
+  }
+
   // ── the screen settings ──
   var SCREENS = {
     home: { nav: 'Home', rows: [] },
@@ -747,6 +749,11 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
         { key: 'movies', title: 'Filipino Movies', kind: 'poster', load: function () { return filamLib('Movie,Video', true, 60).then(function (a) { return a.slice(0, 30); }); }, all: function () { return filamLib('Movie,Video', false, 500); }, allNote: 'A–Z' },
         { key: 'series', title: 'Filipino TV Series', kind: 'poster', load: function () { return filamLib('Series', true, 60).then(function (a) { return a.slice(0, 30); }); }, all: function () { return filamLib('Series', false, 500); }, allNote: 'A–Z' }
       ] },
+    makers: { kick: 'New voices on FLM TV', title: 'FLM <span style="color:#22C55E">Makers</span>', border: '#22C55E', ghost: 'MAKERS',
+      desc: 'Feature films, series, shorts, documentaries and student films from new and independent creators.',
+      btns: [{ label: 'Start Watching', cls: 'green', play: true, action: function () { move(1, 0); } },
+             { label: 'Watch FLM TV Live', cls: 'red', live: true, action: function () { go('live.html'); } }],
+      rows: MAKERS.FOLDERS.map(makersRow) },
     vegas: { kick: 'Presented by FLM TV', title: '<span style="color:#C0272D">Las Vegas</span> <span style="color:#C9A84C">Tonight</span>', border: '#C9A84C',
       desc: 'with Dale Davidson. Where the Strip meets the Spirit.', img: DALE.LOGO,
       btns: [{ label: 'Watch Live', cls: 'green', play: true, action: function () { go('dale-live.html'); } },
@@ -840,7 +847,7 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
     rowList.appendChild(sec);
     addRow({ key: 'channels', items: items, col: 0, lane: track, block: sec });
   })();
-  var contentRows = P === 'home' ? CATS.map(function (c) { return c.makers ? makersRow() : libraryRow(c); }) : S.rows;
+  var contentRows = P === 'home' ? CATS.map(libraryRow) : S.rows;
 
   // content rows (filled when they come near the screen)
   contentRows.forEach(function (row) {
