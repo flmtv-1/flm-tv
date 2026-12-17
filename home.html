@@ -16,7 +16,7 @@
         location.replace('tv.html');
     })();
     </script>
-    <!-- FLM TV home.html · VERSION 2026-12-03 · ZJTV + sign-off ticker · Dale card off top · speed fix restored · no Home picks · live CC button (search "VERSION" with Ctrl+U to check which file is live) -->
+    <!-- FLM TV home.html · VERSION 2026-12-16 · FLM VISIONARIES row · ZJTV + sign-off ticker · Dale card off top · speed fix restored · no Home picks · live CC button (search "VERSION" with Ctrl+U to check which file is live) -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -187,6 +187,10 @@
         #section-world-tv .wtv-card { flex-basis:160px; }
     }
     .is-firestick #section-world-tv .wtv-banner::after { animation:none; }
+
+    /* ═══ FLM VISIONARIES ROW: "coming soon" card, shown only until the first film is in the library ═══ */
+    #section-flm-makers .mk-soon { display:flex; flex-direction:column; justify-content:center; align-items:center; aspect-ratio:2/3; padding:14px; box-sizing:border-box; text-align:center; text-decoration:none; background:#ffd700; color:#0a0f1a; font-weight:800; font-size:1.5rem; line-height:1.1; border-radius:8px; }
+    #section-flm-makers .mk-soon small { margin-top:12px; font-size:1.05rem; font-weight:700; line-height:1.3; }
 
     /* ═══ ESCAPE + MUSIC STATIONS ROWS (home page) ═══ */
     .stn-section .wtv-row { display:flex; gap:14px; overflow-x:auto; padding:6px 2px 12px; scroll-snap-type:x mandatory; }
@@ -5235,6 +5239,9 @@
     
     <!-- Load API configuration from separate file -->
     <script src="private/config.js"></script>
+    <!-- FLM MAKERS row: reads the FLM MAKERS library; the name is drawn in Archivo -->
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&text=FLMVISONARE&display=swap" rel="stylesheet">
+    <script src="flm-makers.js"></script>
     
     <script>
         console.log('🎬 FLM TV - Initializing...');
@@ -5254,6 +5261,7 @@
         { id: 'live-tv', name: '📡 LIVE TV', url: 'live.html', hideFromCarousel: true },
         { id: 'live-stations', name: '📺 TV STATIONS', url: 'live-stations.html', hideFromCarousel: true },
         { id: '689c3f2fb8ec0ad205e3d8a10f2374c3', name: 'MOVIES', url: 'http://flmtv26.duckdns.org:8096/web/#/movies?topParentId=689c3f2fb8ec0ad205e3d8a10f2374c3&collectionType=movies' },
+        { id: 'flm-makers', name: 'FLM VISIONARIES', url: 'flm-visionaries.html', hideFromCarousel: true },
         { id: 'd90d03c78404f7ea661bd134d6f74ed8', name: 'MORE MOVIES', url: 'http://flmtv26.duckdns.org:8096/web/#/movies?topParentId=d90d03c78404f7ea661bd134d6f74ed8&collectionType=movies' },
         { id: '2bf52839930529f99103629d73a7eddf', name: 'AWESOME TV SHOWS', url: 'http://flmtv26.duckdns.org:8096/web/#/tv?topParentId=2bf52839930529f99103629d73a7eddf&collectionType=tvshows' },
 	{ id: 'cabadb1afd83ba3edd464eb9c73f9bf0', name: 'TV WONDER', url: 'http://flmtv26.duckdns.org:8096/web/#/tv?topParentId=cabadb1afd83ba3edd464eb9c73f9bf0&collectionType=tvshows' },
@@ -5684,6 +5692,20 @@
                             <div style="font-size:8px;color:rgba(255,255,255,0.5);margin-top:2px;letter-spacing:1px;font-family:'Barlow Condensed',sans-serif;">2,500+ FREE CHANNELS</div>
                         </div>
                         <style>@keyframes liveDot{0%,100%{opacity:1}50%{opacity:0.2}}</style>
+                    `;
+                    return navItem;
+                }
+                if (collection.id === 'flm-makers') {
+                    const navItem = document.createElement('a');
+                    navItem.className = 'category-nav-item';
+                    navItem.href = 'flm-visionaries.html';
+                    navItem.setAttribute('tabindex', '0');
+                    navItem.style.cssText = 'background:#ffd700; position:relative; overflow:hidden; text-decoration:none; display:block;';
+                    navItem.innerHTML = `
+                        <div class="category-nav-overlay" style="background:#ffd700;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center;color:#0a0f1a;">
+                            <div style="font-family:'Archivo','Arial Black',Arial,sans-serif;font-stretch:125%;font-weight:900;font-size:17px;line-height:0.95;letter-spacing:-0.5px;">FLM<br>VISIONARIES</div>
+                            <div style="font-size:11px;font-weight:700;margin-top:6px;">Original films and shows</div>
+                        </div>
                     `;
                     return navItem;
                 }
@@ -6649,6 +6671,61 @@ function wtvMatches(ch, catKey) {
             return section;
         }
 
+        // ── FLM MAKERS ROW (2026-12-16): new filmmakers, student films, original series ──
+        // Looks and works like the other rows. Films come from the Jellyfin library
+        // named "FLM MAKERS" through flm-makers.js. View All opens flm-visionaries.html.
+        function buildFlmMakersSection() {
+            const section = document.createElement('section');
+            section.className = 'category-section';
+            section.id = 'section-flm-makers';
+            section.setAttribute('data-collection-id', 'flm-makers');
+            section.innerHTML = `
+                <div class="category-header">
+                    <h3 class="category-title">FLM VISIONARIES</h3>
+                    <a href="flm-visionaries.html" class="view-all-btn" style="cursor: pointer;">View All <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="content-carousel"></div>
+            `;
+            const carousel = section.querySelector('.content-carousel');
+            // To change the words on the card, edit this line. The first film replaces it.
+            carousel.innerHTML = '<a class="content-card mk-soon" href="flm-visionaries.html">New Visionaries<small>Coming Soon</small></a>';
+            function fill() {
+                if (!window.FLMMakers) return;
+                const esc = FLMMakers.esc;
+                FLMMakers.load().then(function(films) {
+                    if (!films.length) return;
+                    carousel.innerHTML = '';
+                    films.slice(0, 20).forEach(function(f) {
+                        const card = document.createElement('div');
+                        card.className = 'content-card';
+                        // a film plays right away; a show with more than one episode opens its episode list
+                        card.onclick = function() { window.location.href = f.episodes.length > 1 ? 'flm-visionaries.html?film=' + f.id : f.watch; };
+                        const blank = 'https://placehold.co/200x300?text=' + encodeURIComponent(f.title).replace(/'/g, '%27');
+                        card.innerHTML = `
+                            <img src="${esc(f.poster || blank)}" alt="${esc(f.title)}" class="content-card-image" loading="lazy"
+                                 onerror="this.onerror=null;this.src='${esc(blank)}'">
+                            <button class="fav-toggle-btn" data-item-id="${esc(f.id)}" data-fav="0"
+                                onclick="event.stopPropagation();toggleFavorite('${esc(f.id)}', this)"
+                                style="position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);color:#fff;font-size:1rem;">
+                                <i class="far fa-heart"></i>
+                            </button>
+                            <div class="content-card-overlay">
+                                <div class="card-actions"><span class="card-watch-btn"><i class="fas fa-play"></i> ${f.episodes.length ? 'WATCH SHOW' : 'WATCH NOW'}</span></div>
+                                <div class="content-card-title">${esc(f.title)}</div>
+                                <div class="content-card-info">${esc(f.director || f.format)}</div>
+                            </div>
+                        `;
+                        carousel.appendChild(card);
+                    });
+                    if (document.querySelector('.is-firestick')) {
+                        carousel.querySelectorAll('.content-card').forEach(function(el) { el.setAttribute('tabindex', '0'); });
+                    }
+                }).catch(function(e) { console.warn('FLM MAKERS row:', e); });
+            }
+            setTimeout(fill, 1200);   // just after the first rows, so it doesn't slow the page opening
+            return section;
+        }
+
         async function loadContent() {
             const container = document.getElementById('contentContainer');
             container.innerHTML = '';
@@ -6687,6 +6764,11 @@ function wtvMatches(ch, catKey) {
                 container.appendChild(section);
                 return section;
             });
+
+            // FLM MAKERS row: right under MOVIES (the first row)
+            const flmMakersSection = buildFlmMakersSection();
+            if (placeholders.length) placeholders[0].insertAdjacentElement('afterend', flmMakersSection);
+            else container.appendChild(flmMakersSection);
 
             // World TV row: free stations, under AWESOME TV SHOWS
             const worldTvSection = buildWorldTVSection();

@@ -1,1045 +1,415 @@
 {
- "2026-12-11": [
+ "2026-12-16": [
   {
-   "startTime": "00:44",
-   "name": "The Lord of the Rings",
-   "duration": 14132,
-   "category": "movie"
-  },
-  {
-   "startTime": "04:40",
-   "name": "Avatar",
-   "duration": 11557,
-   "category": "movie"
-  },
-  {
-   "startTime": "07:52",
-   "name": "FLMTV.COM",
-   "duration": 12,
-   "category": ""
-  },
-  {
-   "startTime": "07:53",
-   "name": "Elinor Wonders Why",
-   "duration": 1501,
-   "category": "show"
-  },
-  {
-   "startTime": "08:18",
-   "name": "Molly of Denali",
-   "duration": 1531,
-   "category": "show"
-  },
-  {
-   "startTime": "08:43",
-   "name": "Tom and Jerry",
-   "duration": 410,
-   "category": "show"
-  },
-  {
-   "startTime": "08:50",
-   "name": "Tom and Jerry",
-   "duration": 429,
-   "category": "show"
-  },
-  {
-   "startTime": "08:57",
-   "name": "Tom and Jerry",
-   "duration": 427,
-   "category": "show"
-  },
-  {
-   "startTime": "09:04",
-   "name": "Tom and Jerry",
-   "duration": 408,
-   "category": "show"
-  },
-  {
-   "startTime": "09:11",
-   "name": "The Jackson 5ive",
-   "duration": 1335,
-   "category": "show"
-  },
-  {
-   "startTime": "09:33",
-   "name": "Rogue History",
-   "duration": 617,
-   "category": "show"
-  },
-  {
-   "startTime": "09:43",
-   "name": "Rogue History",
-   "duration": 549,
-   "category": "show"
-  },
-  {
-   "startTime": "09:53",
-   "name": "Beverly Hillbillies",
-   "duration": 1623,
-   "category": "show"
-  },
-  {
-   "startTime": "10:28",
-   "name": "Beverly Hillbillies",
-   "duration": 1537,
-   "category": "show"
-  },
-  {
-   "startTime": "10:54",
-   "name": "Andy Griffith",
-   "duration": 1510,
-   "category": "show"
-  },
-  {
-   "startTime": "11:19",
-   "name": "Andy Griffith 2",
-   "duration": 1527,
-   "category": "show"
-  },
-  {
-   "startTime": "11:44",
-   "name": "The Lucy Show",
-   "duration": 1543,
-   "category": "show"
-  },
-  {
-   "startTime": "12:10",
-   "name": "Life with Lucy",
-   "duration": 1552,
-   "category": "show"
-  },
-  {
-   "startTime": "12:36",
-   "name": "Leave It to Beaver",
-   "duration": 1499,
-   "category": "show"
-  },
-  {
-   "startTime": "13:01",
-   "name": "The Three Stooges",
-   "duration": 1039,
-   "category": "show"
-  },
-  {
-   "startTime": "13:18",
-   "name": "What's Happening",
-   "duration": 1536,
-   "category": "show"
-  },
-  {
-   "startTime": "13:44",
-   "name": "The Jeffersons",
-   "duration": 1505,
-   "category": "show"
-  },
-  {
-   "startTime": "14:09",
-   "name": "The Jeffersons",
-   "duration": 1494,
-   "category": "show"
-  },
-  {
-   "startTime": "14:34",
-   "name": "Gladius the Show",
-   "duration": 84,
-   "category": ""
-  },
-  {
-   "startTime": "14:35",
-   "name": "Gladius Horse Ranch",
-   "duration": 386,
-   "category": "show"
-  },
-  {
-   "startTime": "14:41",
-   "name": "The Telescope",
-   "duration": 3291,
-   "category": "show"
-  },
-  {
-   "startTime": "15:36",
-   "name": "Tooth Fairy",
-   "duration": 6088,
-   "category": "movie"
-  },
-  {
-   "startTime": "17:18",
-   "name": "Unstoppable",
-   "duration": 5910,
-   "category": "movie"
-  },
-  {
-   "startTime": "18:56",
-   "name": "The Lord of the Rings 1",
-   "duration": 10705,
-   "category": "movie"
-  },
-  {
-   "startTime": "21:55",
-   "name": "Zookeeper",
-   "duration": 6113,
-   "category": "movie"
-  },
-  {
-   "startTime": "23:37",
-   "name": "Boogeyman",
-   "duration": 5332,
-   "category": "movie"
-  }
- ],
- "2026-12-12": [
-  {
-   "startTime": "01:05",
-   "name": "Godzilla",
-   "duration": 8323,
-   "category": "movie"
-  },
-  {
-   "startTime": "03:24",
-   "name": "The Twilight Zone",
-   "duration": 1537,
-   "category": "show"
-  },
-  {
-   "startTime": "03:50",
-   "name": "The Twilight Zone",
-   "duration": 1548,
-   "category": "show"
-  },
-  {
-   "startTime": "04:16",
-   "name": "The Twilight Zone",
-   "duration": 1542,
-   "category": "show"
-  },
-  {
-   "startTime": "04:41",
-   "name": "The Twilight Zone",
-   "duration": 1563,
-   "category": "show"
-  },
-  {
-   "startTime": "05:07",
-   "name": "Scooby",
-   "duration": 2586,
-   "category": "show"
-  },
-  {
-   "startTime": "05:50",
+   "startTime": "09:27",
    "name": "Sesame Street",
-   "duration": 3205,
+   "duration": 3363,
    "category": "show"
-  },
-  {
-   "startTime": "06:44",
-   "name": "Sesame Street",
-   "duration": 3355,
-   "category": "show"
-  },
-  {
-   "startTime": "07:40",
-   "name": "FLMTV.COM",
-   "duration": 28,
-   "category": ""
-  },
-  {
-   "startTime": "07:40",
-   "name": "Good Gumbo",
-   "duration": 348,
-   "category": "show"
-  },
-  {
-   "startTime": "07:46",
-   "name": "Beverly Hillbillies",
-   "duration": 1557,
-   "category": "show"
-  },
-  {
-   "startTime": "08:12",
-   "name": "Beverly Hillbillies 2",
-   "duration": 1625,
-   "category": "show"
-  },
-  {
-   "startTime": "08:39",
-   "name": "Andy Griffith",
-   "duration": 1507,
-   "category": "show"
-  },
-  {
-   "startTime": "09:04",
-   "name": "Andy Griffith",
-   "duration": 1531,
-   "category": "show"
-  },
-  {
-   "startTime": "09:30",
-   "name": "The Lucy Show",
-   "duration": 1542,
-   "category": "show"
-  },
-  {
-   "startTime": "09:55",
-   "name": "Leave It to Beaver",
-   "duration": 1499,
-   "category": "show"
-  },
-  {
-   "startTime": "10:20",
-   "name": "FLM TV",
-   "duration": 21,
-   "category": ""
-  },
-  {
-   "startTime": "10:21",
-   "name": "Despicable Me",
-   "duration": 5681,
-   "category": "movie"
-  },
-  {
-   "startTime": "11:55",
-   "name": "Harry Potter",
-   "duration": 8502,
-   "category": "movie"
-  },
-  {
-   "startTime": "14:17",
-   "name": "The Lord of the Rings",
-   "duration": 14132,
-   "category": "movie"
-  },
-  {
-   "startTime": "18:13",
-   "name": "Angels and Demons",
-   "duration": 8775,
-   "category": "movie"
-  },
-  {
-   "startTime": "20:39",
-   "name": "Flubber",
-   "duration": 5128,
-   "category": "movie"
-  },
-  {
-   "startTime": "22:04",
-   "name": "Independence Day",
-   "duration": 7184,
-   "category": "movie"
-  }
- ],
- "2026-12-13": [
-  {
-   "startTime": "00:04",
-   "name": "Darby O'Grill - The Little People",
-   "duration": 5436,
-   "category": "movie"
-  },
-  {
-   "startTime": "01:35",
-   "name": "FLM 3 Movie Feature",
-   "duration": 26770,
-   "category": "movie"
-  },
-  {
-   "startTime": "09:02",
-   "name": "Zaina Spotlights",
-   "duration": 141,
-   "category": ""
-  },
-  {
-   "startTime": "09:04",
-   "name": "Sesame Street",
-   "duration": 3205,
-   "category": "show"
-  },
-  {
-   "startTime": "09:57",
-   "name": "Sesame Street",
-   "duration": 3355,
-   "category": "show"
-  },
-  {
-   "startTime": "10:53",
-   "name": "Nature Cat",
-   "duration": 1441,
-   "category": "show"
-  },
-  {
-   "startTime": "11:17",
-   "name": "Zaina Juliette Show",
-   "duration": 1710,
-   "category": "show"
-  },
-  {
-   "startTime": "11:46",
-   "name": "WordWorld",
-   "duration": 1628,
-   "category": "show"
-  },
-  {
-   "startTime": "12:13",
-   "name": "Ready Jet Go!",
-   "duration": 3152,
-   "category": "show"
-  },
-  {
-   "startTime": "13:06",
-   "name": "Lucy",
-   "duration": 1542,
-   "category": "show"
-  },
-  {
-   "startTime": "13:31",
-   "name": "The Lucy Show",
-   "duration": 1544,
-   "category": "show"
-  },
-  {
-   "startTime": "13:57",
-   "name": "Leave It to Beaver",
-   "duration": 1499,
-   "category": "show"
-  },
-  {
-   "startTime": "14:22",
-   "name": "Leave It to Beaver",
-   "duration": 1500,
-   "category": "show"
-  },
-  {
-   "startTime": "14:47",
-   "name": "Andy Griffith",
-   "duration": 1540,
-   "category": "show"
-  },
-  {
-   "startTime": "15:13",
-   "name": "Andy Griffith 2",
-   "duration": 1541,
-   "category": "show"
-  },
-  {
-   "startTime": "15:38",
-   "name": "Beverly Hillbillies",
-   "duration": 1557,
-   "category": "show"
-  },
-  {
-   "startTime": "16:04",
-   "name": "Whats Happening",
-   "duration": 1531,
-   "category": "show"
-  },
-  {
-   "startTime": "16:30",
-   "name": "Good Times",
-   "duration": 1491,
-   "category": "show"
-  },
-  {
-   "startTime": "16:55",
-   "name": "Sanford and Son",
-   "duration": 1490,
-   "category": "show"
-  },
-  {
-   "startTime": "17:19",
-   "name": "The Jeffersons",
-   "duration": 1505,
-   "category": "show"
-  },
-  {
-   "startTime": "17:45",
-   "name": "That 70s Show",
-   "duration": 1349,
-   "category": "show"
-  },
-  {
-   "startTime": "18:07",
-   "name": "Sonic",
-   "duration": 1379,
-   "category": "show"
-  },
-  {
-   "startTime": "18:30",
-   "name": "Grape Ape Show",
-   "duration": 639,
-   "category": "show"
-  },
-  {
-   "startTime": "18:41",
-   "name": "The Wind in the Willows",
-   "duration": 2081,
-   "category": "show"
-  },
-  {
-   "startTime": "19:15",
-   "name": "Road Runner",
-   "duration": 411,
-   "category": "show"
-  },
-  {
-   "startTime": "19:22",
-   "name": "Road Runner 2",
-   "duration": 425,
-   "category": "show"
-  },
-  {
-   "startTime": "19:29",
-   "name": "Road Runner 3",
-   "duration": 419,
-   "category": "show"
-  },
-  {
-   "startTime": "19:36",
-   "name": "Tom and Jerry",
-   "duration": 473,
-   "category": "show"
-  },
-  {
-   "startTime": "19:44",
-   "name": "Tom and Jerry 2",
-   "duration": 427,
-   "category": "show"
-  },
-  {
-   "startTime": "19:51",
-   "name": "Tee for Two",
-   "duration": 408,
-   "category": "show"
-  },
-  {
-   "startTime": "19:58",
-   "name": "FLMTV.COM",
-   "duration": 28,
-   "category": ""
-  },
-  {
-   "startTime": "19:59",
-   "name": "Here's Lucy",
-   "duration": 1553,
-   "category": "show"
-  },
-  {
-   "startTime": "20:24",
-   "name": "Good Gumbo",
-   "duration": 335,
-   "category": "show"
-  },
-  {
-   "startTime": "20:30",
-   "name": "The Beignet's Surprising",
-   "duration": 507,
-   "category": "show"
-  },
-  {
-   "startTime": "20:38",
-   "name": "Impossible Fixes",
-   "duration": 2525,
-   "category": "show"
-  },
-  {
-   "startTime": "21:21",
-   "name": "That 70s Show 2",
-   "duration": 1349,
-   "category": "show"
-  },
-  {
-   "startTime": "21:43",
-   "name": "FLM TV",
-   "duration": 21,
-   "category": ""
-  },
-  {
-   "startTime": "21:43",
-   "name": "The X-Files",
-   "duration": 2670,
-   "category": "show"
-  },
-  {
-   "startTime": "22:28",
-   "name": "FLMTV.COM",
-   "duration": 12,
-   "category": ""
-  },
-  {
-   "startTime": "22:28",
-   "name": "The Abyss",
-   "duration": 10261,
-   "category": "movie"
-  }
- ],
- "2026-12-14": [
-  {
-   "startTime": "01:19",
-   "name": "Face Off",
-   "duration": 8336,
-   "category": "movie"
-  },
-  {
-   "startTime": "03:38",
-   "name": "The Legend of Zorro",
-   "duration": 7827,
-   "category": "movie"
-  },
-  {
-   "startTime": "05:48",
-   "name": "Jurassic Park",
-   "duration": 7596,
-   "category": "movie"
-  },
-  {
-   "startTime": "07:55",
-   "name": "Sesame Street",
-   "duration": 3333,
-   "category": "show"
-  },
-  {
-   "startTime": "08:51",
-   "name": "Sesame Street 2",
-   "duration": 3176,
-   "category": "show"
-  },
-  {
-   "startTime": "09:44",
-   "name": "Ready Jet Go!",
-   "duration": 1591,
-   "category": "show"
-  },
-  {
-   "startTime": "10:10",
-   "name": "Schoolhouse Rock",
-   "duration": 185,
-   "category": ""
-  },
-  {
-   "startTime": "10:13",
-   "name": "Schoolhouse Rock 2",
-   "duration": 194,
-   "category": ""
-  },
-  {
-   "startTime": "10:16",
-   "name": "Schoolhouse Rock 3",
-   "duration": 186,
-   "category": ""
-  },
-  {
-   "startTime": "10:19",
-   "name": "Schoolhouse Rock 4",
-   "duration": 192,
-   "category": ""
   },
   {
    "startTime": "10:23",
-   "name": "Schoolhouse Rock 5",
-   "duration": 183,
-   "category": ""
-  },
-  {
-   "startTime": "10:26",
-   "name": "Gilligan's Island",
-   "duration": 1519,
-   "category": "show"
-  },
-  {
-   "startTime": "10:51",
-   "name": "The Lucy Show",
-   "duration": 1544,
-   "category": "show"
-  },
-  {
-   "startTime": "11:17",
-   "name": "The Lucy Show 2",
-   "duration": 1543,
-   "category": "show"
-  },
-  {
-   "startTime": "11:42",
-   "name": "Leave It to Beaver",
-   "duration": 1517,
-   "category": "show"
-  },
-  {
-   "startTime": "12:08",
-   "name": "Leave It to Beaver 2",
-   "duration": 1517,
-   "category": "show"
-  },
-  {
-   "startTime": "12:33",
-   "name": "Zaina Juliette",
-   "duration": 313,
-   "category": "show"
-  },
-  {
-   "startTime": "12:38",
-   "name": "I Can Hardly Wait",
-   "duration": 1116,
-   "category": "show"
-  },
-  {
-   "startTime": "12:57",
-   "name": "The Addams Family",
-   "duration": 1542,
-   "category": "show"
-  },
-  {
-   "startTime": "13:23",
-   "name": "Amazing Stories",
-   "duration": 1480,
-   "category": "show"
-  },
-  {
-   "startTime": "13:47",
-   "name": "Andy Griffith",
-   "duration": 1538,
-   "category": "show"
-  },
-  {
-   "startTime": "14:12",
-   "name": "Andy Griffith 2",
-   "duration": 1511,
-   "category": "show"
-  },
-  {
-   "startTime": "14:37",
-   "name": "Whats Happening",
-   "duration": 1509,
-   "category": "show"
-  },
-  {
-   "startTime": "15:02",
-   "name": "Good Times",
-   "duration": 1492,
-   "category": "show"
-  },
-  {
-   "startTime": "15:27",
-   "name": "Sanford and Son",
-   "duration": 1480,
-   "category": "show"
-  },
-  {
-   "startTime": "15:52",
-   "name": "The Jeffersons",
-   "duration": 1505,
-   "category": "show"
-  },
-  {
-   "startTime": "16:17",
-   "name": "Zaina Juliette",
-   "duration": 37,
-   "category": ""
-  },
-  {
-   "startTime": "16:17",
-   "name": "Jurassic Park",
-   "duration": 7596,
-   "category": "movie"
-  },
-  {
-   "startTime": "18:24",
-   "name": "Volcano",
-   "duration": 6231,
-   "category": "movie"
-  },
-  {
-   "startTime": "20:08",
-   "name": "Malcolm X",
-   "duration": 12101,
-   "category": "movie"
-  },
-  {
-   "startTime": "23:30",
-   "name": "The X-Files",
-   "duration": 2750,
-   "category": "show"
-  }
- ],
- "2026-12-15": [
-  {
-   "startTime": "00:15",
-   "name": "Impossible Fixes",
-   "duration": 2526,
-   "category": "show"
-  },
-  {
-   "startTime": "00:58",
-   "name": "The Water Horse",
-   "duration": 6708,
-   "category": "movie"
-  },
-  {
-   "startTime": "02:50",
-   "name": "Cast Away",
-   "duration": 8626,
-   "category": "movie"
-  },
-  {
-   "startTime": "05:14",
-   "name": "Red Planet",
-   "duration": 6390,
-   "category": "movie"
-  },
-  {
-   "startTime": "07:01",
-   "name": "Sesame Street",
-   "duration": 3363,
-   "category": "show"
-  },
-  {
-   "startTime": "07:57",
-   "name": "Sesame Street 2",
-   "duration": 3355,
-   "category": "show"
-  },
-  {
-   "startTime": "08:53",
-   "name": "Molly of Denali",
-   "duration": 1531,
-   "category": "show"
-  },
-  {
-   "startTime": "09:18",
-   "name": "Winnie the Pooh",
-   "duration": 1367,
-   "category": "show"
-  },
-  {
-   "startTime": "09:41",
-   "name": "Tom and Jerry",
-   "duration": 418,
-   "category": "show"
-  },
-  {
-   "startTime": "09:48",
-   "name": "Tom and Jerry 2",
-   "duration": 399,
-   "category": "show"
-  },
-  {
-   "startTime": "09:54",
-   "name": "Tom and Jerry 3",
-   "duration": 435,
-   "category": "show"
-  },
-  {
-   "startTime": "10:02",
-   "name": "Tom and Jerry 4",
-   "duration": 366,
-   "category": "show"
-  },
-  {
-   "startTime": "10:08",
-   "name": "American Dragon",
-   "duration": 1359,
-   "category": "show"
-  },
-  {
-   "startTime": "10:30",
-   "name": "FLMTV.COM",
-   "duration": 28,
-   "category": ""
-  },
-  {
-   "startTime": "10:31",
-   "name": "Little Rascals 1",
-   "duration": 1115,
-   "category": "show"
-  },
-  {
-   "startTime": "10:50",
-   "name": "Little Rascals 2",
-   "duration": 1019,
-   "category": "show"
-  },
-  {
-   "startTime": "11:06",
-   "name": "Bewitched",
-   "duration": 1523,
-   "category": "show"
-  },
-  {
-   "startTime": "11:32",
-   "name": "The Lucy Show",
-   "duration": 1544,
-   "category": "show"
-  },
-  {
-   "startTime": "11:58",
-   "name": "The Lucy Show 2",
-   "duration": 1550,
-   "category": "show"
-  },
-  {
-   "startTime": "12:23",
-   "name": "Leave It to Beaver",
-   "duration": 1558,
-   "category": "show"
-  },
-  {
-   "startTime": "12:49",
-   "name": "Leave It to Beaver 2",
-   "duration": 1557,
-   "category": "show"
-  },
-  {
-   "startTime": "13:15",
-   "name": "Charlie's Angels",
-   "duration": 2940,
-   "category": "show"
-  },
-  {
-   "startTime": "14:04",
-   "name": "ZAINA",
-   "duration": 37,
-   "category": ""
-  },
-  {
-   "startTime": "14:05",
-   "name": "Bewitched 2",
-   "duration": 1529,
-   "category": "show"
-  },
-  {
-   "startTime": "14:30",
-   "name": "Little Rascals 3",
-   "duration": 998,
-   "category": "show"
-  },
-  {
-   "startTime": "14:47",
-   "name": "Little Rascals (Mike Fright)",
-   "duration": 1042,
-   "category": "show"
-  },
-  {
-   "startTime": "15:04",
-   "name": "Andy Griffith",
-   "duration": 1550,
-   "category": "show"
-  },
-  {
-   "startTime": "15:30",
-   "name": "Andy Griffith 2",
-   "duration": 1521,
-   "category": "show"
-  },
-  {
-   "startTime": "15:56",
-   "name": "Lucy the Peacemaker",
-   "duration": 1551,
-   "category": "show"
-  },
-  {
-   "startTime": "16:21",
-   "name": "O Brother, Where Art Thou",
-   "duration": 6429,
-   "category": "movie"
-  },
-  {
-   "startTime": "18:09",
-   "name": "FLM",
-   "duration": 28,
-   "category": ""
-  },
-  {
-   "startTime": "18:09",
-   "name": "Close Encounters of the 5th Kind",
-   "duration": 7236,
-   "category": "movie"
-  },
-  {
-   "startTime": "20:10",
-   "name": "The Sixth Sense",
-   "duration": 6443,
-   "category": "movie"
-  },
-  {
-   "startTime": "21:57",
-   "name": "Air Force One",
-   "duration": 7476,
-   "category": "movie"
-  }
- ],
- "2026-12-16": [
-  {
-   "startTime": "00:02",
-   "name": "The Crush",
-   "duration": 5340,
-   "category": "movie"
-  },
-  {
-   "startTime": "01:31",
-   "name": "Young Guns II",
-   "duration": 6242,
-   "category": "movie"
-  },
-  {
-   "startTime": "03:16",
-   "name": "The Twilight Zone 1",
-   "duration": 1559,
-   "category": "show"
-  },
-  {
-   "startTime": "03:42",
-   "name": "The Twilight Zone 2",
-   "duration": 1555,
-   "category": "show"
-  },
-  {
-   "startTime": "04:07",
-   "name": "The Twilight Zone 3",
-   "duration": 1555,
-   "category": "show"
-  },
-  {
-   "startTime": "04:33",
-   "name": "The Twilight Zone 4",
-   "duration": 1557,
-   "category": "show"
-  },
-  {
-   "startTime": "04:59",
-   "name": "The Twilight Zone 5",
-   "duration": 1556,
-   "category": "show"
-  },
-  {
-   "startTime": "05:25",
-   "name": "The Twilight Zone 6",
-   "duration": 1558,
-   "category": "show"
-  },
-  {
-   "startTime": "05:51",
-   "name": "Nancy Drew",
-   "duration": 5959,
-   "category": "movie"
-  },
-  {
-   "startTime": "07:31",
-   "name": "Sesame Street 3",
-   "duration": 3363,
-   "category": "show"
-  },
-  {
-   "startTime": "08:27",
    "name": "Noddy",
    "duration": 694,
    "category": "show"
   },
   {
-   "startTime": "08:38",
+   "startTime": "10:35",
    "name": "Ready Jet Go!",
    "duration": 1581,
    "category": "show"
   },
   {
-   "startTime": "09:05",
+   "startTime": "11:01",
    "name": "Charlie Brown and Snoopy",
    "duration": 1349,
+   "category": "show"
+  },
+  {
+   "startTime": "11:24",
+   "name": "FLMTV.COM",
+   "duration": 15,
+   "category": ""
+  },
+  {
+   "startTime": "11:24",
+   "name": "The Three Stooges",
+   "duration": 1175,
+   "category": "show"
+  },
+  {
+   "startTime": "11:44",
+   "name": "Gilligan's Island",
+   "duration": 1518,
+   "category": "show"
+  },
+  {
+   "startTime": "12:09",
+   "name": "Lucy and the Little League",
+   "duration": 1546,
+   "category": "show"
+  },
+  {
+   "startTime": "12:35",
+   "name": "Leave It to Beaver 3",
+   "duration": 1538,
+   "category": "show"
+  },
+  {
+   "startTime": "13:00",
+   "name": "Charlie's Angels 2",
+   "duration": 2968,
+   "category": "show"
+  },
+  {
+   "startTime": "13:50",
+   "name": "Bewitched 3",
+   "duration": 1529,
+   "category": "show"
+  },
+  {
+   "startTime": "14:15",
+   "name": "Whats Happening",
+   "duration": 1504,
+   "category": "show"
+  },
+  {
+   "startTime": "14:40",
+   "name": "Good Times",
+   "duration": 1560,
+   "category": "show"
+  },
+  {
+   "startTime": "15:06",
+   "name": "SheBoujay",
+   "duration": 60,
+   "category": ""
+  },
+  {
+   "startTime": "15:07",
+   "name": "Ashwater",
+   "duration": 25,
+   "category": ""
+  },
+  {
+   "startTime": "15:08",
+   "name": "Sanford and Son",
+   "duration": 1497,
+   "category": "show"
+  },
+  {
+   "startTime": "15:33",
+   "name": "The Jeffersons",
+   "duration": 1503,
+   "category": "show"
+  },
+  {
+   "startTime": "15:58",
+   "name": "The Jeffersons",
+   "duration": 1483,
+   "category": "show"
+  },
+  {
+   "startTime": "16:23",
+   "name": "FLM TV",
+   "duration": 21,
+   "category": ""
+  },
+  {
+   "startTime": "16:23",
+   "name": "Scooby",
+   "duration": 2618,
+   "category": "show"
+  },
+  {
+   "startTime": "17:07",
+   "name": "Tom and Jerry 1",
+   "duration": 100,
+   "category": ""
+  },
+  {
+   "startTime": "17:08",
+   "name": "Tom and Jerry 2",
+   "duration": 399,
+   "category": "show"
+  },
+  {
+   "startTime": "17:15",
+   "name": "Lucy, the Wealthy Widow",
+   "duration": 1552,
+   "category": "show"
+  },
+  {
+   "startTime": "17:41",
+   "name": "3 Calas",
+   "duration": 507,
+   "category": "show"
+  },
+  {
+   "startTime": "17:49",
+   "name": "Impossible Fixes",
+   "duration": 2525,
+   "category": "show"
+  },
+  {
+   "startTime": "18:31",
+   "name": "That 70s Show",
+   "duration": 1350,
+   "category": "show"
+  },
+  {
+   "startTime": "18:54",
+   "name": "SheBoujay",
+   "duration": 60,
+   "category": ""
+  },
+  {
+   "startTime": "18:55",
+   "name": "Django Unchained",
+   "duration": 9486,
+   "category": "movie"
+  },
+  {
+   "startTime": "21:33",
+   "name": "Fackham Hall",
+   "duration": 5590,
+   "category": "movie"
+  },
+  {
+   "startTime": "23:06",
+   "name": "Lethal Weapon 3",
+   "duration": 6961,
+   "category": "movie"
+  }
+ ],
+ "2026-12-17": [
+  {
+   "startTime": "01:02",
+   "name": "The Godfather III",
+   "duration": 10215,
+   "category": "movie"
+  },
+  {
+   "startTime": "03:52",
+   "name": "Little Nikita",
+   "duration": 5816,
+   "category": "movie"
+  },
+  {
+   "startTime": "05:29",
+   "name": "Sesame Street",
+   "duration": 1556,
+   "category": "show"
+  },
+  {
+   "startTime": "05:55",
+   "name": "Sesame Street 2",
+   "duration": 1558,
+   "category": "show"
+  },
+  {
+   "startTime": "06:21",
+   "name": "Charlie Brown and Snoopy",
+   "duration": 1349,
+   "category": "show"
+  },
+  {
+   "startTime": "06:44",
+   "name": "The Three Stooges",
+   "duration": 1017,
+   "category": "show"
+  },
+  {
+   "startTime": "07:01",
+   "name": "FLMTV.COM",
+   "duration": 15,
+   "category": ""
+  },
+  {
+   "startTime": "07:01",
+   "name": "Lucy - Runaway Butterfly",
+   "duration": 1548,
+   "category": "show"
+  },
+  {
+   "startTime": "07:27",
+   "name": "Leave It to Beaver",
+   "duration": 1556,
+   "category": "show"
+  },
+  {
+   "startTime": "07:53",
+   "name": "Andy Griffith",
+   "duration": 1550,
+   "category": "show"
+  },
+  {
+   "startTime": "08:18",
+   "name": "Andy Griffith 2",
+   "duration": 1521,
+   "category": "show"
+  },
+  {
+   "startTime": "08:44",
+   "name": "Whats Happening",
+   "duration": 1501,
+   "category": "show"
+  },
+  {
+   "startTime": "09:09",
+   "name": "Good Times",
+   "duration": 1560,
+   "category": "show"
+  },
+  {
+   "startTime": "09:35",
+   "name": "Sanford and Son",
+   "duration": 1502,
+   "category": "show"
+  },
+  {
+   "startTime": "10:00",
+   "name": "The Jeffersons 2",
+   "duration": 1504,
+   "category": "show"
+  },
+  {
+   "startTime": "10:25",
+   "name": "Big Hero 6",
+   "duration": 6112,
+   "category": "movie"
+  },
+  {
+   "startTime": "12:07",
+   "name": "ZAINA JULIETTE",
+   "duration": 37,
+   "category": ""
+  },
+  {
+   "startTime": "12:07",
+   "name": "Peanuts Motion Comics 2",
+   "duration": 238,
+   "category": ""
+  },
+  {
+   "startTime": "12:11",
+   "name": "Peanuts Motion Comics 3",
+   "duration": 204,
+   "category": ""
+  },
+  {
+   "startTime": "12:15",
+   "name": "Peanuts Motion Comics 4",
+   "duration": 198,
+   "category": ""
+  },
+  {
+   "startTime": "12:18",
+   "name": "Peanuts Motion Comics 5",
+   "duration": 208,
+   "category": ""
+  },
+  {
+   "startTime": "12:21",
+   "name": "Lucy",
+   "duration": 1541,
+   "category": "show"
+  },
+  {
+   "startTime": "12:47",
+   "name": "Lucy 2",
+   "duration": 1552,
+   "category": "show"
+  },
+  {
+   "startTime": "13:13",
+   "name": "FLM",
+   "duration": 15,
+   "category": ""
+  },
+  {
+   "startTime": "13:13",
+   "name": "Edward Scissorhands",
+   "duration": 6300,
+   "category": "movie"
+  },
+  {
+   "startTime": "14:58",
+   "name": "Far From Heaven",
+   "duration": 6440,
+   "category": "movie"
+  },
+  {
+   "startTime": "16:46",
+   "name": "Eye for an Eye",
+   "duration": 6075,
+   "category": "movie"
+  },
+  {
+   "startTime": "18:27",
+   "name": "The Silence of the Lambs",
+   "duration": 7111,
+   "category": "movie"
+  },
+  {
+   "startTime": "20:25",
+   "name": "Cleopatra",
+   "duration": 15068,
+   "category": "movie"
+  }
+ ],
+ "2026-12-18": [
+  {
+   "startTime": "00:36",
+   "name": "Sesame Street 3",
+   "duration": 3143,
+   "category": "show"
+  },
+  {
+   "startTime": "01:29",
+   "name": "Ready Jet Go!",
+   "duration": 1581,
+   "category": "show"
+  },
+  {
+   "startTime": "01:55",
+   "name": "LazyTown",
+   "duration": 1419,
+   "category": "show"
+  },
+  {
+   "startTime": "02:19",
+   "name": "Nature Cat",
+   "duration": 1441,
+   "category": "show"
+  },
+  {
+   "startTime": "02:43",
+   "name": "Let's Go Luna!",
+   "duration": 1498,
+   "category": "show"
+  },
+  {
+   "startTime": "03:08",
+   "name": "The Monkees",
+   "duration": 1502,
+   "category": "show"
+  },
+  {
+   "startTime": "03:33",
+   "name": "Get Smart",
+   "duration": 1523,
+   "category": "show"
+  },
+  {
+   "startTime": "03:58",
+   "name": "Bewitched",
+   "duration": 1527,
+   "category": "show"
+  },
+  {
+   "startTime": "04:24",
+   "name": "Bewitched 2",
+   "duration": 1526,
    "category": "show"
   }
  ]

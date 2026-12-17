@@ -180,6 +180,8 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
   <div id="help"><span><b>◀ ▶ ▲ ▼</b> Move</span><span><b>OK</b> Select</span><span><b>BACK</b> Back to the top</span></div>
 </div>
 
+<!-- FLM MAKERS row (2026-12-16): reads the FLM MAKERS library, same file the website uses -->
+<script src="flm-makers.js"></script>
 <script>
 (function () {
   var J = { SERVER: 'https://flmtv.com/jellyfin', API_KEY: '62131ee22c0141c6b651be75a7444350', USER_ID: '2562494c1df24f8789cd0ad8a38a7bf4' };
@@ -261,6 +263,7 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
   // ── HOME ──
   var CATS = [
     { id: '689c3f2fb8ec0ad205e3d8a10f2374c3', name: 'Movies' },
+    { makers: true, name: 'FLM MAKERS' },   // new filmmakers, student films, original series
     { id: 'd90d03c78404f7ea661bd134d6f74ed8', name: 'More Movies' },
     { id: '2bf52839930529f99103629d73a7eddf', name: 'Awesome TV Shows' },
     { id: 'cabadb1afd83ba3edd464eb9c73f9bf0', name: 'TV Wonder' },
@@ -295,6 +298,24 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
       load: function () { return jf(base, { ParentId: cat.id, Recursive: 'true', IncludeItemTypes: 'Movie,Series', SortBy: 'DateCreated,SortName', SortOrder: 'Descending', Limit: '30', ImageTypeLimit: '1', EnableImageTypes: 'Primary' }).then(function (r) { return list(r).map(toEntry); }); },
       all: function () { return jf(base, { ParentId: cat.id, Recursive: 'true', IncludeItemTypes: 'Movie,Series', SortBy: 'SortName', SortOrder: 'Ascending', Limit: '500', ImageTypeLimit: '1', EnableImageTypes: 'Primary' }).then(function (r) { return list(r).map(toEntry); }); },
       allNote: 'A–Z' };
+  }
+
+  // ── FLM MAKERS ── (films come from flm-makers.js; the row stays hidden until there is a film)
+  function makersRow() {
+    function films() {
+      if (!window.FLMMakers) return Promise.resolve([]);
+      return FLMMakers.load().then(function (a) { return a.map(function (f) {
+        return { name: f.title, sub: f.director || f.format, img: f.poster,
+          action: f.episodes.length > 1 ? function () {
+            openGrid({ title: f.title, kind: 'wide', allNote: 'FLM Visionaries', all: function () {
+              return Promise.resolve(f.episodes.map(function (e) { return { name: e.title, len: e.runtime, img: f.still, action: function () { go(e.watch); } }; }));
+            } });
+          } : function () { go(f.watch); } };
+      }); });
+    }
+    return { key: 'FLM Visionaries', title: 'FLM Visionaries', kind: 'poster',
+      load: function () { return films().then(function (a) { return a.slice(0, 30); }); },
+      all: films, allNote: 'Original films and shows' };
   }
 
   // ── KIDS CORNER ── (same libraries as kids-corner.html)
@@ -819,7 +840,7 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
     rowList.appendChild(sec);
     addRow({ key: 'channels', items: items, col: 0, lane: track, block: sec });
   })();
-  var contentRows = P === 'home' ? CATS.map(libraryRow) : S.rows;
+  var contentRows = P === 'home' ? CATS.map(function (c) { return c.makers ? makersRow() : libraryRow(c); }) : S.rows;
 
   // content rows (filled when they come near the screen)
   contentRows.forEach(function (row) {
