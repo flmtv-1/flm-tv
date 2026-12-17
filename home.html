@@ -6698,8 +6698,8 @@ function wtvMatches(ch, catKey) {
                     films.slice(0, 20).forEach(function(f) {
                         const card = document.createElement('div');
                         card.className = 'content-card';
-                        // a film plays right away; a show with more than one episode opens its episode list
-                        card.onclick = function() { window.location.href = f.episodes.length > 1 ? 'flm-visionaries.html?film=' + f.id : f.watch; };
+                        // opens like every other row: a film plays, a show opens its show page
+                        card.onclick = function() { window.location.href = (!f.isSeries && f.episodes.length > 1) ? 'flm-visionaries.html?film=' + f.id : f.watch; };
                         const blank = 'https://placehold.co/200x300?text=' + encodeURIComponent(f.title).replace(/'/g, '%27');
                         card.innerHTML = `
                             <img src="${esc(f.poster || blank)}" alt="${esc(f.title)}" class="content-card-image" loading="lazy"
@@ -6710,11 +6710,15 @@ function wtvMatches(ch, catKey) {
                                 <i class="far fa-heart"></i>
                             </button>
                             <div class="content-card-overlay">
-                                <div class="card-actions"><span class="card-watch-btn"><i class="fas fa-play"></i> ${f.episodes.length ? 'WATCH SHOW' : 'WATCH NOW'}</span></div>
+                                <div class="card-actions"><span class="card-watch-btn"><i class="fas fa-play"></i> ${f.episodes.length ? 'WATCH SHOW' : 'WATCH NOW'}</span>
+                                    ${f.trailer ? '<button class="trailer-btn card-trailer-btn"><i class="fas fa-film"></i> TRAILER</button>' : ''}
+                                </div>
                                 <div class="content-card-title">${esc(f.title)}</div>
-                                <div class="content-card-info">${esc(f.director || f.format)}</div>
+                                <div class="content-card-info">${esc([f.year, f.rating].filter(Boolean).join(' • '))}</div>
                             </div>
                         `;
+                        const tb = card.querySelector('.trailer-btn');
+                        if (tb) tb.onclick = function(e) { e.stopPropagation(); fetchTrailer(f.title, f.year || null, f.isSeries ? 'Series' : 'Movie', f.id); };
                         carousel.appendChild(card);
                     });
                     if (document.querySelector('.is-firestick')) {

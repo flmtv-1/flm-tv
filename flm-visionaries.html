@@ -154,6 +154,8 @@ dialog { width:min(1080px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); p
 dialog::backdrop { background:rgba(4,7,13,.82); }
 .sheet .pic { position:relative; aspect-ratio:21/9; background:var(--ink); overflow:hidden; }
 .sheet .pic img,.sheet .pic .art { width:100%; height:100%; object-fit:cover; display:block; }
+.sheet .pic.play { aspect-ratio:16/9; max-height:74dvh; width:100%; }
+.sheet .pic video { width:100%; height:100%; display:block; background:#000; }
 .sheet .shut { position:absolute; right:12px; top:12px; min-height:44px; padding:4px 18px; border:0; border-radius:6px; background:#fff; color:var(--ink); font-weight:750; }
 .sheet .in { padding:clamp(18px,3vw,38px); display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:24px clamp(24px,4vw,56px); }
 .sheet h2 { font-size:clamp(1.7rem,3.6vw,2.9rem); overflow-wrap:anywhere; }
@@ -359,7 +361,8 @@ dialog::backdrop { background:rgba(4,7,13,.82); }
       .filter(function (r) { return r[1]; }).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
     $('sheetBody').innerHTML = '<div class="pic">' + pic(f, true) + (f.sample ? '<span class="sample" style="right:12px;bottom:12px">Sample</span>' : '') + '<button type="button" class="shut" data-shut>Close</button></div><div class="in"><div>' +
       '<h2 id="sheetTitle">' + esc(f.title) + '</h2>' + (f.logline ? '<p class="log">' + esc(f.logline) + '</p>' : '') +
-      '<div class="acts">' + (f.sample ? '<button type="button" class="btn gold" disabled>Watch (sample)</button>' : '<a class="btn gold" href="' + esc(f.watch) + '">' + (f.episodes.length > 1 ? 'Watch from the start' : 'Watch') + '</a>') +
+      '<div class="acts">' + (f.sample ? '<button type="button" class="btn gold" disabled>Watch (sample)</button>' : '<a class="btn gold" href="' + esc(f.watch) + '">' + (f.isSeries ? 'Watch the show' : f.episodes.length > 1 ? 'Watch from the start' : 'Watch') + '</a>') +
+      (f.trailer ? '<button type="button" class="btn ghost" data-trailer="' + esc(f.id) + '">Watch trailer</button>' : '') +
       keepBtn(f, 'btn ghost') + '<button type="button" class="btn ghost" data-link="' + esc(f.id) + '">Copy link</button></div>' +
       (f.episodes.length > 1 ? '<ul class="eps">' + f.episodes.map(function (e) { return '<li><a href="' + esc(e.watch) + '">' + esc(e.title) + '<span>' + esc(e.runtime) + '</span></a></li>'; }).join('') + '</ul>' : '') +
       '</div><dl>' + rows + '</dl></div>';
@@ -367,11 +370,19 @@ dialog::backdrop { background:rgba(4,7,13,.82); }
     return true;
   }
 
+  $('sheet').addEventListener('close', function () { $('sheetBody').innerHTML = ''; });   // stops a trailer
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button,a'); 
     if (e.target === $('sheet') || (t && t.hasAttribute('data-shut'))) { $('sheet').close(); return; }
     if (!t) return;
     if (t.dataset.open) openFilm(t.dataset.open);
+    else if (t.dataset.trailer) {
+      var tf = films.filter(function (x) { return x.id === t.dataset.trailer; })[0], box = $('sheetBody').querySelector('.pic');
+      box.querySelectorAll('img,.art,video').forEach(function (x) { x.remove(); });
+      var v = document.createElement('video'); v.controls = true; v.autoplay = true; v.playsInline = true; v.src = tf.trailer;
+      v.onerror = function () { t.textContent = "Trailer didn't play"; t.disabled = true; };
+      box.classList.add('play'); box.prepend(v); $('sheet').scrollTop = 0;
+    }
     else if (t.dataset.keep) toggle(t.dataset.keep);
     else if (t.dataset.drop) toggle(t.dataset.drop);
     else if (t.dataset.tab) { view = t.dataset.tab; paint(); var b = document.querySelector('[data-tab="' + view + '"]'); if (b) b.focus(); }

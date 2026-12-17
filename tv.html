@@ -305,8 +305,8 @@ body { color: #F0EDE8; font-family: Inter, Arial, sans-serif; }
     function films() {
       if (!window.FLMMakers) return Promise.resolve([]);
       return FLMMakers.load().then(function (a) { return a.map(function (f) {
-        return { name: f.title, sub: f.director || f.format, img: f.poster,
-          action: f.episodes.length > 1 ? function () {
+        return { name: f.title, sub: f.year || '', img: f.poster,
+          action: !f.isSeries && f.episodes.length > 1 ? function () {
             openGrid({ title: f.title, kind: 'wide', allNote: 'FLM Visionaries', all: function () {
               return Promise.resolve(f.episodes.map(function (e) { return { name: e.title, len: e.runtime, img: f.still, action: function () { go(e.watch); } }; }));
             } });
