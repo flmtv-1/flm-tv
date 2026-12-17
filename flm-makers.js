@@ -1,4 +1,4 @@
-/* FLM TV · FLM VISIONARIES loader · VERSION 2026-12-17
+/* FLM TV · FLM VISIONARIES loader · VERSION 2026-12-17b
    Shared by flm-visionaries.html and the FLM VISIONARIES row on home.html.
 
    WHERE SHOWS COME FROM (no code changes needed to add more):
@@ -145,7 +145,7 @@ window.FLMMakers = (function () {
     await Promise.all(items.map(async function (it) {
       if (it.Type === 'Series') {
         var eps = await videos(it.Id, 'ParentIndexNumber,IndexNumber,SortName').catch(function () { return null; });
-        if (!eps || eps.length) films.push(film(it, 'series', eps || []));   // a show with no episodes yet waits
+        films.push(film(it, 'series', eps || []));   // shown as soon as Jellyfin lists it, episodes or not
         return;
       }
       var ep = episodeOf(it);
