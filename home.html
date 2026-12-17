@@ -16,7 +16,7 @@
         location.replace('tv.html');
     })();
     </script>
-    <!-- FLM TV home.html · VERSION 2026-12-16 · FLM VISIONARIES row · ZJTV + sign-off ticker · Dale card off top · speed fix restored · no Home picks · live CC button (search "VERSION" with Ctrl+U to check which file is live) -->
+    <!-- FLM TV home.html · VERSION 2026-12-16b · new Documentaries ID · FLM VISIONARIES row shows real shows (no coming-soon card) · ZJTV + sign-off ticker · Dale card off top · speed fix restored · no Home picks · live CC button (search "VERSION" with Ctrl+U to check which file is live) -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -188,9 +188,9 @@
     }
     .is-firestick #section-world-tv .wtv-banner::after { animation:none; }
 
-    /* ═══ FLM VISIONARIES ROW: "coming soon" card, shown only until the first film is in the library ═══ */
-    #section-flm-makers .mk-soon { display:flex; flex-direction:column; justify-content:center; align-items:center; aspect-ratio:2/3; padding:14px; box-sizing:border-box; text-align:center; text-decoration:none; background:#ffd700; color:#0a0f1a; font-weight:800; font-size:1.5rem; line-height:1.1; border-radius:8px; }
-    #section-flm-makers .mk-soon small { margin-top:12px; font-size:1.05rem; font-weight:700; line-height:1.3; }
+    /* ═══ FLM VISIONARIES ROW (Dec 16): real shows only, with a green "New Voices" tag and green trim ═══ */
+    #section-flm-makers .mk-tag { display:inline-block; vertical-align:middle; margin-left:10px; padding:3px 10px; border-radius:999px; background:#22c55e; color:#06140b; font-size:0.8rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; }
+    #section-flm-makers .content-card { box-shadow:0 0 0 2px #22c55e, 0 0 14px rgba(34,197,94,0.3); border-radius:8px; }
 
     /* ═══ ESCAPE + MUSIC STATIONS ROWS (home page) ═══ */
     .stn-section .wtv-row { display:flex; gap:14px; overflow-x:auto; padding:6px 2px 12px; scroll-snap-type:x mandatory; }
@@ -5267,7 +5267,7 @@
 	{ id: 'cabadb1afd83ba3edd464eb9c73f9bf0', name: 'TV WONDER', url: 'http://flmtv26.duckdns.org:8096/web/#/tv?topParentId=cabadb1afd83ba3edd464eb9c73f9bf0&collectionType=tvshows' },
  	{ id: '166e859a8da3ffff474656b30a70835b', name: 'CLASSIC TV', url: 'http://flmtv26.duckdns.org:8096/web/#/tv?topParentId=166e859a8da3ffff474656b30a70835b&collectionType=tvshows' },
 	{ id: '1a174c52bb41600a050fba01721b7bd9', name: 'GOLDEN CLASSICS', url: 'http://flmtv26.duckdns.org:8096/web/#/movies?topParentId=1a174c52bb41600a050fba01721b7bd9&collectionType=movies' },
-	{ id: '6c07148bd4a279527dbc82db475e16b7', name: 'DOCUMENTARIES', url: 'http://flmtv26.duckdns.org:8096/web/index.html#/list?parentId=6c07148bd4a279527dbc82db475e16b7&serverId=db6bb6388c8c4c70825698639853ede6' },
+	{ id: '621cb191efea822bbf5395be9ee5fcd2', name: 'DOCUMENTARIES', url: 'http://flmtv26.duckdns.org:8096/web/index.html#/list?parentId=621cb191efea822bbf5395be9ee5fcd2&serverId=db6bb6388c8c4c70825698639853ede6' },
         { id: '8e7412f4cf963490c5e64cc64c367b18', name: 'FAMILY', url: 'http://flmtv26.duckdns.org:8096/web/index.html#/list?parentId=8e7412f4cf963490c5e64cc64c367b18&serverId=db6bb6388c8c4c70825698639853ede6' },
         { id: '082c6738a8de513108f80741b1072c5a', name: 'FAMILY SHOWS IN ARABIC · عائلة', url: 'http://flmtv26.duckdns.org:8096/web/index.html#/list?parentId=082c6738a8de513108f80741b1072c5a&serverId=db6bb6388c8c4c70825698639853ede6' },
         { id: '721f4a924b7d17ff69c721701538b3be', name: 'KIDS WORLD', url: 'http://flmtv26.duckdns.org:8096/web/#/tv?topParentId=721f4a924b7d17ff69c721701538b3be&collectionType=tvshows' },
@@ -6681,50 +6681,59 @@ function wtvMatches(ch, catKey) {
             section.setAttribute('data-collection-id', 'flm-makers');
             section.innerHTML = `
                 <div class="category-header">
-                    <h3 class="category-title">FLM VISIONARIES</h3>
+                    <h3 class="category-title">FLM VISIONARIES <span class="mk-tag">New Voices</span></h3>
                     <a href="flm-visionaries.html" class="view-all-btn" style="cursor: pointer;">View All <i class="fas fa-arrow-right"></i></a>
                 </div>
                 <div class="content-carousel"></div>
             `;
             const carousel = section.querySelector('.content-carousel');
-            // To change the words on the card, edit this line. The first film replaces it.
-            carousel.innerHTML = '<a class="content-card mk-soon" href="flm-visionaries.html">New Visionaries<small>Coming Soon</small></a>';
+            // Dec 16: no "coming soon" card. The row stays hidden until the FLM MAKERS library has a film,
+            // and reads the library straight from Jellyfin (all five folders: Feature Films, Series,
+            // Short Films, Documentaries, Student Films). If you ever remake the library, put its new ID here.
+            const FLM_MAKERS_LIB = '4dee708b73ad4dc6a05aaf9ccacae5fa';
+            section.style.display = 'none';
             function fill() {
-                if (!window.FLMMakers) return;
-                const esc = FLMMakers.esc;
-                FLMMakers.load().then(function(films) {
-                    if (!films.length) return;
-                    carousel.innerHTML = '';
-                    films.slice(0, 20).forEach(function(f) {
-                        const card = document.createElement('div');
-                        card.className = 'content-card';
-                        // opens like every other row: a film plays, a show opens its show page
-                        card.onclick = function() { window.location.href = (!f.isSeries && f.episodes.length > 1) ? 'flm-visionaries.html?film=' + f.id : f.watch; };
-                        const blank = 'https://placehold.co/200x300?text=' + encodeURIComponent(f.title).replace(/'/g, '%27');
-                        card.innerHTML = `
-                            <img src="${esc(f.poster || blank)}" alt="${esc(f.title)}" class="content-card-image" loading="lazy"
-                                 onerror="this.onerror=null;this.src='${esc(blank)}'">
-                            <button class="fav-toggle-btn" data-item-id="${esc(f.id)}" data-fav="0"
-                                onclick="event.stopPropagation();toggleFavorite('${esc(f.id)}', this)"
-                                style="position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);color:#fff;font-size:1rem;">
-                                <i class="far fa-heart"></i>
-                            </button>
-                            <div class="content-card-overlay">
-                                <div class="card-actions"><span class="card-watch-btn"><i class="fas fa-play"></i> ${f.episodes.length ? 'WATCH SHOW' : 'WATCH NOW'}</span>
-                                    ${f.trailer ? '<button class="trailer-btn card-trailer-btn"><i class="fas fa-film"></i> TRAILER</button>' : ''}
+                const C = JELLYFIN_CONFIG;
+                const q = new URLSearchParams({ api_key: C.API_KEY, ParentId: FLM_MAKERS_LIB, Recursive: 'true', IncludeItemTypes: 'Movie,Series,Video',
+                    SortBy: 'DateCreated,SortName', SortOrder: 'Descending', Limit: '20', Fields: 'ProductionYear,OfficialRating', ImageTypeLimit: '1', EnableImageTypes: 'Primary,Backdrop,Thumb' });
+                fetch(C.SERVER + '/Users/' + C.USER_ID + '/Items?' + q, { credentials: 'omit' })
+                    .then(function(r) { return r.ok ? r.json() : { Items: [] }; })
+                    .then(function(d) {
+                        const items = (d && d.Items) || [];
+                        if (!items.length) return;
+                        const esc = function(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+                        carousel.innerHTML = '';
+                        items.forEach(function(item) {
+                            const card = document.createElement('div');
+                            card.className = 'content-card';
+                            card.onclick = function() { playJellyfinItem(item.Id, item.Type); };
+                            const blank = 'https://placehold.co/200x300?text=' + encodeURIComponent(item.Name || '').replace(/'/g, '%27');
+                            const t = item.ImageTags || {};
+                            let img = blank;
+                            if (t.Primary) img = C.SERVER + '/Items/' + item.Id + '/Images/Primary?api_key=' + C.API_KEY + '&tag=' + t.Primary + '&fillWidth=200&fillHeight=300&quality=90';
+                            else if (item.BackdropImageTags && item.BackdropImageTags.length) img = C.SERVER + '/Items/' + item.Id + '/Images/Backdrop/0?api_key=' + C.API_KEY + '&fillWidth=200&fillHeight=300&quality=90';
+                            else if (t.Thumb) img = C.SERVER + '/Items/' + item.Id + '/Images/Thumb?api_key=' + C.API_KEY + '&fillWidth=200&fillHeight=300&quality=90';
+                            card.innerHTML = `
+                                <img src="${esc(img)}" alt="${esc(item.Name)}" class="content-card-image" loading="lazy"
+                                     onerror="this.onerror=null;this.src='${esc(blank)}'">
+                                <button class="fav-toggle-btn" data-item-id="${esc(item.Id)}" data-fav="0"
+                                    onclick="event.stopPropagation();toggleFavorite('${esc(item.Id)}', this)"
+                                    style="position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);color:#fff;font-size:1rem;">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                                <div class="content-card-overlay">
+                                    <div class="card-actions"><span class="card-watch-btn"><i class="fas fa-play"></i> ${item.Type === 'Series' ? 'WATCH SHOW' : 'WATCH NOW'}</span></div>
+                                    <div class="content-card-title">${esc(item.Name)}</div>
+                                    <div class="content-card-info">${esc([item.ProductionYear, item.OfficialRating].filter(Boolean).join(' • '))}</div>
                                 </div>
-                                <div class="content-card-title">${esc(f.title)}</div>
-                                <div class="content-card-info">${esc([f.year, f.rating].filter(Boolean).join(' • '))}</div>
-                            </div>
-                        `;
-                        const tb = card.querySelector('.trailer-btn');
-                        if (tb) tb.onclick = function(e) { e.stopPropagation(); fetchTrailer(f.title, f.year || null, f.isSeries ? 'Series' : 'Movie', f.id); };
-                        carousel.appendChild(card);
-                    });
-                    if (document.querySelector('.is-firestick')) {
-                        carousel.querySelectorAll('.content-card').forEach(function(el) { el.setAttribute('tabindex', '0'); });
-                    }
-                }).catch(function(e) { console.warn('FLM MAKERS row:', e); });
+                            `;
+                            carousel.appendChild(card);
+                        });
+                        section.style.display = '';
+                        if (document.querySelector('.is-firestick')) {
+                            carousel.querySelectorAll('.content-card').forEach(function(el) { el.setAttribute('tabindex', '0'); });
+                        }
+                    }).catch(function(e) { console.warn('FLM VISIONARIES row:', e); });
             }
             setTimeout(fill, 1200);   // just after the first rows, so it doesn't slow the page opening
             return section;
