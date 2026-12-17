@@ -1,17 +1,16 @@
-/* FLM TV · FLM MAKERS · VERSION 2026-12-16
-   Shared by flm-visionaries.html and the FLM VISIONARIES row on home.html and tv.html.
-   (The category is called FLM Visionaries on the site; the Jellyfin library stays FLM MAKERS.)
+/* FLM TV · FLM VISIONARIES loader · VERSION 2026-12-17
+   Shared by flm-visionaries.html and the FLM VISIONARIES row on home.html.
 
-   HOW SHOWS AND FILMS GET HERE (no code changes needed):
-   Any Jellyfin library whose name starts with FLM MAKERS is read, as long as ENTER FLM may see it.
-     FLM MAKERS         type Shows    V:\FLM MAKERS\SERIES
-     FLM MAKERS FILMS   type Movies   V:\FLM MAKERS\STUDENT FILMS, SHORT FILMS, FEATURE FILMS, DOCUMENTARIES
-   The folder a film sits in decides its tab on flm-visionaries.html.
+   WHERE SHOWS COME FROM (no code changes needed to add more):
+     NEW CREATORS ORIGINALS   type Shows   V:\12 NEW CREATORS ORIGINALS   one card per series
+   If that library is ever remade, it is found again by name (NEW CREATORS... or CREATORS ORIGINALS...),
+   as long as ENTER FLM is allowed to see it.
  */
 window.FLMMakers = (function () {
   'use strict';
-  var LIBRARY_ID = '4dee708b73ad4dc6a05aaf9ccacae5fa';   // the FLM MAKERS library in Jellyfin (Dec 16 2026)
-  var LIBRARY_NAME = 'FLM MAKERS';                        // used if that library is ever rebuilt with a new id
+  var LIBRARY_IDS = ['3936a07d38aa0d97b26fe63ca67c9d36'];      // NEW CREATORS ORIGINALS
+  var LIBRARY_NAMES = ['NEW CREATORS', 'CREATORS ORIGINALS'];   // used if it is remade and gets a new id
+  var home = LIBRARY_IDS[0];                                    // the library View All opens
   var SERVER = location.origin + '/jellyfin';
   var FIELDS = 'Overview,Genres,Tags,Studios,People,ProductionLocations,DateCreated,Path';
 
@@ -46,8 +45,8 @@ window.FLMMakers = (function () {
       return api(path, params, true);   // one more try, like the rest of the site
     } finally { clearTimeout(t); }
   }
-  async function children(id) {
-    var d = await api('/Items', { ParentId: id, SortBy: 'SortName', Fields: FIELDS, ImageTypeLimit: 1 });
+  async function contents(id) {   // shows and films in a library, however deep the folders go
+    var d = await api('/Items', { ParentId: id, Recursive: true, IncludeItemTypes: 'Series,Movie,Video', SortBy: 'SortName', Fields: FIELDS, ImageTypeLimit: 1, Limit: 500 });
     return d.Items || [];
   }
   async function videos(id, order) {
@@ -95,7 +94,7 @@ window.FLMMakers = (function () {
       location: (it.ProductionLocations || []).join(', '),
       genres: (it.Genres || []).join(', '),
       year: it.ProductionYear || '', rating: it.OfficialRating || '', isSeries: it.Type === 'Series',
-      runtime: episodes ? episodes.length + (episodes.length === 1 ? ' episode' : ' episodes') : runtime(it.RunTimeTicks),
+      runtime: episodes && episodes.length ? episodes.length + (episodes.length === 1 ? ' episode' : ' episodes') : runtime(it.RunTimeTicks),
       seeking: tags.filter(function (t) { return /^seeking\b/i.test(t); }).map(function (t) { return t.replace(/^seeking[:\s]*/i, '').toLowerCase(); }),
       spotlight: tags.some(function (t) { return /^spotlight$/i.test(t); }),
       added: it.DateCreated || '', still: image(src), stillWide: image(src, true), poster: poster(src),
@@ -104,27 +103,57 @@ window.FLMMakers = (function () {
     };
   }
 
+  function squash(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function words(s) { return String(s || '').replace(/[_.]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').replace(/^[\s-]+|[\s-]+$/g, ''); }
+  // Episode files sitting in a film library: which show, which episode?
+  var EP = /^(.*?)[\s._-]*S(\d{1,2})[\s._-]*E(\d{1,3})[\s._-]*(.*)$/i;
+  function episodeOf(it) {
+    var path = it.Path || '', file = path.split(/[\\\/]/).pop().replace(/\.[a-z0-9]{2,4}$/i, '');
+    var m = EP.exec(file) || EP.exec(it.Name || '');
+    var f = /[\\\/]SERIES[\\\/]([^\\\/]+)[\\\/]/i.exec(path), folder = f ? f[1] : '';
+    if (!m && !folder) return null;
+    var fm = EP.exec(folder), show = words((fm ? fm[1] : folder) || (m && m[1]));
+    if (!show) return null;
+    return { it: it, show: show, s: m ? +m[2] : 0, e: m ? +m[3] : 0, name: words(m ? m[4] : '') || (m ? '' : it.Name || '') };
+  }
+  function gather(list) {   // one card for the show, each episode once
+    list.sort(function (a, b) { return (a.s - b.s) || (a.e - b.e) || (b.name.length - a.name.length); });
+    var seen = {}, eps = list.filter(function (x) { var k = x.e ? x.s + 'x' + x.e : x.it.Id; if (seen[k]) return false; seen[k] = 1; return true; });
+    var pic = list.filter(function (x) { return x.e && image(x.it); })[0] || list.filter(function (x) { return image(x.it); })[0] || list[0];
+    // a loose file can carry the wrong film's details, so only its picture is used
+    var f = film({ Id: eps[0].it.Id, Name: list[0].show, Type: 'Video', ImageTags: pic.it.ImageTags, BackdropImageTags: pic.it.BackdropImageTags, DateCreated: pic.it.DateCreated }, 'series', eps.map(function (x) { return x.it; }));
+    f.still = image(pic.it); f.stillWide = image(pic.it, true); f.poster = poster(pic.it);
+    f.episodes.forEach(function (e, i) { var x = eps[i]; if (x.e) e.title = 'Season ' + x.s + ', Episode ' + x.e + (x.name ? ': ' + x.name : ''); });
+    return f;
+  }
+
   async function loadAll() {
-    var views = (await api('/Views')).Items || [];
-    function squash(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
-    var libs = views.filter(function (v) { return v.Id === LIBRARY_ID || squash(v.Name).indexOf(squash(LIBRARY_NAME)) === 0; });
-    if (!libs.length) { console.info('FLM VISIONARIES: no library starting with "' + LIBRARY_NAME + '" is visible to ENTER FLM yet (Jellyfin: Users > ENTER FLM > Access).'); return []; }
-    var films = [];
-    async function addShow(show) {
-      var eps = await videos(show.Id, show.Type === 'Series' ? 'ParentIndexNumber,IndexNumber,SortName' : 'SortName');
-      if (eps.length) films.push(film(show, 'series', eps));
-    }
-    async function addItem(it) {
-      if (it.Type === 'Series') return addShow(it);
-      if (!it.IsFolder) { films.push(film(it, null)); return; }
-      var key = catFor(it.Name);
-      if (key !== 'series') { (await videos(it.Id)).forEach(function (v) { films.push(film(v, key)); }); return; }
-      await Promise.all((await children(it.Id)).map(function (show) {
-        if (!show.IsFolder) { films.push(film(show, 'series')); return null; }
-        return addShow(show);
-      }));
-    }
-    await Promise.all(libs.map(async function (lib) { await Promise.all((await children(lib.Id)).map(addItem)); }));
+    var ids = LIBRARY_IDS.slice();
+    var views = await api('/Views').then(function (d) { return d.Items || []; }).catch(function () { return []; });
+    views.forEach(function (v) {
+      if (ids.indexOf(v.Id) < 0 && LIBRARY_NAMES.some(function (n) { return squash(v.Name).indexOf(squash(n)) === 0; })) ids.push(v.Id);
+    });
+    // one library missing or remade must not hide the other
+    var failed = 0, last, lists = await Promise.all(ids.map(function (id) { return contents(id).catch(function (e) { failed++; last = e; return []; }); }));
+    var full = ids.filter(function (id, i) { return lists[i].length; })[0]; if (full) home = full;
+    var items = [], had = {};
+    lists.forEach(function (l) { l.forEach(function (it) { if (!had[it.Id]) { had[it.Id] = 1; items.push(it); } }); });
+    if (!items.length && failed === ids.length) throw last;
+
+    var films = [], shows = {}, real = {};
+    items.forEach(function (it) { if (it.Type === 'Series') real[squash(it.Name)] = 1; });
+    await Promise.all(items.map(async function (it) {
+      if (it.Type === 'Series') {
+        var eps = await videos(it.Id, 'ParentIndexNumber,IndexNumber,SortName').catch(function () { return null; });
+        if (!eps || eps.length) films.push(film(it, 'series', eps || []));   // a show with no episodes yet waits
+        return;
+      }
+      var ep = episodeOf(it);
+      if (!ep) { films.push(film(it, null)); return; }
+      var k = squash(ep.show);
+      if (!real[k]) (shows[k] = shows[k] || []).push(ep);   // already in the Shows library: that card wins
+    }));
+    Object.keys(shows).forEach(function (k) { films.push(gather(shows[k])); });
     // trailers kept with the film or show
     await Promise.all(films.map(async function (f) {
       try {
@@ -143,5 +172,6 @@ window.FLMMakers = (function () {
     return pending;
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
-  return { load: load, CATS: CATS, esc: esc };
+  function listUrl(name) { return 'category-detail.html?id=' + home + '&name=' + encodeURIComponent(name); }   // same page as every other category
+  return { load: load, CATS: CATS, esc: esc, listUrl: listUrl };
 })();
