@@ -16,7 +16,7 @@
         location.replace('tv.html');
     })();
     </script>
-    <!-- FLM TV home.html · VERSION 2026-12-17 · NEW CREATORS row: one card per show · new Documentaries ID · ZJTV + sign-off ticker · Dale card off top · speed fix restored · no Home picks · live CC button (search "VERSION" with Ctrl+U to check which file is live) -->
+    <!-- FLM TV home.html · VERSION 2026-12-17b · NEW CREATORS button opens FLM Visionaries · NEW CREATORS row: one card per show · new Documentaries ID · ZJTV + sign-off ticker · Dale card off top · speed fix restored · no Home picks · live CC button (search "VERSION" with Ctrl+U to check which file is live) -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -5270,7 +5270,7 @@
         { id: 'live-tv', name: '📡 LIVE TV', url: 'live.html', hideFromCarousel: true },
         { id: 'live-stations', name: '📺 TV STATIONS', url: 'live-stations.html', hideFromCarousel: true },
         { id: '689c3f2fb8ec0ad205e3d8a10f2374c3', name: 'MOVIES', url: 'http://flmtv26.duckdns.org:8096/web/#/movies?topParentId=689c3f2fb8ec0ad205e3d8a10f2374c3&collectionType=movies' },
-        { id: 'flm-makers', name: 'NEW CREATORS NEW ORIGINALS', url: 'category-detail.html?id=3936a07d38aa0d97b26fe63ca67c9d36&name=NEW%20CREATORS%20NEW%20ORIGINALS', hideFromCarousel: true },
+        { id: 'flm-makers', name: 'NEW CREATORS NEW ORIGINALS', url: 'flm-visionaries.html', hideFromCarousel: true },
         { id: 'd90d03c78404f7ea661bd134d6f74ed8', name: 'MORE MOVIES', url: 'http://flmtv26.duckdns.org:8096/web/#/movies?topParentId=d90d03c78404f7ea661bd134d6f74ed8&collectionType=movies' },
         { id: '2bf52839930529f99103629d73a7eddf', name: 'AWESOME TV SHOWS', url: 'http://flmtv26.duckdns.org:8096/web/#/tv?topParentId=2bf52839930529f99103629d73a7eddf&collectionType=tvshows' },
 	{ id: 'cabadb1afd83ba3edd464eb9c73f9bf0', name: 'TV WONDER', url: 'http://flmtv26.duckdns.org:8096/web/#/tv?topParentId=cabadb1afd83ba3edd464eb9c73f9bf0&collectionType=tvshows' },
@@ -5707,7 +5707,7 @@
                 if (collection.id === 'flm-makers') {
                     const navItem = document.createElement('a');
                     navItem.className = 'category-nav-item';
-                    navItem.href = 'category-detail.html?id=3936a07d38aa0d97b26fe63ca67c9d36&name=NEW%20CREATORS%20NEW%20ORIGINALS';
+                    navItem.href = 'flm-visionaries.html';   // the category button opens the yellow FLM Visionaries page
                     navItem.setAttribute('tabindex', '0');
                     navItem.style.cssText = 'background:#ffd700; position:relative; overflow:hidden; text-decoration:none; display:block;';
                     navItem.innerHTML = `

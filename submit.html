@@ -72,6 +72,16 @@
   button:hover{filter:brightness(1.08)}
   .small{font-size:13px;color:var(--muted)}
   footer{padding:30px 0 50px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:var(--muted)}
+  /* FLM Visionaries opener (yellow) */
+  .vis{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center;margin:40px 0 4px;padding:30px;border-radius:14px;
+    background:#ffd700;color:#0a0f1a;font-family:Arial,Helvetica,sans-serif;text-decoration:none;transition:transform .2s}
+  .vis:hover{transform:translateY(-3px)}
+  .vis b{display:block;font-family:"Arial Black",Arial,sans-serif;font-size:clamp(34px,6vw,54px);line-height:.92;letter-spacing:-1px}
+  .vis b small{display:block;font-size:.62em;letter-spacing:0}
+  .vis p{margin:12px 0 0;font-size:16px;line-height:1.5}
+  .vis p strong{font-size:18px}
+  .vis .go{justify-self:end;background:#0a0f1a;color:#ffd700;padding:14px 22px;border-radius:999px;font-weight:bold;letter-spacing:.04em;white-space:nowrap}
+  @media (max-width:640px){.vis{grid-template-columns:1fr;padding:22px}.vis .go{justify-self:start}}
   #thanks{display:none;text-align:center;padding:30px;background:var(--panel);border:1px solid var(--gold);border-radius:12px}
 </style>
 </head>
@@ -90,6 +100,14 @@
 </header>
 
 <main class="wrap">
+
+  <a class="vis" href="flm-visionaries.html">
+    <div>
+      <b>FLM<small>VISIONARIES</small></b>
+      <p><strong>Their vision. Your first look.</strong><br>See the new creators already premiering on FLM TV. Your work could open this page next.</p>
+    </div>
+    <span class="go">See FLM Visionaries</span>
+  </a>
 
   <section>
     <h2>What We're Looking For</h2>
