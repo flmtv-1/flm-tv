@@ -16,7 +16,7 @@
         location.replace('tv.html');
     })();
     </script>
-    <!-- FLM TV home.html · VERSION 2026-12-17b · NEW CREATORS button opens FLM Visionaries · NEW CREATORS row: one card per show · new Documentaries ID · ZJTV + sign-off ticker · Dale card off top · speed fix restored · no Home picks · live CC button (search "VERSION" with Ctrl+U to check which file is live) -->
+    <!-- FLM TV home.html · VERSION 2026-12-20 · CREATOR SPOTLIGHT banner in the New Creators row · (was 2026-12-17b) · NEW CREATORS button opens FLM Visionaries · NEW CREATORS row: one card per show · new Documentaries ID · ZJTV + sign-off ticker · Dale card off top · speed fix restored · no Home picks · live CC button (search "VERSION" with Ctrl+U to check which file is live) -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -199,6 +199,33 @@
     @media (max-width:768px) {
         #section-flm-makers { padding:16px 12px 10px; border-radius:12px; }
         #section-flm-makers .mk-sub { font-size:0.95rem; }
+    }
+
+    /* ═══ CREATOR SPOTLIGHT (2026-12-20): big rotating banner inside the New Creators row ═══ */
+    #section-flm-makers .mk-spot { position:relative; display:flex; align-items:stretch; gap:26px; margin:0 0 18px; padding:20px; border-radius:14px; overflow:hidden; cursor:pointer;
+        border:2px solid rgba(255,215,0,0.7); background:#0b0f1a; box-shadow:0 0 24px rgba(255,215,0,0.25); min-height:300px; }
+    #section-flm-makers .mk-spot[hidden] { display:none; }
+    #section-flm-makers .mk-spot-bg { position:absolute; inset:-30px; background-size:cover; background-position:center; filter:blur(26px) brightness(0.35) saturate(1.3); z-index:0; transition:background-image 0.6s; }
+    #section-flm-makers .mk-spot-poster { position:relative; z-index:1; width:190px; flex:0 0 190px; aspect-ratio:2/3; object-fit:cover; border-radius:10px; box-shadow:0 0 0 2px #22c55e, 0 14px 34px rgba(0,0,0,0.6); }
+    #section-flm-makers .mk-spot-text { position:relative; z-index:1; display:flex; flex-direction:column; justify-content:center; min-width:0; }
+    #section-flm-makers .mk-spot-kick { display:inline-flex; align-items:center; gap:8px; align-self:flex-start; font-family:'Bebas Neue','Rajdhani',sans-serif; font-size:1.05rem; letter-spacing:3px; color:#0b0f1a; background:linear-gradient(90deg,#ffd700,#ffe680); padding:4px 12px 2px; border-radius:6px; }
+    #section-flm-makers .mk-spot-title { margin-top:12px; font-family:'Archivo','Arial Black',Arial,sans-serif; font-weight:900; font-size:clamp(1.9rem,3.4vw,3rem); line-height:1; color:#fff; text-shadow:0 2px 18px rgba(0,0,0,0.7); }
+    #section-flm-makers .mk-spot-by { margin-top:8px; font-size:1.1rem; font-weight:700; color:#22c55e; }
+    #section-flm-makers .mk-spot-line { margin-top:10px; max-width:58ch; font-size:1.02rem; line-height:1.5; color:#e5e7eb; }
+    #section-flm-makers .mk-spot-advisory { display:inline-block; margin-top:12px; align-self:flex-start; font-size:0.78rem; font-weight:700; letter-spacing:0.5px; color:#fbbf24; border:1px solid rgba(251,191,36,0.6); border-radius:6px; padding:3px 9px; }
+    #section-flm-makers .mk-spot-cta { display:inline-flex; align-items:center; gap:10px; margin-top:16px; align-self:flex-start; background:#22c55e; color:#0b0f1a; font-weight:900; letter-spacing:1px; padding:12px 22px; border-radius:999px; box-shadow:0 0 18px rgba(34,197,94,0.45); }
+    #section-flm-makers .mk-spot:hover .mk-spot-cta, #section-flm-makers .mk-spot:focus .mk-spot-cta { background:#ffd700; box-shadow:0 0 22px rgba(255,215,0,0.6); }
+    #section-flm-makers .mk-spot:focus { outline:3px solid #ffd700; outline-offset:3px; }
+    #section-flm-makers .mk-spot-dots { position:absolute; right:16px; bottom:14px; z-index:2; display:flex; gap:8px; }
+    #section-flm-makers .mk-spot-dots button { width:11px; height:11px; border-radius:50%; border:0; padding:0; cursor:pointer; background:rgba(255,255,255,0.35); }
+    #section-flm-makers .mk-spot-dots button.on { background:#ffd700; }
+    #section-flm-makers .mk-spot.fade .mk-spot-poster, #section-flm-makers .mk-spot.fade .mk-spot-text { opacity:0; }
+    #section-flm-makers .mk-spot-poster, #section-flm-makers .mk-spot-text { transition:opacity 0.45s ease; }
+    @media (max-width:768px) {
+        #section-flm-makers .mk-spot { gap:14px; padding:14px; min-height:0; }
+        #section-flm-makers .mk-spot-poster { width:110px; flex-basis:110px; }
+        #section-flm-makers .mk-spot-line { display:none; }
+        #section-flm-makers .mk-spot-title { font-size:1.5rem; }
     }
 
     /* ═══ ESCAPE + MUSIC STATIONS ROWS (home page) ═══ */
@@ -6699,6 +6726,64 @@ function wtvMatches(ch, catKey) {
             return section;
         }
 
+        // ── CREATOR SPOTLIGHT (2026-12-20) ─────────────────────────────────
+        // The big banner at the top of the New Creators row. It rotates through the
+        // shows below (every 9 seconds). To change it, edit this list:
+        //   title    : part of the show's name exactly as it shows in Jellyfin
+        //   creator  : the creator's name, shown as "A film by ..." (leave '' to hide)
+        //   line     : one or two sentences about the show (leave '' to hide)
+        //   advisory : content note for viewers (leave '' to hide)
+        // (Also used by the hero banner at the top of the page.)
+        const CREATOR_SPOTLIGHT = window.CREATOR_SPOTLIGHT = [
+            { title: 'Brooklyn Vans', badge: 'NEW CREATOR SPOTLIGHT', creator: '', line: '',
+              advisory: 'Mature: strong language, brief adult scene' },
+            { title: 'I Thought You Knew', badge: 'CREATOR SPOTLIGHT', creator: '', line: '',
+              advisory: 'Mature: strong language' }
+        ];
+        function buildCreatorSpotlight(box, films) {
+            if (!box || !CREATOR_SPOTLIGHT.length) return;
+            const esc = FLMMakers.esc, norm = t => String(t || '').toLowerCase();
+            const picks = CREATOR_SPOTLIGHT.map(c => {
+                const f = films.find(x => norm(x.title).indexOf(norm(c.title)) !== -1);
+                return f ? Object.assign({}, c, { film: f }) : null;
+            }).filter(Boolean);
+            if (!picks.length) return;
+            box.hidden = false;
+            box.innerHTML = '<div class="mk-spot-bg"></div><img class="mk-spot-poster" alt=""><div class="mk-spot-text"></div>' +
+                (picks.length > 1 ? '<div class="mk-spot-dots">' + picks.map((p, i) => '<button type="button" aria-label="Show ' + esc(p.film.title) + '"></button>').join('') + '</div>' : '');
+            const bg = box.querySelector('.mk-spot-bg'), img = box.querySelector('.mk-spot-poster'), txt = box.querySelector('.mk-spot-text');
+            const dots = box.querySelectorAll('.mk-spot-dots button');
+            let i = 0, timer = null;
+            const open = () => { const f = picks[i].film; window.location.href = (!f.isSeries && f.episodes.length > 1) ? 'flm-visionaries.html?film=' + f.id : f.watch; };
+            function show(n) {
+                i = (n + picks.length) % picks.length;
+                const p = picks[i], f = p.film;
+                box.classList.add('fade');
+                setTimeout(() => {
+                    if (f.poster) { img.src = f.poster; img.style.display = ''; bg.style.backgroundImage = 'url("' + f.poster + '")'; }
+                    else img.style.display = 'none';
+                    img.alt = f.title + ' poster';
+                    txt.innerHTML =
+                        '<span class="mk-spot-kick"><i class="fas fa-star"></i> ' + esc(p.badge || 'CREATOR SPOTLIGHT') + '</span>' +
+                        '<div class="mk-spot-title">' + esc(f.title) + '</div>' +
+                        (p.creator ? '<div class="mk-spot-by">A film by ' + esc(p.creator) + '</div>' : '') +
+                        (p.line ? '<div class="mk-spot-line">' + esc(p.line) + '</div>' : '') +
+                        (p.advisory ? '<span class="mk-spot-advisory">' + esc(p.advisory) + '</span>' : '') +
+                        '<span class="mk-spot-cta"><i class="fas fa-play"></i> WATCH NOW ON FLM TV</span>';
+                    box.setAttribute('aria-label', 'Watch ' + f.title);
+                    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+                    box.classList.remove('fade');
+                }, 300);
+            }
+            function start() { clearInterval(timer); if (picks.length > 1) timer = setInterval(() => show(i + 1), 9000); }
+            box.addEventListener('click', e => { if (e.target.closest('.mk-spot-dots')) return; open(); });
+            box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+            dots.forEach((d, k) => d.addEventListener('click', e => { e.stopPropagation(); show(k); start(); }));
+            box.addEventListener('mouseenter', () => clearInterval(timer));
+            box.addEventListener('mouseleave', start);
+            show(0); start();
+        }
+
         // ── NEW CREATORS ROW (2026-12-17): new creators' shows and films ──
         // Looks and works like the other rows. Cards come from the Jellyfin library
         // NEW CREATORS ORIGINALS through flm-makers.js. Hidden while that library is empty.
@@ -6713,6 +6798,7 @@ function wtvMatches(ch, catKey) {
                     <a href="category-detail.html?id=3936a07d38aa0d97b26fe63ca67c9d36&amp;name=NEW%20CREATORS%20NEW%20ORIGINALS" class="view-all-btn" style="cursor: pointer;">View All <i class="fas fa-arrow-right"></i></a>
                 </div>
                 <p class="mk-sub">Their vision, their shows. See them here first.</p>
+                <div class="mk-spot" id="mkSpot" role="link" tabindex="0" hidden></div>
                 <div class="content-carousel"></div>
             `;
             const carousel = section.querySelector('.content-carousel');
@@ -6724,6 +6810,7 @@ function wtvMatches(ch, catKey) {
                     if (!films.length) return;
                     section.style.display = '';
                     section.querySelector('.view-all-btn').href = FLMMakers.listUrl('NEW CREATORS NEW ORIGINALS');
+                    try { buildCreatorSpotlight(section.querySelector('#mkSpot'), films); } catch (e) { console.warn('Creator spotlight:', e); }
                     carousel.innerHTML = '';
                     films.slice(0, 20).forEach(function(f) {
                         const card = document.createElement('div');
@@ -7535,6 +7622,46 @@ function wtvMatches(ch, catKey) {
             }
             // First promo (the sizzle) opens the banner
             if (promoSlides.length) slides.push(promoSlides.shift());
+
+            // ── 1b. Creator Spotlight (2026-12-20) ───────────────────────
+            // One new creator's show right after the sizzle, taking turns each visit.
+            // The list (titles, creator names, notes) is CREATOR_SPOTLIGHT, near the
+            // New Creators row further up this file. These shows skip the rating filter on purpose.
+            try {
+                const list = window.CREATOR_SPOTLIGHT || [];
+                if (list.length) {
+                    let turn = 0;
+                    try { turn = (parseInt(localStorage.getItem('flmSpotTurn') || '0', 10) || 0) % list.length;
+                          localStorage.setItem('flmSpotTurn', String(turn + 1)); } catch (e) {}
+                    const pick = list[turn];
+                    const found = await jellyfinFetch(`/Users/${J.USER_ID}/Items`, {
+                        SearchTerm: pick.title, Recursive: true, IncludeItemTypes: 'Movie,Series,Video,Folder',
+                        Limit: 10, Fields: 'Overview', EnableUserData: false, EnableImageTypes: 'Backdrop,Primary,Logo'
+                    });
+                    const want = pick.title.toLowerCase();
+                    const items = (found && found.Items || []).filter(i => (i.Name || '').toLowerCase().includes(want));
+                    const item = items.find(i => i.BackdropImageTags && i.BackdropImageTags.length) ||
+                                 items.find(i => i.ImageTags && i.ImageTags.Primary) || items[0];
+                    if (item) {
+                        const hasBackdrop = item.BackdropImageTags && item.BackdropImageTags.length;
+                        const meta = [];
+                        if (pick.creator) meta.push('A film by ' + pick.creator);
+                        if (item.ProductionYear) meta.push(String(item.ProductionYear));
+                        if (pick.advisory) meta.push(pick.advisory);
+                        slides.push({
+                            kind: 'title', itemId: item.Id, itemType: item.Type,
+                            rawName: item.Name, year: item.ProductionYear || null,
+                            image: hasBackdrop ? imgUrl(item.Id, 'Backdrop', item.BackdropImageTags[0], isPhone ? 1000 : 1920)
+                                 : (item.ImageTags && item.ImageTags.Primary ? imgUrl(item.Id, 'Primary', item.ImageTags.Primary, 1200) : 'assets/images/Graphic%202%20Billboard%20FLM%203840x14407-Da%20One.png'),
+                            fit: hasBackdrop ? null : 'contain',
+                            logo: item.ImageTags && item.ImageTags.Logo ? imgUrl(item.Id, 'Logo', item.ImageTags.Logo, 700) : null,
+                            eyebrow: '★ ' + (pick.badge || 'CREATOR SPOTLIGHT') + ' · ONLY ON FLM TV',
+                            title: cleanTitle(item.Name), meta: meta,
+                            description: pick.line || item.Overview || 'A brand-new original from an independent creator. Watch it first on FLM TV.'
+                        });
+                    }
+                }
+            } catch (e) { console.warn('Hero creator spotlight not loaded:', e); }
 
             // ── 2. The Zaina Juliette Show ───────────────────────────────
             const Z = S.zainaShow;
