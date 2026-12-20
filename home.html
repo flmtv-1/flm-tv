@@ -3280,10 +3280,11 @@
                         <li><a href="#" onclick="scrollToCollection('6fcfa6221b9a5741d5fdcf30f78f946b'); return false;">Movies</a></li>
                         <li><a href="#" onclick="scrollToCollection('7e2a5d7fd8bd73b8768e302be39536df'); return false;">TV Shows</a></li>
                         <li><a href="help.html">Help</a></li>
+                        <li class="flm-adv-nav"><a href="advertise.html">Advertise</a></li>
                         <li class="flm-submit-nav"><a href="submit.html" class="flm-creators-btn" title="Filmmakers, series creators &amp; music video artists: submit your work to air on FLM TV"><i class="fas fa-clapperboard"></i><span class="flm-creators-label">CALLING ALL CREATORS<small>Get Your Show On Air</small></span></a></li>
                     </ul>
                     <style>
-                    .is-firestick .flm-submit-nav { display: none !important; }
+                    .is-firestick .flm-submit-nav, .is-firestick .flm-adv-nav { display: none !important; }
                     .header-nav a.flm-creators-btn {
                         display: inline-flex; align-items: center; gap: 0.5rem;
                         padding: 0.35rem 0.85rem; border: 2px solid #ffd700; border-radius: 999px;
@@ -3796,6 +3797,24 @@
             <h2 class="cat-strip-title">Browse Categories</h2>
             <div class="cat-strip" id="categoryNavScroll"></div>
         </div>
+
+        <!-- ADVERTISE BAND (Dec 2026): sells the open ad spots; links to advertise.html. Hidden on Firestick. -->
+        <a href="advertise.html" class="flm-adv-band" title="Advertise on FLM TV">
+            <span class="flm-adv-kick">YOUR BRAND HERE</span>
+            <span class="flm-adv-text">Put your business in the spotlight on FLM TV. Founding sponsor rates now open.</span>
+            <span class="flm-adv-cta">See packages <i class="fas fa-arrow-right"></i></span>
+        </a>
+        <style>
+        .flm-adv-band { display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem 1.25rem; margin:1.1rem 0 0.4rem; padding:0.9rem 1.3rem;
+            border-radius:14px; text-decoration:none; color:#fff; border:1.5px solid rgba(255,215,0,0.55);
+            background:linear-gradient(90deg, rgba(59,42,18,0.95), rgba(42,29,58,0.95)); box-shadow:0 0 18px rgba(255,215,0,0.15);
+            transition:box-shadow 0.25s ease, border-color 0.25s ease; }
+        .flm-adv-band:hover, .flm-adv-band:focus { border-color:#ffd700; box-shadow:0 0 26px rgba(255,215,0,0.4); outline:none; }
+        .flm-adv-kick { font-family:'Bebas Neue','Rajdhani',sans-serif; font-size:1.25rem; letter-spacing:3px; color:#ffd700; }
+        .flm-adv-text { flex:1; min-width:220px; font-size:0.95rem; color:#f1e9f7; }
+        .flm-adv-cta { font-family:'Bebas Neue','Rajdhani',sans-serif; font-size:1.05rem; letter-spacing:2px; color:#ffd700; white-space:nowrap; }
+        .is-firestick .flm-adv-band { display:none !important; }
+        </style>
     </section>
 
     <style>
