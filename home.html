@@ -7624,7 +7624,7 @@ function wtvMatches(ch, catKey) {
             if (promoSlides.length) slides.push(promoSlides.shift());
 
             // ── 1b. Creator Spotlight (2026-12-20) ───────────────────────
-            // One new creator's show right after the sizzle, taking turns each visit.
+            // One new creator's show OPENS the banner (before the sizzle), taking turns each visit.
             // The list (titles, creator names, notes) is CREATOR_SPOTLIGHT, near the
             // New Creators row further up this file. These shows skip the rating filter on purpose.
             try {
@@ -7648,7 +7648,7 @@ function wtvMatches(ch, catKey) {
                         if (pick.creator) meta.push('A film by ' + pick.creator);
                         if (item.ProductionYear) meta.push(String(item.ProductionYear));
                         if (pick.advisory) meta.push(pick.advisory);
-                        slides.push({
+                        slides.unshift({   // first slide: the first thing visitors see
                             kind: 'title', itemId: item.Id, itemType: item.Type,
                             rawName: item.Name, year: item.ProductionYear || null,
                             image: hasBackdrop ? imgUrl(item.Id, 'Backdrop', item.BackdropImageTags[0], isPhone ? 1000 : 1920)
