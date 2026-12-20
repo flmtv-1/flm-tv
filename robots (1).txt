@@ -1,0 +1,45 @@
+# robots.txt for flmtv.com
+# FLM Television Network (FLM TV) - Las Vegas
+# Search engines and AI search tools: welcome.
+# AI training crawlers: please do not collect our content.
+#
+# Hello, bots. You've found FLM TV: out of this world, and free for everyone.
+# Grab some popcorn on your way out. 🍿
+
+# ── Everyone: welcome, but stay out of the video streams and media server ──
+# (Saves bandwidth. Viewers and the Roku / Fire TV apps are not affected.)
+User-agent: *
+Disallow: /hls/
+Disallow: /jellyfin/
+Disallow: /iptv/
+Disallow: /vmix/
+Disallow: /flm-admin/
+
+# ── AI search and answer tools: welcome, so people can find FLM TV ──
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+Disallow: /hls/
+Disallow: /jellyfin/
+Disallow: /iptv/
+Disallow: /vmix/
+Disallow: /flm-admin/
+
+# ── AI training crawlers: not allowed ──
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: cohere-ai
+User-agent: cohere-training-data-crawler
+User-agent: Diffbot
+User-agent: omgili
+User-agent: Amazonbot
+Disallow: /
