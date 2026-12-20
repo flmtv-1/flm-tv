@@ -112,6 +112,22 @@ button{font:inherit;cursor:pointer}
 .show-card.live-now .n{font-weight:900}
 .progress-bar-wrap{grid-column:1/-1;height:4px;background:#f5c2cb;border-radius:2px;overflow:hidden}
 .progress-bar-fill{height:100%;background:var(--red)}
+/* FLM Originals tab: creators' show cards */
+.orig-head{padding:16px 18px 4px}
+.orig-head h4{font-size:26px;line-height:1}
+.orig-head h4 span{color:var(--green)}
+.orig-head p{margin-top:4px;font-size:14px;font-weight:700;color:var(--grey)}
+.orig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;padding:12px 18px 20px}
+.orig-card{display:block;text-decoration:none;color:var(--ink);border-radius:10px;outline:none}
+.orig-card .p{position:relative;aspect-ratio:2/3;border-radius:10px;background:#111 center/cover no-repeat;box-shadow:0 0 0 3px var(--green),0 8px 20px rgba(0,0,0,.18);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:10px;font-size:20px}
+.orig-card .badge{position:absolute;top:8px;left:8px;background:#ffd700;color:#111;font-family:'Archivo',Arial,sans-serif;font-size:10px;font-weight:900;letter-spacing:.1em;padding:3px 7px;border-radius:4px}
+.orig-card .play{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-family:'Archivo',Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:.1em;padding:26px 8px 9px;opacity:0;transition:opacity .2s}
+.orig-card:hover .play,.orig-card:focus .play{opacity:1}
+.orig-card:hover .p,.orig-card:focus .p{box-shadow:0 0 0 3px #ffd700,0 10px 26px rgba(0,0,0,.28)}
+.orig-card .ttl{margin-top:9px;font-size:15px;font-weight:900;line-height:1.2}
+.orig-card .adv{display:inline-block;margin-top:5px;font-size:10px;font-weight:900;letter-spacing:.04em;color:#92400e;background:#fef3c7;border:1px solid #f59e0b;border-radius:4px;padding:2px 6px}
+.orig-sub{padding:6px 18px 8px;font-size:13px;font-weight:900;letter-spacing:.12em;color:var(--grey);border-top:5px solid var(--red)}
+.orig-none{padding:14px 18px 30px;font-size:15px;font-weight:700;color:var(--grey)}
 .error-msg{padding:40px 16px;text-align:center;font-size:16px;font-weight:700;color:var(--grey)}
 
 /* clickable shows */
@@ -273,6 +289,7 @@ button{font:inherit;cursor:pointer}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="flm-makers.js" onerror="window.FLMMakers=null"></script>
 <script>
 // ── TV GUIDE ENGINE ───────────────────────────────────────────────
 // Everything comes from TODAY_SCHEDULE below (written by the bat file).
@@ -360,16 +377,76 @@ function isBumper(e) {
   if (cat === 'commercial' || cat === 'ad' || cat === 'promo') return true;
   return (e.s.duration || 0) < 240;
 }
+// ── FLM ORIGINALS ─────────────────────────────────────────────────
+// Shows made by FLM TV. Add a name here and it shows up under "FLM Originals".
+// Shows from the NEW CREATORS library are added on their own.
+const FLM_ORIGINAL_NAMES = ['Zaina Juliette Show', 'A Word from Zaina', 'Zaina J. Discusses', 'Zaina Juliette & Friends', 'Locals in Las Vegas', 'Las Vegas Tonight'];
+// Notes shown under a creator's card (leave '' for none). Same notes as the home page.
+const ORIGINAL_NOTES = {
+  'Brooklyn Vans': { badge: 'NEW', advisory: 'Mature: strong language, brief adult scene' },
+  'I Thought You Knew': { badge: '', advisory: 'Mature: strong language' },
+  'Shades of Sapphire': { badge: '', advisory: 'Mature: strong language' }
+};
+let ORIGINALS = null;   // creators' shows, loaded from Jellyfin
+function isOriginal(e) {
+  if (catOf(e) === 'flm') return true;
+  const n = norm(cleanTitle(e.s.name).title);
+  if (!n) return false;
+  if (FLM_ORIGINAL_NAMES.some(o => n.startsWith(norm(o)))) return true;
+  return !!(ORIGINALS && ORIGINALS.some(o => norm(o.title) === n));
+}
 function passesFilter(e) {
   const cat = catOf(e);
   if (curFilter === 'movies') return cat === 'movie';
   if (curFilter === 'kids') return cat === 'kids';
-  if (curFilter === 'flm') return cat === 'flm';
+  if (curFilter === 'flm') return isOriginal(e);
   return true;
 }
 function tagOf(e) {
   const cat = catOf(e);
-  return cat === 'movie' ? 'MOVIE' : cat === 'kids' ? 'KIDS' : cat === 'flm' ? 'FLM ORIGINAL' : '';
+  return isOriginal(e) ? 'FLM ORIGINAL' : cat === 'movie' ? 'MOVIE' : cat === 'kids' ? 'KIDS' : '';
+}
+
+// creators' cards (NEW CREATORS ORIGINALS library in Jellyfin)
+const CREATORS_LIBRARY = '3936a07d38aa0d97b26fe63ca67c9d36';
+async function loadOriginals() {
+  try {
+    if (window.FLMMakers && FLMMakers.load) {
+      const films = await FLMMakers.load();
+      ORIGINALS = films.map(f => ({ title: f.title, poster: f.poster,
+        href: (!f.isSeries && f.episodes && f.episodes.length > 1) ? 'flm-visionaries.html?film=' + f.id : f.watch }));
+    } else {
+      const url = `${JF.SERVER}/Users/${JF.USER_ID}/Items?ParentId=${CREATORS_LIBRARY}&Recursive=true&IncludeItemTypes=Movie,Series` +
+                  `&SortBy=DateCreated&SortOrder=Descending&Limit=40&api_key=${JF.API_KEY}`;
+      const items = ((await (await fetch(url)).json()).Items) || [];
+      ORIGINALS = items.map(i => ({ title: i.Name,
+        poster: i.ImageTags && i.ImageTags.Primary ? `${JF.SERVER}/Items/${i.Id}/Images/Primary?tag=${i.ImageTags.Primary}&maxWidth=400&quality=90&api_key=${JF.API_KEY}` : '',
+        href: i.Type === 'Series' ? `flm-visionaries.html?film=${i.Id}` : `movie-frame.html?id=${i.Id}` }));
+    }
+  } catch (e) { ORIGINALS = []; }
+  // the spotlight shows go first
+  const order = Object.keys(ORIGINAL_NOTES).map(norm);
+  ORIGINALS.sort((a, b) => {
+    const ia = order.indexOf(norm(a.title)), ib = order.indexOf(norm(b.title));
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  if (curFilter === 'flm') renderSchedule(true); else lastKey = '';
+}
+function originalsCards() {
+  if (ORIGINALS === null) return '<div class="orig-none">Loading our creators\' shows…</div>';
+  if (!ORIGINALS.length) return '';
+  return `<div class="orig-head"><h4 class="display">NEW CREATORS <span>NEW ORIGINALS</span></h4>
+      <p>Their vision, their shows. Click a show to watch it anytime.</p></div>
+    <div class="orig-grid">` + ORIGINALS.map(o => {
+      const note = Object.entries(ORIGINAL_NOTES).find(([k]) => norm(k) === norm(o.title));
+      const n = note ? note[1] : {};
+      return `<a class="orig-card" href="${esc(o.href || 'live.html')}" title="Watch ${esc(o.title)}">
+        <div class="p"${o.poster ? ` style="background-image:url('${esc(o.poster)}')"` : ''}>${o.poster ? '' : `<span class="display">${esc(o.title)}</span>`}
+          ${n.badge ? `<span class="badge">${esc(n.badge)}</span>` : ''}<span class="play">▶ WATCH NOW</span></div>
+        <div class="ttl">${esc(o.title)}</div>
+        ${n.advisory ? `<span class="adv">${esc(n.advisory)}</span>` : ''}
+      </a>`;
+    }).join('') + '</div>';
 }
 function progressOf(e) { return Math.min(100, Math.max(0, (Date.now() - e.start) / (e.end - e.start) * 100)); }
 
@@ -413,9 +490,17 @@ function renderSchedule(force) {
   const wrap = document.getElementById('scheduleWrap');
   const keep = wrap.scrollTop;
   const items = all.filter(passesFilter).filter(e => e.end > now); // past shows are hidden
-  if (!items.length) { wrap.innerHTML = '<div class="error-msg">No shows here yet. Check back soon!</div>'; return; }
+  const flmTab = curFilter === 'flm';
+  const top = flmTab ? originalsCards() + '<div class="orig-sub display">ON THE SCHEDULE</div>' : '';
+  if (!items.length) {
+    wrap.innerHTML = flmTab
+      ? top + '<div class="orig-none">No FLM Originals on the schedule right now, but you can watch them anytime above.</div>'
+      : '<div class="error-msg">No shows here yet. Check back soon!</div>';
+    if (flmTab) wrap.scrollTop = keep;
+    return;
+  }
   let lastDay = '';
-  wrap.innerHTML = items.map(e => {
+  wrap.innerHTML = top + items.map(e => {
     const d = shifted(e.start);
     const dayKey = d.toISOString().slice(0, 10);
     let sep = '';
@@ -464,7 +549,7 @@ function filterSchedule(cat, btn) {
   btn.classList.add('active');
   curFilter = cat;
   renderSchedule(true);
-  jumpToNow(true);
+  if (cat === 'flm') document.getElementById('scheduleWrap').scrollTop = 0; else jumpToNow(true);
 }
 
 function updateClock() {
@@ -728,7 +813,7 @@ fitCover();
 updateClock();
 setInterval(updateClock, 15000);
 setInterval(() => renderSchedule(false), 20000);
-(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { fitCover(); loadSchedule(); });
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { fitCover(); loadSchedule(); loadOriginals(); });
 </script>
 
 <script>
@@ -738,9 +823,9 @@ setInterval(() => renderSchedule(false), 20000);
   var vp=document.querySelector('meta[name="viewport"]');
   if(vp)vp.setAttribute('content','width=960,initial-scale=1.0,maximum-scale=1.0,user-scalable=no');
   var style=document.createElement('style');
-  style.textContent=`.show-card:focus,.ftab:focus,.jump-btn:focus,.nav-logo:focus,a:focus,.kidsbtn:focus{outline:4px solid #ffd700!important;box-shadow:0 0 20px rgba(255,215,0,0.5)!important;z-index:10;position:relative;}#live-now-card:focus{outline:4px solid #00E676!important;}`;
+  style.textContent=`.show-card:focus,.ftab:focus,.jump-btn:focus,.nav-logo:focus,a:focus,.kidsbtn:focus,.orig-card:focus{outline:4px solid #ffd700!important;box-shadow:0 0 20px rgba(255,215,0,0.5)!important;z-index:10;position:relative;}#live-now-card:focus{outline:4px solid #00E676!important;}`;
   document.head.appendChild(style);
-  function getFocusable(){return Array.from(document.querySelectorAll('.show-card:not(.hidden),.ftab,.jump-btn,.nav-logo,a.live-pill,a.kidsbtn')).filter(el=>el.offsetParent!==null);}
+  function getFocusable(){return Array.from(document.querySelectorAll('.show-card:not(.hidden),.ftab,.jump-btn,.nav-logo,a.live-pill,a.kidsbtn,a.orig-card')).filter(el=>el.offsetParent!==null);}
   function findBest(cur,all,dir){var cr=cur.getBoundingClientRect(),cx=cr.left+cr.width/2,cy=cr.top+cr.height/2;var cands=all.filter(el=>{if(el===cur)return false;var r=el.getBoundingClientRect(),ex=r.left+r.width/2,ey=r.top+r.height/2;if(dir==='right')return ex>cr.right-10;if(dir==='left')return ex<cr.left+10;if(dir==='down')return ey>cr.bottom-10;if(dir==='up')return ey<cr.top+10;});if(!cands.length)return null;var best=null,bs=Infinity;cands.forEach(el=>{var r=el.getBoundingClientRect(),dx=(r.left+r.width/2)-cx,dy=(r.top+r.height/2)-cy,p=(dir==='right'||dir==='left')?Math.abs(dx):Math.abs(dy),s=(dir==='right'||dir==='left')?Math.abs(dy):Math.abs(dx),score=p+s*0.3;if(score<bs){bs=score;best=el;}});return best;}
   document.addEventListener('keydown',function(e){var all=getFocusable();if(!all.length)return;var focused=document.activeElement,inList=all.indexOf(focused)>=0;if(!inList){if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Enter'].includes(e.key)){e.preventDefault();var lc=document.getElementById('live-now-card');if(lc){lc.focus();lc.scrollIntoView({block:'center'});}else{all[0].focus();}}return;}var dir={ArrowRight:'right',ArrowLeft:'left',ArrowDown:'down',ArrowUp:'up'}[e.key];if(dir){e.preventDefault();var next=findBest(focused,all,dir);if(next){next.focus();next.scrollIntoView({behavior:'smooth',block:'center'});}else if(dir==='up'){window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{all[0].focus();},400);}}if(e.key==='Backspace'||e.key==='Escape'){e.preventDefault();window.location.href='home.html';}},true);
 })();
