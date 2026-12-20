@@ -407,6 +407,7 @@ footer a { color:var(--soft); }
       <div class="contact-grid">
         <form class="ad-form" name="advertise" method="POST" action="/advertise.html?sent=1#contact" data-netlify="true" netlify-honeypot="company-website">
           <input type="hidden" name="form-name" value="advertise">
+          <input type="hidden" name="subject" id="formSubject" value="New FLM TV sponsor inquiry">
           <p class="hp"><label>Leave this empty <input name="company-website"></label></p>
           <div id="formThanks" class="thanks" hidden><i class="fas fa-circle-check"></i> Thank you! Your message is on its way to our sales team. We’ll be in touch soon.</div>
           <div class="row2">
@@ -466,6 +467,13 @@ footer a { color:var(--soft); }
       });
     });
     if (/[?&]sent=1/.test(location.search)) document.getElementById('formThanks').hidden = false;
+    // Email subject for Netlify's notification, e.g. "New FLM TV sponsor inquiry: Headliner ($1,500/month) from Jane Smith, Sunrise Bakery"
+    var form = document.querySelector('.ad-form');
+    form.addEventListener('submit', function () {
+      var f = form.elements, who = (f.name.value || '').trim(), biz = (f.business.value || '').trim();
+      document.getElementById('formSubject').value = 'New FLM TV sponsor inquiry: ' + f['package'].value +
+        (who ? ' from ' + who : '') + (biz ? ', ' + biz : '');
+    });
     document.querySelectorAll('.copy').forEach(function (b) {
       b.addEventListener('click', function () {
         var t = b.getAttribute('data-copy');
