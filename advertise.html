@@ -36,6 +36,7 @@
 }
 html { scroll-behavior:smooth; }
 section[id] { scroll-margin-top:90px; }
+[hidden] { display:none !important; }
 body { background:var(--ink); color:var(--light); font-family:var(--body); line-height:1.5; overflow-x:hidden; }
 a { color:inherit; }
 img { display:block; max-width:100%; }
@@ -139,7 +140,16 @@ section.block { padding:90px 0 0; }
 .ad-form .row2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
 .ad-form button { justify-self:start; }
 .hp { position:absolute; left:-9999px; }
-.thanks { padding:14px 16px; border-radius:12px; background:rgba(226,181,71,0.15); border:1px solid var(--gold); color:var(--gold2); font-weight:700; }
+.sent-card { background:#FBF8FD; color:var(--ink); border-radius:24px; padding:48px 40px; text-align:center; border:3px solid var(--gold); box-shadow:0 0 0 8px rgba(226,181,71,0.18), 0 30px 70px rgba(0,0,0,0.5); animation:pop .5s ease-out both; }
+.sent-card:focus { outline:none; }
+.sent-icon { width:84px; height:84px; margin:0 auto 18px; border-radius:50%; background:var(--gold); color:var(--ink); display:grid; place-items:center; font-size:40px; }
+.sent-card h3 { font-size:clamp(30px, 3.4vw, 42px); color:var(--ink); }
+.sent-card p { margin:12px auto 26px; max-width:40ch; font-size:18px; color:#4A3F57; }
+.sent-actions { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
+.btn-ink { background:var(--ink); color:var(--light); }
+.btn-ink:hover { background:#2A1D3A; }
+@keyframes pop { from { opacity:0; transform:scale(0.92); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) { .sent-card { animation:none; } }
 .mail-rows { display:grid; gap:18px; }
 .mail-rows .or { color:var(--soft); }
 .mail-row { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
@@ -405,11 +415,20 @@ footer a { color:var(--soft); }
       <h2>Your brand, <i>out of this world.</i></h2>
       <p class="lede">We’d love to welcome you to the FLM TV family. Tell us about your brand and we’ll put together a plan that fits.</p>
       <div class="contact-grid">
+        <div class="sent-card" id="formThanks" hidden tabindex="-1">
+          <div class="sent-icon"><i class="fas fa-check"></i></div>
+          <h3>Thank you! Your message was sent.</h3>
+          <p>It’s on its way to the FLM TV team. We’ll be in touch soon to build your plan together.</p>
+          <div class="sent-actions">
+            <a class="btn btn-gold" href="#packages">Back to packages</a>
+            <button type="button" class="btn btn-ink" id="sendAnother">Send another message</button>
+          </div>
+        </div>
         <form class="ad-form" name="advertise" method="POST" action="/advertise.html?sent=1#contact" data-netlify="true" netlify-honeypot="company-website">
           <input type="hidden" name="form-name" value="advertise">
           <input type="hidden" name="subject" id="formSubject" value="New FLM TV sponsor inquiry">
           <p class="hp"><label>Leave this empty <input name="company-website"></label></p>
-          <div id="formThanks" class="thanks" hidden><i class="fas fa-circle-check"></i> Thank you! Your message is on its way to our sales team. We’ll be in touch soon.</div>
+          
           <div class="row2">
             <label>Your name<input name="name" required autocomplete="name"></label>
             <label>Business or brand<input name="business" autocomplete="organization"></label>
@@ -466,7 +485,17 @@ footer a { color:var(--soft); }
         Array.prototype.forEach.call(sel.options, function (o) { if (o.text.indexOf(want) === 0) sel.value = o.value; });
       });
     });
-    if (/[?&]sent=1/.test(location.search)) document.getElementById('formThanks').hidden = false;
+    // After sending: hide the form and show the big thank-you card in its place
+    if (/[?&]sent=1/.test(location.search)) {
+      var card = document.getElementById('formThanks'), frm = document.querySelector('.ad-form');
+      card.hidden = false; frm.hidden = true;
+      setTimeout(function () { card.scrollIntoView({ block: 'center' }); card.focus({ preventScroll: true }); }, 150);
+      document.getElementById('sendAnother').addEventListener('click', function () {
+        card.hidden = true; frm.hidden = false; frm.reset();
+        history.replaceState(null, '', location.pathname + '#contact');
+        frm.elements.name.focus();
+      });
+    }
     // Email subject for Netlify's notification, e.g. "New FLM TV sponsor inquiry: Headliner ($1,500/month) from Jane Smith, Sunrise Bakery"
     var form = document.querySelector('.ad-form');
     form.addEventListener('submit', function () {
