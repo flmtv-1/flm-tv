@@ -291,6 +291,56 @@ button{font:inherit;cursor:pointer}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="flm-makers.js" onerror="window.FLMMakers=null"></script>
 <script>
+// ── SILENT SIGN-IN (same as home.html) ───────────────────────────
+// The player page (movie-frame.html) needs a Jellyfin session. home.html creates one
+// as soon as it loads; this does the same here, so the FLM Originals cards (and
+// "Watch on demand" in the show popup) open straight into the show.
+window.flmAuthReady = (async function silentAuth() {
+  const SERVER = 'https://flmtv26.duckdns.org:8096';
+  const SERVER_ID = 'db6bb6388c8c4c70825698639853ede6';
+  try {
+    const existing = localStorage.getItem('jellyfin_credentials');
+    if (existing) {
+      const creds = JSON.parse(existing);
+      const server = creds.Servers && creds.Servers[0];
+      if (server && server.AccessToken) {
+        const check = await fetch(SERVER + '/Users/Me', { headers: { 'X-Emby-Token': server.AccessToken } });
+        if (check.ok) return true;
+      }
+    }
+    // a signed-up member with an expired session signs in again on the home page
+    if (localStorage.getItem('flmtv_member_email')) {
+      localStorage.removeItem('flmtv_member_email');
+      localStorage.removeItem('jellyfin_credentials');
+      return false;
+    }
+    const resp = await fetch(SERVER + '/Users/AuthenticateByName', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json',
+        'X-Emby-Authorization': 'MediaBrowser Client="FLM TV", Device="Web", DeviceId="flmtv-home", Version="1.0.0"' },
+      body: JSON.stringify({ Username: 'ENTER FLM', Pw: '' })
+    });
+    if (!resp.ok) return false;
+    const data = await resp.json();
+    if (!data.AccessToken) return false;
+    localStorage.setItem('jellyfin_credentials', JSON.stringify({ Servers: [{
+      AccessToken: data.AccessToken, UserId: data.User.Id, Id: SERVER_ID, ManualAddress: SERVER,
+      manualAddressOnly: true, Name: 'DESKTOP-16LU6FC', DateLastAccessed: Date.now(), LastConnectionMode: 2 }] }));
+    localStorage.setItem('user-' + data.User.Id + '-' + SERVER_ID, JSON.stringify({
+      Name: data.User.Name, ServerId: SERVER_ID, Id: data.User.Id, PrimaryImageTag: data.User.PrimaryImageTag || '',
+      HasPassword: false, HasConfiguredPassword: false }));
+    return true;
+  } catch (e) { console.log('Silent sign-in failed:', e); return false; }
+})();
+// links to the player wait for the sign-in (at most 5 seconds) before opening
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href*="movie-frame.html"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  const go = () => { window.location.href = a.href; };
+  Promise.race([window.flmAuthReady, new Promise(r => setTimeout(r, 5000))]).then(go, go);
+}, true);
+
 // ── TV GUIDE ENGINE ───────────────────────────────────────────────
 // Everything comes from TODAY_SCHEDULE below (written by the bat file).
 // Times are Las Vegas time (or Philippines time with the button).
