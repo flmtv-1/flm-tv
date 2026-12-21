@@ -16,7 +16,7 @@
         location.replace('tv.html');
     })();
     </script>
-    <!-- FLM TV home.html · VERSION 2026-12-20 · CREATOR SPOTLIGHT banner in the New Creators row · (was 2026-12-17b) · NEW CREATORS button opens FLM Visionaries · NEW CREATORS row: one card per show · new Documentaries ID · ZJTV + sign-off ticker · Dale card off top · speed fix restored · no Home picks · live CC button (search "VERSION" with Ctrl+U to check which file is live) -->
+    <!-- FLM TV home.html · VERSION 2026-12-20b · 3-show CREATOR SPOTLIGHT (Vans, I Thought You Knew, Sapphire) · CREATOR SPOTLIGHT banner in the New Creators row · (was 2026-12-17b) · NEW CREATORS button opens FLM Visionaries · NEW CREATORS row: one card per show · new Documentaries ID · ZJTV + sign-off ticker · Dale card off top · speed fix restored · no Home picks · live CC button (search "VERSION" with Ctrl+U to check which file is live) -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -6737,7 +6737,9 @@ function wtvMatches(ch, catKey) {
         const CREATOR_SPOTLIGHT = window.CREATOR_SPOTLIGHT = [
             { title: 'Brooklyn Vans', badge: 'NEW CREATOR SPOTLIGHT', creator: '', line: '',
               advisory: 'Mature: strong language, brief adult scene' },
-            { title: 'I Thought You Knew', badge: 'CREATOR SPOTLIGHT', creator: '', line: '',
+            { title: 'I Thought You Knew', badge: 'CREATOR SPOTLIGHT', creator: '', line: '', year: 2022,
+              advisory: 'Mature: strong language' },
+            { title: 'Shades of Sapphire', badge: 'CREATOR SPOTLIGHT', creator: '', line: '', year: 2024,
               advisory: 'Mature: strong language' }
         ];
         function buildCreatorSpotlight(box, films) {
@@ -7639,18 +7641,23 @@ function wtvMatches(ch, catKey) {
                         Limit: 10, Fields: 'Overview', EnableUserData: false, EnableImageTypes: 'Backdrop,Primary,Logo'
                     });
                     const want = pick.title.toLowerCase();
-                    const items = (found && found.Items || []).filter(i => (i.Name || '').toLowerCase().includes(want));
-                    const item = items.find(i => i.BackdropImageTags && i.BackdropImageTags.length) ||
-                                 items.find(i => i.ImageTags && i.ImageTags.Primary) || items[0];
+                    const rank = { Movie: 0, Series: 1, Video: 2, Folder: 3 };
+                    const items = (found && found.Items || []).filter(i => (i.Name || '').toLowerCase().includes(want))
+                        .sort((a, b) => ((pick.year && a.ProductionYear === pick.year ? 0 : 1) - (pick.year && b.ProductionYear === pick.year ? 0 : 1)) ||
+                                        ((rank[a.Type] ?? 9) - (rank[b.Type] ?? 9)));
+                    const playable = items.filter(i => i.Type !== 'Folder');
+                    const pool = playable.length ? playable : items;
+                    const item = pool.find(i => i.BackdropImageTags && i.BackdropImageTags.length) ||
+                                 pool.find(i => i.ImageTags && i.ImageTags.Primary) || pool[0];
                     if (item) {
                         const hasBackdrop = item.BackdropImageTags && item.BackdropImageTags.length;
                         const meta = [];
                         if (pick.creator) meta.push('A film by ' + pick.creator);
-                        if (item.ProductionYear) meta.push(String(item.ProductionYear));
+                        if (pick.year || item.ProductionYear) meta.push(String(pick.year || item.ProductionYear));
                         if (pick.advisory) meta.push(pick.advisory);
                         slides.unshift({   // first slide: the first thing visitors see
                             kind: 'title', itemId: item.Id, itemType: item.Type,
-                            rawName: item.Name, year: item.ProductionYear || null,
+                            rawName: item.Name, year: pick.year || item.ProductionYear || null,
                             image: hasBackdrop ? imgUrl(item.Id, 'Backdrop', item.BackdropImageTags[0], isPhone ? 1000 : 1920)
                                  : (item.ImageTags && item.ImageTags.Primary ? imgUrl(item.Id, 'Primary', item.ImageTags.Primary, 1200) : 'assets/images/Graphic%202%20Billboard%20FLM%203840x14407-Da%20One.png'),
                             fit: hasBackdrop ? null : 'contain',
