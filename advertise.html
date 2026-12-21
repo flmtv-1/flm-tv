@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FLM TV · advertise.html · Sponsor package page · VERSION 2026-12-20 RED SAMPLE · Powered by Zaina Juliette -->
+<!-- FLM TV · advertise.html · Sponsor package page · VERSION 2026-12-20b RED · Powered by Zaina Juliette -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -177,6 +177,14 @@ footer .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; gap:
 footer a { color:#d4d4d8; }
 footer b { color:var(--red) !important; }
 
+/* FilAmTV 2 hosts */
+.hosts { display:flex; flex-wrap:wrap; gap:22px; margin-top:28px; }
+.hosts figure { display:flex; align-items:center; gap:14px; margin:0; }
+.split .hosts img, .hosts img { box-shadow:none; flex:none; }
+.hosts img { width:84px; height:84px; border-radius:50%; object-fit:cover; border:3px solid var(--red) !important; border-radius:50% !important; }
+.hosts b { display:block; font-family:var(--head); font-weight:400; font-size:24px; text-transform:uppercase; color:var(--white); line-height:1.05; }
+.hosts span { display:block; font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#d4d4d8; }
+
 /* reveal on scroll */
 .reveal { opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s ease; }
 .reveal.on { opacity:1; transform:none; }
@@ -274,6 +282,10 @@ footer b { color:var(--red) !important; }
           <li><i class="fas fa-check"></i><span>Asian movies, Indian movies, Asian TV and Pinoy drama</span></li>
           <li><i class="fas fa-check"></i><span>Content for all people, growing every month</span></li>
         </ul>
+        <div class="hosts">
+          <figure><img src="assets/images/advertise/sam-buban.jpg" alt="Sam Buban on The Pulse" loading="lazy"><figcaption><b>Sam Buban</b><span>The Pulse · FilAmTV 2</span></figcaption></figure>
+          <figure><img src="assets/images/advertise/joe-buban.jpg" alt="Joe Buban on The Pulse" loading="lazy"><figcaption><b>Joe Buban</b><span>The Pulse · FilAmTV 2</span></figcaption></figure>
+        </div>
       </div>
     </div>
   </section>
@@ -468,8 +480,7 @@ footer b { color:var(--red) !important; }
         </form>
         <div class="mail-rows">
           <p class="or">Prefer email? Write to us directly:</p>
-          <div class="mail-row"><span>Sales &amp; Advertising</span><b style="color:var(--gold2)">snow@flmtv.com</b><button type="button" class="copy" data-copy="snow@flmtv.com">Copy</button></div>
-          <div class="mail-row"><span>General Info</span><b>admin@flmtv.com</b><button type="button" class="copy" data-copy="admin@flmtv.com">Copy</button></div>
+          <div class="mail-row"><span>Sales, Advertising &amp; General Info</span><b>admin@flmtv.com</b><button type="button" class="copy" data-copy="admin@flmtv.com">Copy</button></div>
         </div>
       </div>
       <div class="team">
