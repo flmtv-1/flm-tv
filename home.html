@@ -16,7 +16,7 @@
         location.replace('tv.html');
     })();
     </script>
-    <!-- FLM TV home.html · VERSION 2026-12-20b · 3-show CREATOR SPOTLIGHT (Vans, I Thought You Knew, Sapphire) · CREATOR SPOTLIGHT banner in the New Creators row · (was 2026-12-17b) · NEW CREATORS button opens FLM Visionaries · NEW CREATORS row: one card per show · new Documentaries ID · ZJTV + sign-off ticker · Dale card off top · speed fix restored · no Home picks · live CC button (search "VERSION" with Ctrl+U to check which file is live) -->
+    <!-- FLM TV home.html · VERSION 2026-12-20c · Brooklyn Vans always opens the banner · 3-show CREATOR SPOTLIGHT (Vans, I Thought You Knew, Sapphire) · CREATOR SPOTLIGHT banner in the New Creators row · (was 2026-12-17b) · NEW CREATORS button opens FLM Visionaries · NEW CREATORS row: one card per show · new Documentaries ID · ZJTV + sign-off ticker · Dale card off top · speed fix restored · no Home picks · live CC button (search "VERSION" with Ctrl+U to check which file is live) -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -7631,11 +7631,9 @@ function wtvMatches(ch, catKey) {
             // New Creators row further up this file. These shows skip the rating filter on purpose.
             try {
                 const list = window.CREATOR_SPOTLIGHT || [];
-                if (list.length) {
-                    let turn = 0;
-                    try { turn = (parseInt(localStorage.getItem('flmSpotTurn') || '0', 10) || 0) % list.length;
-                          localStorage.setItem('flmSpotTurn', String(turn + 1)); } catch (e) {}
-                    const pick = list[turn];
+                // Brooklyn Vans (the first show in CREATOR_SPOTLIGHT) ALWAYS opens the banner, on every visit.
+                // The other spotlight shows take turns in the slide right after it.
+                async function creatorSlide(pick) {
                     const found = await jellyfinFetch(`/Users/${J.USER_ID}/Items`, {
                         SearchTerm: pick.title, Recursive: true, IncludeItemTypes: 'Movie,Series,Video,Folder',
                         Limit: 10, Fields: 'Overview', EnableUserData: false, EnableImageTypes: 'Backdrop,Primary,Logo'
@@ -7649,24 +7647,40 @@ function wtvMatches(ch, catKey) {
                     const pool = playable.length ? playable : items;
                     const item = pool.find(i => i.BackdropImageTags && i.BackdropImageTags.length) ||
                                  pool.find(i => i.ImageTags && i.ImageTags.Primary) || pool[0];
-                    if (item) {
-                        const hasBackdrop = item.BackdropImageTags && item.BackdropImageTags.length;
-                        const meta = [];
-                        if (pick.creator) meta.push('A film by ' + pick.creator);
-                        if (pick.year || item.ProductionYear) meta.push(String(pick.year || item.ProductionYear));
-                        if (pick.advisory) meta.push(pick.advisory);
-                        slides.unshift({   // first slide: the first thing visitors see
-                            kind: 'title', itemId: item.Id, itemType: item.Type,
-                            rawName: item.Name, year: pick.year || item.ProductionYear || null,
-                            image: hasBackdrop ? imgUrl(item.Id, 'Backdrop', item.BackdropImageTags[0], isPhone ? 1000 : 1920)
-                                 : (item.ImageTags && item.ImageTags.Primary ? imgUrl(item.Id, 'Primary', item.ImageTags.Primary, 1200) : 'assets/images/Graphic%202%20Billboard%20FLM%203840x14407-Da%20One.png'),
-                            fit: hasBackdrop ? null : 'contain',
-                            logo: item.ImageTags && item.ImageTags.Logo ? imgUrl(item.Id, 'Logo', item.ImageTags.Logo, 700) : null,
-                            eyebrow: '★ ' + (pick.badge || 'CREATOR SPOTLIGHT') + ' · ONLY ON FLM TV',
-                            title: cleanTitle(item.Name), meta: meta,
-                            description: pick.line || item.Overview || 'A brand-new original from an independent creator. Watch it first on FLM TV.'
-                        });
+                    if (!item) return null;
+                    const hasBackdrop = item.BackdropImageTags && item.BackdropImageTags.length;
+                    const meta = [];
+                    if (pick.creator) meta.push('A film by ' + pick.creator);
+                    if (pick.year || item.ProductionYear) meta.push(String(pick.year || item.ProductionYear));
+                    if (pick.advisory) meta.push(pick.advisory);
+                    return {
+                        kind: 'title', itemId: item.Id, itemType: item.Type,
+                        rawName: item.Name, year: pick.year || item.ProductionYear || null,
+                        image: hasBackdrop ? imgUrl(item.Id, 'Backdrop', item.BackdropImageTags[0], isPhone ? 1000 : 1920)
+                             : (item.ImageTags && item.ImageTags.Primary ? imgUrl(item.Id, 'Primary', item.ImageTags.Primary, 1200) : 'assets/images/Graphic%202%20Billboard%20FLM%203840x14407-Da%20One.png'),
+                        fit: hasBackdrop ? null : 'contain',
+                        logo: item.ImageTags && item.ImageTags.Logo ? imgUrl(item.Id, 'Logo', item.ImageTags.Logo, 700) : null,
+                        eyebrow: '★ ' + (pick.badge || 'CREATOR SPOTLIGHT') + ' · ONLY ON FLM TV',
+                        title: cleanTitle(item.Name), meta: meta,
+                        description: pick.line || item.Overview || 'A brand-new original from an independent creator. Watch it first on FLM TV.'
+                    };
+                }
+                if (list.length) {
+                    const rest = list.slice(1);
+                    let next = null;
+                    if (rest.length) {
+                        let turn = 0;
+                        try { turn = (parseInt(localStorage.getItem('flmSpotTurn') || '0', 10) || 0) % rest.length;
+                              localStorage.setItem('flmSpotTurn', String(turn + 1)); } catch (e) {}
+                        next = rest[turn];
                     }
+                    const [leadSlide, nextSlide] = await Promise.all([
+                        creatorSlide(list[0]).catch(() => null),
+                        next ? creatorSlide(next).catch(() => null) : null
+                    ]);
+                    // unshift puts a slide at the front: the second show first, then Brooklyn Vans ahead of it
+                    if (nextSlide) slides.unshift(nextSlide);
+                    if (leadSlide) slides.unshift(leadSlide);
                 }
             } catch (e) { console.warn('Hero creator spotlight not loaded:', e); }
 
