@@ -177,6 +177,10 @@ footer .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; gap:
 footer a { color:#d4d4d8; }
 footer b { color:var(--red) !important; }
 
+/* Show Sponsor tag sits on the top edge, so all four prices line up */
+.tier { position:relative; }
+.tier.star .ribbon { position:absolute; top:-16px; left:24px; margin:0; }
+
 /* FilAmTV 2 hosts */
 .hosts { display:flex; flex-wrap:wrap; gap:22px; margin-top:28px; }
 .hosts figure { display:flex; align-items:center; gap:14px; margin:0; }
