@@ -496,9 +496,61 @@
         .kc-own-title { text-align: center; color: #ffd700; font-size: 1.5rem; font-weight: 900; margin: 0 0 1rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
         .kc-own-grid { display: flex; justify-content: center; margin-bottom: 2.5rem; }
         .kc-own-grid .live-card { width: 100%; max-width: 420px; }
-        .kc-own-logo { background: radial-gradient(circle at 50% 40%, #fff7c2, #ffd700); flex-direction: column; gap: 0.4rem; }
-        .kc-own-logo img { max-height: 55%; }
-        .kc-own-logo .kc-own-word { font-size: 2rem; font-weight: 900; color: #764ba2; text-shadow: 2px 2px 0 #fff; }
+        .kc-own-logo { position: relative; padding: 0; overflow: hidden; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .kc-own-logo canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s ease; }
+        .kc-own-logo canvas.on { opacity: 1; }
+        .kc-own-logo .kc-own-word { position: absolute; left: 12px; bottom: 10px; z-index: 3; font-size: 1.5rem; font-weight: 900; color: #ffd700; text-shadow: 2px 2px 6px rgba(0,0,0,0.9); }
+
+        /* Banner */
+        .kc-banner { position: relative; width: 100%; height: clamp(230px, 46vh, 480px); border-radius: 24px; overflow: hidden; cursor: pointer;
+            margin-bottom: 2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 10px 35px rgba(0,0,0,0.35); border: 4px solid rgba(255,215,0,0.85); }
+        .kc-banner:hover, .kc-banner:focus { outline: none; border-color: #fff; box-shadow: 0 0 0 4px #ffd700, 0 12px 40px rgba(255,215,0,0.45); }
+        .kc-banner video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.8s ease; z-index: 1; }
+        .kc-banner video.on { opacity: 1; }
+        .kc-banner-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+            background: linear-gradient(90deg, rgba(20,10,60,0.85) 0%, rgba(20,10,60,0.45) 40%, transparent 70%),
+                        linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 45%); }
+        .kc-banner-info { position: absolute; z-index: 3; left: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center;
+            align-items: flex-start; gap: 0.6rem; padding: 0 2.5rem 0 2rem; max-width: 55%; }
+        .kc-live-pill { display: inline-flex; align-items: center; gap: 8px; background: #ef4444; color: #fff; font-weight: 900; font-size: 0.9rem;
+            letter-spacing: 1.5px; padding: 6px 14px; border-radius: 20px; box-shadow: 0 4px 14px rgba(239,68,68,0.5); }
+        .kc-live-pill i { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: liveBlink 1.2s infinite; }
+        .kc-banner-title { font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1; color: #ffd700; font-weight: 900;
+            text-shadow: 3px 3px 0 #764ba2, 6px 6px 14px rgba(0,0,0,0.6); animation: kcWiggle 4s ease-in-out infinite; transform-origin: left center; }
+        @keyframes kcWiggle { 0%, 88%, 100% { transform: rotate(0deg); } 92% { transform: rotate(-2deg); } 96% { transform: rotate(2deg); } }
+        .kc-banner-tag { font-size: 1.15rem; font-weight: 700; color: #fff; text-shadow: 1px 1px 4px rgba(0,0,0,0.8); }
+        .kc-banner-btn { margin-top: 0.4rem; display: inline-flex; align-items: center; gap: 10px; background: #ffd700; color: #333; font-family: Arial, sans-serif;
+            font-weight: 900; font-size: 1rem; letter-spacing: 1px; padding: 0.8rem 1.6rem; border-radius: 30px; box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+            transition: transform 0.2s ease; }
+        .kc-banner:hover .kc-banner-btn, .kc-banner:focus .kc-banner-btn { transform: scale(1.08); }
+        .kc-btn-row { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.4rem; }
+        .kc-btn-row .kc-banner-btn { margin-top: 0; font-size: 1.6rem; padding: 0.9rem 2.4rem; border-radius: 40px; letter-spacing: 3px;
+            border: 4px solid #fff; animation: kcPulse 1.6s ease-in-out infinite; }
+        .kc-btn-row .kc-banner-btn i { font-size: 1.4rem; }
+        @keyframes kcPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,215,0,0.8), 0 6px 18px rgba(0,0,0,0.4); }
+                             50% { box-shadow: 0 0 0 14px rgba(255,215,0,0), 0 6px 18px rgba(0,0,0,0.4); } }
+        .kc-point { font-size: 2.8rem; line-height: 1; filter: drop-shadow(2px 3px 4px rgba(0,0,0,0.6)); animation: kcPoke 1s ease-in-out infinite; }
+        @keyframes kcPoke { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(12px); } }
+        @media (max-width: 768px) {
+            .kc-btn-row .kc-banner-btn { font-size: 1.15rem; padding: 0.65rem 1.5rem; letter-spacing: 2px; }
+            .kc-point { font-size: 2rem; }
+        }
+
+        /* Fallback: slowly moving wall of cartoon posters (used when the live stream is not playing) */
+        .kc-fallback { position: absolute; inset: 0; overflow: hidden; z-index: 0;
+            background: radial-gradient(circle at 70% 40%, #f093fb 0%, #764ba2 55%, #3b1c6e 100%); }
+        .kc-strip { display: flex; height: 100%; gap: 6px; padding: 6px 0; width: max-content; animation: kcPan 90s linear infinite; }
+        .kc-strip img { height: 100%; width: auto; border-radius: 10px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+        @keyframes kcPan { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        @media (max-width: 768px) {
+            .kc-banner { height: clamp(200px, 34vh, 300px); border-radius: 18px; margin-bottom: 1.2rem; }
+            .kc-banner-info { max-width: 80%; padding: 0 1.2rem; gap: 0.4rem; }
+            .kc-banner-tag { font-size: 0.9rem; }
+            .kc-banner-btn { font-size: 0.85rem; padding: 0.6rem 1.1rem; }
+            .kc-live-pill { font-size: 0.75rem; padding: 4px 10px; }
+        }
         .kc-own-name { background: linear-gradient(135deg, #f5576c 0%, #764ba2 100%); }
         .kc-own-badge { position: absolute; top: 10px; right: 10px; background: #22c55e; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 12px; }
 
@@ -579,7 +631,23 @@
 
     <!-- Main Container -->
     <div class="container">
-        
+
+        <!-- KIDS CORNER LIVE BANNER (plays channel 3, falls back to a moving poster wall) -->
+        <div class="kc-banner" id="kcBanner" tabindex="0" role="button" aria-label="Watch Kids Corner live" onclick="openKidsCornerLive()">
+            <div class="kc-fallback" id="kcBannerFallback"><div class="kc-strip"></div></div>
+            <video id="kcBannerVideo" muted autoplay playsinline></video>
+            <div class="kc-banner-shade"></div>
+            <div class="kc-banner-info">
+                <span class="kc-live-pill"><i></i>LIVE NOW · 24/7</span>
+                <h1 class="kc-banner-title">Kids Corner</h1>
+                <p class="kc-banner-tag">Cartoons &amp; family shows, all day, every day!</p>
+                <div class="kc-btn-row">
+                    <span class="kc-point" aria-hidden="true">👉</span>
+                    <span class="kc-banner-btn"><i class="fas fa-play"></i> PLAY</span>
+                </div>
+            </div>
+        </div>
+
         <!-- Section Tabs -->
         <div class="section-tabs">
             <button class="tab-btn active" onclick="showSection('cartoons')">
@@ -630,7 +698,8 @@
             <div class="kc-own-grid">
                 <div class="live-card book-card" tabindex="0" id="kcOwnCard" onclick="openKidsCornerLive()">
                     <div class="live-logo kc-own-logo">
-                        <img src="assets/logos/flm-logo.png" alt="FLM TV" onerror="this.style.display='none'">
+                        <div class="kc-fallback" id="kcCardFallback"><div class="kc-strip"></div></div>
+                        <canvas id="kcCardCanvas" width="480" height="270"></canvas>
                         <div class="kc-own-word">Kids Corner</div>
                     </div>
                     <div class="live-badge"><i></i>LIVE</div>
@@ -1016,8 +1085,9 @@
                 }));
                 
                 console.log('🎬 Mapped CARTOONS:', CARTOONS);
-                
+
                 displayCartoons();
+                if (typeof kcFillFallbacks === 'function') kcFillFallbacks();
             } catch (error) {
                 console.error('❌ Error loading cartoons:', error);
                 grid.innerHTML = `
@@ -1102,7 +1172,101 @@
         const KIDS_CORNER_STREAM = 'https://flmtv26.duckdns.org/iptv/channel/3.m3u8';
         let kcHls = null;
 
+        // ── Banner: muted live preview of channel 3 ──
+        // If the stream isn't playing, the moving poster wall shows instead, so nothing looks broken.
+        const kcB = { hls: null, playing: false, startTimer: null, retryTimer: null, playerOpen: false };
+
+        function kcBannerVideo() { return document.getElementById('kcBannerVideo'); }
+
+        function startBannerStream() {
+            if (kcB.playerOpen || document.hidden) return;
+            stopBannerStream();
+            const video = kcBannerVideo();
+            video.muted = true;
+            video.onplaying = () => {
+                kcB.playing = true;
+                clearTimeout(kcB.startTimer);
+                video.classList.add('on');
+            };
+            video.onwaiting = () => {
+                // brief buffering is fine; if it lasts, fall back to the poster wall
+                clearTimeout(kcB.startTimer);
+                kcB.startTimer = setTimeout(bannerFail, 15000);
+            };
+            video.onerror = bannerFail;
+
+            if (window.Hls && Hls.isSupported()) {
+                kcB.hls = new Hls({ liveSyncDurationCount: 3, manifestLoadingMaxRetry: 2, levelLoadingMaxRetry: 2 });
+                kcB.hls.loadSource(KIDS_CORNER_STREAM);
+                kcB.hls.attachMedia(video);
+                kcB.hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); });
+                kcB.hls.on(Hls.Events.ERROR, (evt, data) => {
+                    if (!data.fatal) return;
+                    if (data.type === Hls.ErrorTypes.MEDIA_ERROR) { kcB.hls.recoverMediaError(); return; }
+                    bannerFail();
+                });
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                video.src = KIDS_CORNER_STREAM;
+                video.play().catch(() => {});
+            } else {
+                return; // poster wall stays
+            }
+            // nothing after 12 seconds → poster wall, try again later
+            kcB.startTimer = setTimeout(() => { if (!kcB.playing) bannerFail(); }, 12000);
+        }
+
+        function stopBannerStream() {
+            clearTimeout(kcB.startTimer);
+            clearTimeout(kcB.retryTimer);
+            const video = kcBannerVideo();
+            if (kcB.hls) { kcB.hls.destroy(); kcB.hls = null; }
+            video.onplaying = video.onwaiting = video.onerror = null;
+            video.pause();
+            video.removeAttribute('src');
+            video.load();
+            video.classList.remove('on');
+            kcB.playing = false;
+        }
+
+        function bannerFail() {
+            stopBannerStream();
+            kcB.retryTimer = setTimeout(startBannerStream, 60000);
+        }
+
+        // Fill both fallbacks with a moving wall of cartoon posters (from the Cartoons list)
+        function kcFillFallbacks() {
+            const posters = CARTOONS.filter(c => c.imageUrl).sort(() => Math.random() - 0.5).slice(0, 14);
+            if (!posters.length) return;
+            const imgs = posters.map(p => `<img src="${p.imageUrl}" alt="" loading="lazy" onerror="this.remove()">`).join('');
+            document.querySelectorAll('.kc-strip').forEach(strip => { strip.innerHTML = imgs + imgs; });
+        }
+
+        // Live card: shows the same picture as the banner (no extra stream)
+        setInterval(() => {
+            const canvas = document.getElementById('kcCardCanvas');
+            const section = document.getElementById('livetv-section');
+            if (!canvas || !section || !section.classList.contains('active')) return;
+            const video = kcBannerVideo();
+            if (kcB.playing && video.readyState >= 2) {
+                try {
+                    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+                    canvas.classList.add('on');
+                } catch (e) { canvas.classList.remove('on'); }
+            } else {
+                canvas.classList.remove('on');
+            }
+        }, 125);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopBannerStream();
+            else if (!kcB.playerOpen) startBannerStream();
+        });
+
+        window.addEventListener('load', () => { startBannerStream(); });
+
         function openKidsCornerLive() {
+            kcB.playerOpen = true;
+            stopBannerStream();
             const player = document.getElementById('kcPlayer');
             const video = document.getElementById('kcVideo');
             const msg = document.getElementById('kcMsg');
@@ -1149,8 +1313,11 @@
             video.removeAttribute('src');
             video.load();
             player.classList.remove('active');
-            const card = document.getElementById('kcOwnCard');
-            if (card) card.focus();
+            kcB.playerOpen = false;
+            startBannerStream();
+            const liveTab = document.getElementById('livetv-section');
+            const back = (liveTab && liveTab.classList.contains('active')) ? document.getElementById('kcOwnCard') : document.getElementById('kcBanner');
+            if (back) back.focus();
         }
 
         // Remote / keyboard while the live player is open:
@@ -1460,7 +1627,7 @@
 
     var style = document.createElement('style');
     style.textContent = `
-        #kidsBackBtn:focus, .tab-btn:focus, .book-card:focus, .game-card:focus {
+        #kidsBackBtn:focus, #kcBanner:focus, .tab-btn:focus, .book-card:focus, .game-card:focus {
             outline: 4px solid #ffd700 !important;
             box-shadow: 0 0 20px rgba(255,215,0,0.6) !important;
             transform: scale(1.05);
@@ -1471,7 +1638,7 @@
 
     function getFocusable() {
         return Array.from(document.querySelectorAll(
-            '#kidsBackBtn, .tab-btn, .book-card, .game-card, .close-reader'
+            '#kidsBackBtn, #kcBanner, .tab-btn, .book-card, .game-card, .close-reader'
         )).filter(function(el) {
             return el.offsetParent !== null && el.offsetWidth > 0 && el.offsetHeight > 0;
         });
