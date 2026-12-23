@@ -12,7 +12,10 @@
     
     <!-- PDF.js for reading PDF books -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    
+
+    <!-- HLS.js for the FLM Kids Corner 24/7 live channel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+
     <style>
         * {
             margin: 0;
@@ -489,6 +492,25 @@
         .es-badge { position: absolute; top: 10px; right: 10px; background: #ffd700; color: #333; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 12px; }
         @media (max-width: 768px) { .live-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; } .live-name { font-size: 0.95rem; } .live-sub { font-size: 0.9rem; margin-top: -0.5rem; } }
 
+        /* FLM's own Kids Corner 24/7 channel */
+        .kc-own-title { text-align: center; color: #ffd700; font-size: 1.5rem; font-weight: 900; margin: 0 0 1rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .kc-own-grid { display: flex; justify-content: center; margin-bottom: 2.5rem; }
+        .kc-own-grid .live-card { width: 100%; max-width: 420px; }
+        .kc-own-logo { background: radial-gradient(circle at 50% 40%, #fff7c2, #ffd700); flex-direction: column; gap: 0.4rem; }
+        .kc-own-logo img { max-height: 55%; }
+        .kc-own-logo .kc-own-word { font-size: 2rem; font-weight: 900; color: #764ba2; text-shadow: 2px 2px 0 #fff; }
+        .kc-own-name { background: linear-gradient(135deg, #f5576c 0%, #764ba2 100%); }
+        .kc-own-badge { position: absolute; top: 10px; right: 10px; background: #22c55e; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 12px; }
+
+        /* Kids Corner live player */
+        .kc-player { display: none; position: fixed; inset: 0; background: #000; z-index: 10001; flex-direction: column; }
+        .kc-player.active { display: flex; }
+        .kc-player-bar { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1.5rem; background: rgba(0,0,0,0.9); border-bottom: 3px solid #ffd700; }
+        .kc-player-title { color: #ffd700; font-size: 1.4rem; font-weight: 900; display: flex; align-items: center; gap: 0.6rem; }
+        .kc-player video { flex: 1; width: 100%; min-height: 0; background: #000; }
+        .kc-player-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #fff; font-size: 1.3rem; text-align: center; pointer-events: none; text-shadow: 1px 1px 4px #000; }
+        .kc-close:focus { outline: 4px solid #ffd700; }
+
 
 /* ── Hover actions: clear WATCH NOW vs TRAILER ── */
 .card-art { position: relative; border-radius: inherit; }
@@ -602,6 +624,22 @@
         <div id="livetv-section" class="section-content">
             <h1 class="section-title">📡 Live Kids TV</h1>
             <p class="live-sub">Free channels playing right now, 24/7 · <span>Canales en Español</span></p>
+
+            <!-- FLM's own 24/7 channel (ErsatzTV channel 3) -->
+            <h2 class="kc-own-title">⭐ FLM Kids Corner Channel</h2>
+            <div class="kc-own-grid">
+                <div class="live-card book-card" tabindex="0" id="kcOwnCard" onclick="openKidsCornerLive()">
+                    <div class="live-logo kc-own-logo">
+                        <img src="assets/logos/flm-logo.png" alt="FLM TV" onerror="this.style.display='none'">
+                        <div class="kc-own-word">Kids Corner</div>
+                    </div>
+                    <div class="live-badge"><i></i>LIVE</div>
+                    <div class="kc-own-badge">24/7</div>
+                    <div class="live-name kc-own-name">Kids Corner · Cartoons &amp; Family Shows</div>
+                </div>
+            </div>
+
+            <h2 class="kc-own-title">📡 More Free Kids Channels</h2>
             <div class="live-grid" id="liveTvGrid">
                 <div class="loading">
                     <i class="fas fa-spinner"></i>
@@ -662,6 +700,18 @@
             </div>
         </div>
 
+    </div>
+
+    <!-- Kids Corner 24/7 Live Player -->
+    <div class="kc-player" id="kcPlayer">
+        <div class="kc-player-bar">
+            <div class="kc-player-title"><span class="tab-live-dot"></span> Kids Corner · LIVE</div>
+            <button class="close-reader kc-close" id="kcCloseBtn" onclick="closeKidsCornerLive()">
+                <i class="fas fa-times"></i> Close
+            </button>
+        </div>
+        <video id="kcVideo" controls autoplay playsinline></video>
+        <div class="kc-player-msg" id="kcMsg">Tuning in to Kids Corner... 📺</div>
     </div>
 
     <!-- EPUB Book Reader -->
@@ -1045,6 +1095,82 @@
                 grid.innerHTML = '<div class="loading"><p style="color:#ff6b6b;">Could not load live channels</p></div>';
             }
         }
+
+        // ═══════════════════════════════════════════════════════════════
+        // FLM KIDS CORNER 24/7 — ErsatzTV channel 3
+        // ═══════════════════════════════════════════════════════════════
+        const KIDS_CORNER_STREAM = 'https://flmtv26.duckdns.org/iptv/channel/3.m3u8';
+        let kcHls = null;
+
+        function openKidsCornerLive() {
+            const player = document.getElementById('kcPlayer');
+            const video = document.getElementById('kcVideo');
+            const msg = document.getElementById('kcMsg');
+            msg.textContent = 'Tuning in to Kids Corner... 📺';
+            msg.style.display = 'block';
+            player.classList.add('active');
+
+            const onPlaying = () => { msg.style.display = 'none'; };
+            video.addEventListener('playing', onPlaying, { once: true });
+
+            if (window.Hls && Hls.isSupported()) {
+                kcHls = new Hls({ liveSyncDurationCount: 3, manifestLoadingMaxRetry: 6, levelLoadingMaxRetry: 6 });
+                kcHls.loadSource(KIDS_CORNER_STREAM);
+                kcHls.attachMedia(video);
+                kcHls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); });
+                kcHls.on(Hls.Events.ERROR, (evt, data) => {
+                    if (!data.fatal) return;
+                    if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+                        msg.textContent = 'Kids Corner is warming up... one moment! ⏳';
+                        msg.style.display = 'block';
+                        setTimeout(() => { if (kcHls) kcHls.startLoad(); }, 3000);
+                    } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                        kcHls.recoverMediaError();
+                    } else {
+                        msg.textContent = 'Kids Corner is resting right now. Try again soon! 📺';
+                        msg.style.display = 'block';
+                    }
+                });
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                video.src = KIDS_CORNER_STREAM;
+                video.play().catch(() => {});
+            } else {
+                msg.textContent = 'This device cannot play live TV here. Try another device! 📺';
+            }
+
+            setTimeout(() => { document.getElementById('kcCloseBtn').focus(); }, 100);
+        }
+
+        function closeKidsCornerLive() {
+            const player = document.getElementById('kcPlayer');
+            const video = document.getElementById('kcVideo');
+            if (kcHls) { kcHls.destroy(); kcHls = null; }
+            video.pause();
+            video.removeAttribute('src');
+            video.load();
+            player.classList.remove('active');
+            const card = document.getElementById('kcOwnCard');
+            if (card) card.focus();
+        }
+
+        // Remote / keyboard while the live player is open:
+        // Back or Escape closes the player (instead of leaving the page).
+        window.addEventListener('keydown', (e) => {
+            if (!document.getElementById('kcPlayer').classList.contains('active')) return;
+            const k = e.key;
+            if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack') {
+                e.preventDefault(); e.stopImmediatePropagation();
+                closeKidsCornerLive();
+            } else if (k === 'Enter' || k === ' ') {
+                if (document.activeElement && document.activeElement.id === 'kcCloseBtn') {
+                    e.preventDefault(); e.stopImmediatePropagation();
+                    closeKidsCornerLive();
+                }
+            } else if (k.indexOf('Arrow') === 0) {
+                // keep the remote from moving around the page behind the player
+                e.stopImmediatePropagation();
+            }
+        }, true);
 
         // ═══════════════════════════════════════════════════════════════
         // LOAD GAMES
