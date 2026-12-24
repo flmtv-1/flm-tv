@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FLM TV · advertise.html · Sponsor package page · VERSION 2026-12-23 RED · Powered by Zaina Juliette -->
+<!-- FLM TV · advertise.html · Sponsor package page · VERSION 2026-12-23b RED · founding flat rates · Powered by Zaina Juliette -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -177,6 +177,18 @@ footer .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; gap:
 footer a { color:#d4d4d8; }
 footer b { color:var(--red) !important; }
 
+/* founding sponsor flat rates */
+.flat-grid { display:grid; grid-template-columns:1fr 1.5fr; gap:24px; margin-top:36px; align-items:stretch; }
+.flat-pair { display:flex; gap:40px; margin-top:14px; }
+.flat-pair .price { margin-top:0; }
+.flat-table { width:100%; border-collapse:collapse; margin:16px 0 22px; }
+.flat-table th { text-align:right; font-weight:900; font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--grey); padding:0 0 10px; }
+.flat-table th:first-child, .flat-table td:first-child { text-align:left; }
+.flat-table td { padding:12px 0; border-top:1px solid var(--line); font-weight:800; font-size:17px; }
+.flat-table td:not(:first-child) { text-align:right; font-family:var(--head); font-weight:400; font-size:44px; color:var(--red); padding-left:24px; }
+@media (max-width: 1000px) { .flat-grid { grid-template-columns:1fr; } }
+@media (max-width: 640px) { .flat-table td:not(:first-child) { font-size:32px; } }
+
 /* Show Sponsor tag sits on the top edge, so all four prices line up */
 .tier { position:relative; }
 .tier.star .ribbon { position:absolute; top:-16px; left:24px; margin:0; }
@@ -228,6 +240,7 @@ footer b { color:var(--red) !important; }
     <nav class="topnav">
       <a class="hide-sm" href="#packages">Packages</a>
       <a class="hide-sm" href="#rates">Rates</a>
+      <a class="hide-sm" href="#flat-rates">Flat rates</a>
       <a class="hide-sm" href="#contact">Contact</a>
       <a class="btn btn-gold btn-sm" href="live.html"><i class="fas fa-play"></i> Watch Live</a>
     </nav>
@@ -382,6 +395,36 @@ footer b { color:var(--red) !important; }
           <tr><td>Live events &amp; concerts</td><td class="note">On-stage, on-screen and on-air presence</td><td class="r">Custom quote</td></tr>
         </tbody>
       </table>
+
+      <!-- FOUNDING SPONSOR FLAT RATES -->
+      <div class="flat" id="flat-rates">
+        <p class="eyebrow" style="margin-top:70px;">Founding sponsor flat rates · :30 &amp; :60 commercials</p>
+        <h2>First in line. <i>Best deal in town.</i></h2>
+        <p class="lede">One simple price for your commercial, airing between shows across the network. These founding rates are for our first sponsors: sign by March 31, 2027 and keep them for 12 months.</p>
+        <div class="flat-grid">
+          <div class="tier">
+            <p class="tname">Weekly Starter</p>
+            <p class="per">3 airings a day · 21 a week</p>
+            <div class="flat-pair">
+              <div><p class="per">:30</p><p class="price">$195</p></div>
+              <div><p class="per">:60</p><p class="price">$325</p></div>
+            </div>
+            <p class="pitch">Try us out for a week. First-time sponsors only.</p>
+            <a class="btn btn-ghost btn-sm" href="#contact" data-pkg="Weekly"><i class="fas fa-envelope"></i> Contact us</a>
+          </div>
+          <div class="tier star">
+            <span class="ribbon">Best value</span>
+            <p class="tname">Monthly</p>
+            <table class="flat-table">
+              <tr><th>Airings</th><th>:30</th><th>:60</th></tr>
+              <tr><td>2 a day · about 60 a month</td><td>$350</td><td>$600</td></tr>
+              <tr><td>3 a day · about 90 a month</td><td>$500</td><td>$850</td></tr>
+            </table>
+            <a class="btn btn-gold btn-sm" href="#contact" data-pkg="Monthly"><i class="fas fa-envelope"></i> Contact us</a>
+          </div>
+        </div>
+        <p class="pay-note" style="text-align:left;">Commitment savings and the 15% agency commission apply. Rates will rise as the network grows, so founding sponsors keep the best deal.</p>
+      </div>
     </div>
   </section>
 
@@ -474,6 +517,8 @@ footer b { color:var(--red) !important; }
               <option>Rising Star ($750/month)</option>
               <option>Headliner ($1,500/month)</option>
               <option>Showstopper ($3,000/month)</option>
+              <option>Weekly Starter flat rate (:30 / :60)</option>
+              <option>Monthly flat rate (:30 / :60)</option>
               <option>À la carte placements</option>
               <option>Cultural moment flight</option>
               <option>Agency partnership</option>
