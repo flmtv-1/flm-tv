@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- FLM TV kids-corner.html · VERSION 2026-12-24 · no admin key, signs in as ENTER FLM -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -816,14 +817,54 @@
         
         const JELLYFIN_CONFIG = {
             SERVER: 'https://flmtv.com/jellyfin',
-            API_KEY: '62131ee22c0141c6b651be75a7444350',
-            USER_ID: '2562494c1df24f8789cd0ad8a38a7bf4',
+            API_KEY: '',   // filled in at page load with the ENTER FLM login (no admin key in this page)
+            USER_ID: '',   // filled in at page load
             COMICS_LIBRARY_ID: '55a4ec8198568dc0d53d77ce31ef582e',     // BIG KIDS COMICS (CBR - opens in Jellyfin)
             STORYBOOKS_LIBRARY_ID: 'c0008eeeb6b0a99b8450194800eb77d4', // STORY TIME (PDFs - built-in reader)
             AUDIOBOOKS_LIBRARY_ID: '82157e90ee02c1ced8b2c9db574b0054', // AUDIO STORIES
             CARTOONS_LIBRARY_ID: '721f4a924b7d17ff69c721701538b3be',   // KIDS WORLD (Cartoons/TV)
             GAMES_LIBRARY_ID: null
         };
+
+        // ═══════════════════════════════════════════════════════════════
+        // SIGN IN AS ENTER FLM (the public, watch-only account)
+        // The page no longer carries the admin API key. It signs in as
+        // ENTER FLM when it opens and uses that login for everything.
+        // The login is remembered so the page doesn't sign in on every visit.
+        // ═══════════════════════════════════════════════════════════════
+        const KC_LOGIN_KEY = 'flm_kc_public_login';
+        async function kcSignIn(force) {
+            if (!force) {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(KC_LOGIN_KEY) || 'null');
+                    if (saved && saved.token && saved.userId) {
+                        JELLYFIN_CONFIG.API_KEY = saved.token;
+                        JELLYFIN_CONFIG.USER_ID = saved.userId;
+                        // quick check that the saved login still works
+                        const ok = await fetch(`${JELLYFIN_CONFIG.SERVER}/Users/${saved.userId}?api_key=${saved.token}`).then(r => r.ok).catch(() => false);
+                        if (ok) return true;
+                    }
+                } catch (e) {}
+            }
+            const res = await fetch(`${JELLYFIN_CONFIG.SERVER}/Users/AuthenticateByName`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Emby-Authorization': 'MediaBrowser Client="FLM TV Kids Corner", Device="Web", DeviceId="flmtv-kids-corner", Version="1.0.0"'
+                },
+                body: JSON.stringify({ Username: 'ENTER FLM', Pw: '' })
+            });
+            if (!res.ok) throw new Error('ENTER FLM sign-in failed: ' + res.status);
+            const data = await res.json();
+            JELLYFIN_CONFIG.API_KEY = data.AccessToken;
+            JELLYFIN_CONFIG.USER_ID = data.User.Id;
+            try { localStorage.setItem(KC_LOGIN_KEY, JSON.stringify({ token: data.AccessToken, userId: data.User.Id })); } catch (e) {}
+            return true;
+        }
+        const kcReady = kcSignIn(false).catch(() => kcSignIn(true)).catch(err => {
+            console.error('Kids Corner could not sign in:', err);
+            return false;
+        });
 
         // ═══════════════════════════════════════════════════════════════
         // BOOKS, AUDIOBOOKS, CARTOONS, AND GAMES - LOADED FROM JELLYFIN
@@ -907,6 +948,7 @@
 
         async function loadComics() {
             const grid = document.getElementById('comicsGrid');
+            await kcReady;
 
             function cleanBookName(name) {
                 return name
@@ -931,7 +973,6 @@
                     const imgUrl = book.ImageTags && book.ImageTags.Primary
                         ? `${JELLYFIN_CONFIG.SERVER}/Items/${book.Id}/Images/Primary?maxHeight=400&quality=90&tag=${book.ImageTags.Primary}&api_key=${JELLYFIN_CONFIG.API_KEY}`
                         : null;
-                    const jellyfinUrl = `https://flmtv.com/jellyfin/web/index.html?api_key=${JELLYFIN_CONFIG.API_KEY}#/details?id=${book.Id}&serverId=db6bb6388c8c4c70825698639853ede6`;
                     return `<div class="book-card" onclick="openComic('${book.Id}', '${cleanBookName(book.Name)}')">
                         <div class="card-art">${imgUrl ? `<img src="${imgUrl}" alt="${book.Name}" class="book-poster" loading="lazy">` : '<div class="book-cover"><i class="fas fa-book"></i></div>'}<div class="card-actions"><span class="card-watch-btn"><i class="fas fa-book-open"></i> READ</span></div></div>
                         <div class="book-title">${cleanBookName(book.Name)}</div>
@@ -950,6 +991,7 @@
         
         async function loadStoryBooks() {
             const grid = document.getElementById('storybooksGrid');
+            await kcReady;
             
             try {
                 const url = `${JELLYFIN_CONFIG.SERVER}/Users/${JELLYFIN_CONFIG.USER_ID}/Items?ParentId=${JELLYFIN_CONFIG.STORYBOOKS_LIBRARY_ID}&Recursive=true&IncludeItemTypes=Book&Fields=Path&SortBy=SortName&api_key=${JELLYFIN_CONFIG.API_KEY}`;
@@ -1007,6 +1049,7 @@
         
         async function loadAudiobooks() {
             const grid = document.getElementById('audiobooksGrid');
+            await kcReady;
             
             try {
                 const url = `${JELLYFIN_CONFIG.SERVER}/Users/${JELLYFIN_CONFIG.USER_ID}/Items?ParentId=${JELLYFIN_CONFIG.AUDIOBOOKS_LIBRARY_ID}&Recursive=true&IncludeItemTypes=MusicAlbum&Fields=Path&SortBy=SortName&api_key=${JELLYFIN_CONFIG.API_KEY}`;
@@ -1061,13 +1104,13 @@
         
         async function loadCartoons() {
             const grid = document.getElementById('cartoonsGrid');
+            await kcReady;
             
             console.log('🎬 Starting to load cartoons...');
             
             try {
                 const url = `${JELLYFIN_CONFIG.SERVER}/Users/${JELLYFIN_CONFIG.USER_ID}/Items?ParentId=${JELLYFIN_CONFIG.CARTOONS_LIBRARY_ID}&Recursive=true&IncludeItemTypes=Series&Fields=Path&SortBy=SortName&api_key=${JELLYFIN_CONFIG.API_KEY}`;
                 
-                console.log('📡 Fetching from:', url);
                 
                 const response = await fetch(url);
                 const data = await response.json();
@@ -1132,6 +1175,7 @@
 
         async function loadLiveKidsTV() {
             const grid = document.getElementById('liveTvGrid');
+            await kcReady;
             try {
                 const url = `${JELLYFIN_CONFIG.SERVER}/LiveTv/Channels?api_key=${JELLYFIN_CONFIG.API_KEY}&UserId=${JELLYFIN_CONFIG.USER_ID}&EnableImages=true&ImageTypeLimit=1&EnableUserData=false&Limit=5000`;
                 const response = await fetch(url);
@@ -1379,6 +1423,7 @@
         let rendition = null;
 
         async function openBook(index) {
+            await kcReady;
             const book = BOOKS[index];
             
             console.log('📖 Opening EPUB book:', book.name);
@@ -1392,7 +1437,6 @@
             // Get EPUB file URL from Jellyfin - use stream endpoint with proper authentication
             const epubUrl = `${JELLYFIN_CONFIG.SERVER}/Items/${book.id}/Download?api_key=${JELLYFIN_CONFIG.API_KEY}`;
             
-            console.log('📥 Fetching EPUB from:', epubUrl);
             console.log('📋 Book details:', book);
             
             try {
@@ -1464,7 +1508,6 @@
             
             const pdfUrl = book.file;
             
-            console.log('📥 Loading PDF from:', pdfUrl);
             
             try {
                 const loadingTask = pdfjsLib.getDocument(pdfUrl);
