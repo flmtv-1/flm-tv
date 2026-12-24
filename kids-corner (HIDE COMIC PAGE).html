@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kids Corner - FLM TV</title>
+    <link rel="icon" type="image/png" href="assets/logos/flm-logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- EPUB.js for reading EPUB books -->
+    <script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
+    
+    <!-- PDF.js for reading PDF books -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <!-- HLS.js for the FLM Kids Corner 24/7 live channel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Segoe UI Emoji', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #ffd700;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .back-btn {
+            background: #22c55e;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #1ea34a;
+            transform: scale(1.05);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Section Tabs */
+        .section-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 3px solid transparent;
+            padding: 1rem 2rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .tab-btn.active {
+            background: #ffd700;
+            color: #333;
+            border-color: #fff;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.5);
+        }
+
+        /* Section Content */
+        .section-content {
+            display: none;
+        }
+
+        .section-content.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Books Grid - auto-fill so device decides column count */
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 3rem;
+            align-items: start;
+        }
+
+        /* Coloring Cards - SMALL SQUARES */
+        #coloringGallery.books-grid {
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 0.75rem;
+        }
+        
+        #coloringGallery .book-card {
+            padding: 0.4rem;
+        }
+        
+        #coloringGallery .book-cover {
+            height: 110px;
+            width: 100%;
+        }
+        
+        #coloringGallery .book-title {
+            font-size: 0.7rem;
+            margin-top: 0.3rem;
+        }
+        
+        #coloringGallery .book-type {
+            font-size: 0.65rem;
+        }
+
+        .book-card {
+            background: transparent;
+            border-radius: 8px;
+            padding: 0;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            min-width: 0;
+            overflow: hidden;
+            box-shadow: none;
+        }
+
+        .book-card:hover {
+            transform: scale(1.03);
+        }
+
+        .book-cover {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .book-cover i {
+            font-size: 4rem;
+            color: white;
+        }
+
+        .book-poster {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Fixed height title area so rows never go uneven */
+        .book-title {
+            font-size: 0.78rem;
+            color: #ffffff;
+            text-align: center;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-top: 0.4rem;
+            padding: 0 0.2rem;
+            height: 2.2rem;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        }
+
+        .book-type {
+            display: none;
+        }
+
+        /* Games Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .game-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+
+        .game-icon i {
+            font-size: 3rem;
+            color: white;
+        }
+
+        .game-name {
+            font-size: 1.2rem;
+            color: #333;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .game-description {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Book Reader Overlay */
+        .reader-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.98);
+            z-index: 10000;
+        }
+
+        .reader-overlay.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .reader-header {
+            padding: 1rem 2rem;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #ffd700;
+        }
+
+        .reader-title {
+            font-size: 1.5rem;
+            color: #ffd700;
+        }
+
+        .close-reader {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .close-reader:hover {
+            background: #dc2626;
+        }
+
+        .reader-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 2rem;
+        }
+
+        /* Navigation */
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #ffd700;
+            color: #333;
+            border: none;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 2rem;
+            transition: all 0.3s ease;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .nav-arrow:hover:not(:disabled) {
+            background: #ffed4e;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .nav-arrow.left {
+            left: 0.5rem;
+        }
+
+        .nav-arrow.right {
+            right: 0.5rem;
+        }
+
+        .nav-arrow:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .reader-content {
+                padding: 0.5rem 4rem;
+            }
+            .nav-arrow {
+                width: 44px;
+                height: 44px;
+                font-size: 1.2rem;
+            }
+            .nav-arrow.left { left: 0.25rem; }
+            .nav-arrow.right { right: 0.25rem; }
+        }
+
+        .page-counter {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffd700;
+            color: #333;
+            padding: 1rem 2rem;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.5);
+            z-index: 100;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 4rem;
+            font-size: 1.5rem;
+        }
+
+        .loading i {
+            font-size: 4rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .header {
+                padding: 0.75rem 1rem;
+            }
+            .logo {
+                font-size: 1.4rem;
+            }
+            .back-btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+            .container {
+                padding: 1rem;
+            }
+            .section-tabs {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                justify-content: center;
+            }
+            .tab-btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.85rem;
+                border-radius: 14px;
+                flex: 0 1 auto;
+            }
+            .section-title {
+                font-size: 1.5rem;
+                margin-bottom: 1rem;
+            }
+            .games-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            .nav-arrow {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .tab-btn {
+                font-size: 0.75rem;
+                padding: 0.5rem 0.75rem;
+            }
+        }
+
+        /* Live Kids TV */
+        .tab-live { position: relative; }
+        .tab-live-dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: liveBlink 1.2s infinite; }
+        @keyframes liveBlink { 50% { opacity: 0.25; } }
+        .live-sub { text-align: center; margin: -1.2rem 0 2rem; font-size: 1.1rem; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+        .live-sub span { color: #ffd700; font-weight: 700; }
+        .live-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
+        .live-card { position: relative; border-radius: 20px; overflow: hidden; cursor: pointer; background: rgba(255,255,255,0.95);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+        .live-card:hover, .live-card:focus { transform: scale(1.05) rotate(-1deg); box-shadow: 0 10px 30px rgba(255,215,0,0.5); outline: 4px solid #ffd700; }
+        .live-logo { aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; padding: 1rem;
+            background: radial-gradient(circle at 50% 40%, #ffffff, #e9e4ff); }
+        .live-logo img { max-width: 85%; max-height: 85%; object-fit: contain; }
+        .live-logo .abbr { font-size: 2.6rem; font-weight: 900; color: #764ba2; }
+        .live-name { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; text-align: center; font-weight: 800; font-size: 1.15rem; padding: 0.8rem 0.5rem; }
+        .live-badge { position: absolute; top: 10px; left: 10px; display: flex; align-items: center; gap: 6px; background: #ef4444; color: #fff;
+            font-size: 0.8rem; font-weight: 800; padding: 4px 10px; border-radius: 12px; letter-spacing: 1px; }
+        .live-badge i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: liveBlink 1.2s infinite; }
+        .es-badge { position: absolute; top: 10px; right: 10px; background: #ffd700; color: #333; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 12px; }
+        @media (max-width: 768px) { .live-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; } .live-name { font-size: 0.95rem; } .live-sub { font-size: 0.9rem; margin-top: -0.5rem; } }
+
+        /* FLM's own Kids Corner 24/7 channel */
+        .kc-own-title { text-align: center; color: #ffd700; font-size: 1.5rem; font-weight: 900; margin: 0 0 1rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .kc-own-grid { display: flex; justify-content: center; margin-bottom: 2.5rem; }
+        .kc-own-grid .live-card { width: 100%; max-width: 420px; }
+        .kc-own-logo { position: relative; padding: 0; overflow: hidden; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .kc-own-logo canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s ease; }
+        .kc-own-logo canvas.on { opacity: 1; }
+        .kc-own-logo .kc-own-word { position: absolute; left: 12px; bottom: 10px; z-index: 3; font-size: 1.5rem; font-weight: 900; color: #ffd700; text-shadow: 2px 2px 6px rgba(0,0,0,0.9); }
+
+        /* Banner */
+        .kc-banner { position: relative; width: 100%; height: clamp(230px, 46vh, 480px); border-radius: 24px; overflow: hidden; cursor: pointer;
+            margin-bottom: 2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 10px 35px rgba(0,0,0,0.35); border: 4px solid rgba(255,215,0,0.85); }
+        .kc-banner:hover, .kc-banner:focus { outline: none; border-color: #fff; box-shadow: 0 0 0 4px #ffd700, 0 12px 40px rgba(255,215,0,0.45); }
+        .kc-banner video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.8s ease; z-index: 1; }
+        .kc-banner video.on { opacity: 1; }
+        .kc-banner-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+            background: linear-gradient(90deg, rgba(20,10,60,0.85) 0%, rgba(20,10,60,0.45) 40%, transparent 70%),
+                        linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 45%); }
+        .kc-banner-info { position: absolute; z-index: 3; left: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center;
+            align-items: flex-start; gap: 0.6rem; padding: 0 2.5rem 0 2rem; max-width: 55%; }
+        .kc-live-pill { display: inline-flex; align-items: center; gap: 8px; background: #ef4444; color: #fff; font-weight: 900; font-size: 0.9rem;
+            letter-spacing: 1.5px; padding: 6px 14px; border-radius: 20px; box-shadow: 0 4px 14px rgba(239,68,68,0.5); }
+        .kc-live-pill i { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: liveBlink 1.2s infinite; }
+        .kc-banner-title { font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1; color: #ffd700; font-weight: 900;
+            text-shadow: 3px 3px 0 #764ba2, 6px 6px 14px rgba(0,0,0,0.6); animation: kcWiggle 4s ease-in-out infinite; transform-origin: left center; }
+        @keyframes kcWiggle { 0%, 88%, 100% { transform: rotate(0deg); } 92% { transform: rotate(-2deg); } 96% { transform: rotate(2deg); } }
+        .kc-banner-tag { font-size: 1.15rem; font-weight: 700; color: #fff; text-shadow: 1px 1px 4px rgba(0,0,0,0.8); }
+        .kc-banner-btn { margin-top: 0.4rem; display: inline-flex; align-items: center; gap: 10px; background: #ffd700; color: #333; font-family: Arial, sans-serif;
+            font-weight: 900; font-size: 1rem; letter-spacing: 1px; padding: 0.8rem 1.6rem; border-radius: 30px; box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+            transition: transform 0.2s ease; }
+        .kc-banner:hover .kc-banner-btn, .kc-banner:focus .kc-banner-btn { transform: scale(1.08); }
+        .kc-btn-row { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.4rem; }
+        .kc-btn-row .kc-banner-btn { margin-top: 0; font-size: 1.6rem; padding: 0.9rem 2.4rem; border-radius: 40px; letter-spacing: 3px;
+            border: 4px solid #fff; animation: kcPulse 1.6s ease-in-out infinite; }
+        .kc-btn-row .kc-banner-btn i { font-size: 1.4rem; }
+        @keyframes kcPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,215,0,0.8), 0 6px 18px rgba(0,0,0,0.4); }
+                             50% { box-shadow: 0 0 0 14px rgba(255,215,0,0), 0 6px 18px rgba(0,0,0,0.4); } }
+        .kc-point { font-size: 2.8rem; line-height: 1; filter: drop-shadow(2px 3px 4px rgba(0,0,0,0.6)); animation: kcPoke 1s ease-in-out infinite; }
+        @keyframes kcPoke { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(12px); } }
+        @media (max-width: 768px) {
+            .kc-btn-row .kc-banner-btn { font-size: 1.15rem; padding: 0.65rem 1.5rem; letter-spacing: 2px; }
+            .kc-point { font-size: 2rem; }
+        }
+
+        /* Fallback: slowly moving wall of cartoon posters (used when the live stream is not playing) */
+        .kc-fallback { position: absolute; inset: 0; overflow: hidden; z-index: 0;
+            background: radial-gradient(circle at 70% 40%, #f093fb 0%, #764ba2 55%, #3b1c6e 100%); }
+        .kc-strip { display: flex; height: 100%; gap: 6px; padding: 6px 0; width: max-content; animation: kcPan 90s linear infinite; }
+        .kc-strip img { height: 100%; width: auto; border-radius: 10px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+        @keyframes kcPan { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        @media (max-width: 768px) {
+            .kc-banner { height: clamp(200px, 34vh, 300px); border-radius: 18px; margin-bottom: 1.2rem; }
+            .kc-banner-info { max-width: 80%; padding: 0 1.2rem; gap: 0.4rem; }
+            .kc-banner-tag { font-size: 0.9rem; }
+            .kc-banner-btn { font-size: 0.85rem; padding: 0.6rem 1.1rem; }
+            .kc-live-pill { font-size: 0.75rem; padding: 4px 10px; }
+        }
+        .kc-own-name { background: linear-gradient(135deg, #f5576c 0%, #764ba2 100%); }
+        .kc-own-badge { position: absolute; top: 10px; right: 10px; background: #22c55e; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 12px; }
+
+        /* Kids Corner live player */
+        .kc-player { display: none; position: fixed; inset: 0; background: #000; z-index: 10001; flex-direction: column; }
+        .kc-player.active { display: flex; }
+        .kc-player-bar { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1.5rem; background: rgba(0,0,0,0.9); border-bottom: 3px solid #ffd700; }
+        .kc-player-title { color: #ffd700; font-size: 1.4rem; font-weight: 900; display: flex; align-items: center; gap: 0.6rem; }
+        .kc-player video { flex: 1; width: 100%; min-height: 0; background: #000; }
+        .kc-player-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #fff; font-size: 1.3rem; text-align: center; pointer-events: none; text-shadow: 1px 1px 4px #000; }
+        .kc-close:focus { outline: 4px solid #ffd700; }
+
+
+/* ── Hover actions: clear WATCH NOW vs TRAILER ── */
+.card-art { position: relative; border-radius: inherit; }
+.card-actions {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
+    display: flex; flex-direction: column; gap: 6px; padding: 10px;
+    background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.6) 70%, transparent 100%);
+    border-radius: 0 0 8px 8px; opacity: 0; transition: opacity 0.2s ease; pointer-events: none;
+}
+.card-watch-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: #ffd700; color: #333; border-radius: 6px; padding: 7px 0;
+    font-family: Arial, sans-serif; font-weight: 800; font-size: 0.8rem; letter-spacing: 1px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+}
+.card-trailer-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+    background: rgba(0,0,0,0.35); color: #fff; border: 1.5px solid rgba(255,255,255,0.75);
+    border-radius: 6px; padding: 5px 0; cursor: pointer;
+    font-family: Arial, sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px;
+}
+.card-trailer-btn:hover { border-color: #ffd700; color: #ffd700; background: rgba(255,215,0,0.12); }
+@media (hover: hover) {
+    .book-card:hover .card-actions, .book-card:focus-within .card-actions { opacity: 1; pointer-events: auto; }
+    .book-card:hover .book-poster { filter: brightness(0.6); transition: filter 0.2s ease; }
+}
+
+        /* Coloring App Styles */
+        .color-btn {
+            width: 50px;
+            height: 50px;
+            border: 3px solid white;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .color-btn:hover {
+            transform: scale(1.2);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .color-btn.selected {
+            border: 5px solid #ffd700;
+            transform: scale(1.3);
+        }
+
+        #coloringSVG path, #coloringSVG polygon, #coloringSVG circle, #coloringSVG rect, #coloringSVG ellipse {
+            transition: fill 0.2s ease;
+        }
+        /* COMICS HIDDEN 2026-12-24 - delete this one line to show Big Kids Comics again */ .tab-btn[onclick*="'comics'"], #comics-section { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <i class="fas fa-star"></i>
+            Kids Corner
+        </div>
+        <a href="home.html" class="back-btn" tabindex="0" id="kidsBackBtn">
+            <i class="fas fa-home"></i> Back Home
+        </a>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- KIDS CORNER LIVE BANNER (plays channel 3, falls back to a moving poster wall) -->
+        <div class="kc-banner" id="kcBanner" tabindex="0" role="button" aria-label="Watch Kids Corner live" onclick="openKidsCornerLive()">
+            <div class="kc-fallback" id="kcBannerFallback"><div class="kc-strip"></div></div>
+            <video id="kcBannerVideo" muted autoplay playsinline></video>
+            <div class="kc-banner-shade"></div>
+            <div class="kc-banner-info">
+                <span class="kc-live-pill"><i></i>LIVE NOW · 24/7</span>
+                <h1 class="kc-banner-title">Kids Corner</h1>
+                <p class="kc-banner-tag">Cartoons &amp; family shows, all day, every day!</p>
+                <div class="kc-btn-row">
+                    <span class="kc-point" aria-hidden="true">👉</span>
+                    <span class="kc-banner-btn"><i class="fas fa-play"></i> PLAY</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Tabs -->
+        <div class="section-tabs">
+            <button class="tab-btn active" onclick="showSection('cartoons')">
+                <i class="fas fa-tv"></i>
+                Cartoons
+            </button>
+            <button class="tab-btn tab-live" onclick="showSection('livetv')">
+                <span class="tab-live-dot"></span>
+                Live Kids TV
+            </button>
+            <button class="tab-btn" onclick="showSection('comics')">
+                <i class="fas fa-book"></i>
+                Big Kids Comics
+            </button>
+            <button class="tab-btn" onclick="showSection('audiobooks')">
+                <i class="fas fa-headphones"></i>
+                Audiobooks
+            </button>
+            <button class="tab-btn" onclick="showSection('storybooks')">
+                <i class="fas fa-book-open"></i>
+                Story Books
+            </button>
+            <button class="tab-btn" onclick="showSection('games')">
+                <i class="fas fa-gamepad"></i>
+                Games
+            </button>
+        </div>
+
+        <!-- Books Section -->
+        <!-- Cartoons Section -->
+        <div id="cartoons-section" class="section-content active">
+            <h1 class="section-title">📺 Choose a Cartoon to Watch</h1>
+            <div class="books-grid" id="cartoonsGrid">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Loading cartoons...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Kids TV Section -->
+        <div id="livetv-section" class="section-content">
+            <h1 class="section-title">📡 Live Kids TV</h1>
+            <p class="live-sub">Free channels playing right now, 24/7 · <span>Canales en Español</span></p>
+
+            <!-- FLM's own 24/7 channel (ErsatzTV channel 3) -->
+            <h2 class="kc-own-title">⭐ FLM Kids Corner Channel</h2>
+            <div class="kc-own-grid">
+                <div class="live-card book-card" tabindex="0" id="kcOwnCard" onclick="openKidsCornerLive()">
+                    <div class="live-logo kc-own-logo">
+                        <div class="kc-fallback" id="kcCardFallback"><div class="kc-strip"></div></div>
+                        <canvas id="kcCardCanvas" width="480" height="270"></canvas>
+                        <div class="kc-own-word">Kids Corner</div>
+                    </div>
+                    <div class="live-badge"><i></i>LIVE</div>
+                    <div class="kc-own-badge">24/7</div>
+                    <div class="live-name kc-own-name">Kids Corner · Cartoons &amp; Family Shows</div>
+                </div>
+            </div>
+
+            <h2 class="kc-own-title">📡 More Free Kids Channels</h2>
+            <div class="live-grid" id="liveTvGrid">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Tuning in...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Big Kids Comics Section -->
+        <div id="comics-section" class="section-content">
+            <h1 class="section-title">🦸 Big Kids Comics</h1>
+            <div class="books-grid" id="comicsGrid">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Loading comics...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audiobooks Section -->
+        <div id="audiobooks-section" class="section-content">
+            <h1 class="section-title">🎧 Choose an Audiobook to Listen</h1>
+            <div class="books-grid" id="audiobooksGrid">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Loading audiobooks...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Story Books Section -->
+        <div id="storybooks-section" class="section-content">
+            <h1 class="section-title">📖 Choose a Story Book to Read</h1>
+            <div class="books-grid" id="storybooksGrid">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Loading story books...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Games Section -->
+        <div id="games-section" class="section-content">
+            <h1 class="section-title">🎮 Choose a Game to Play</h1>
+            
+            <!-- Coming Soon Message -->
+            <div style="text-align: center; padding: 4rem 2rem;">
+                <div style="background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 3rem; max-width: 600px; margin: 0 auto; box-shadow: 0 8px 30px rgba(0,0,0,0.3);">
+                    <i class="fas fa-gamepad" style="font-size: 5rem; color: #ffd700; margin-bottom: 1rem;"></i>
+                    <h2 style="color: #667eea; font-size: 2.5rem; margin-bottom: 1rem;">Coming Soon!</h2>
+                    <p style="color: #333; font-size: 1.3rem; line-height: 1.6;">
+                        Awesome games are on the way! Check back soon for fun games to play.
+                    </p>
+                    <div style="margin-top: 2rem;">
+                        <i class="fas fa-trophy" style="font-size: 3rem; color: #764ba2;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Kids Corner 24/7 Live Player -->
+    <div class="kc-player" id="kcPlayer">
+        <div class="kc-player-bar">
+            <div class="kc-player-title"><span class="tab-live-dot"></span> Kids Corner · LIVE</div>
+            <button class="close-reader kc-close" id="kcCloseBtn" onclick="closeKidsCornerLive()">
+                <i class="fas fa-times"></i> Close
+            </button>
+        </div>
+        <video id="kcVideo" controls autoplay playsinline></video>
+        <div class="kc-player-msg" id="kcMsg">Tuning in to Kids Corner... 📺</div>
+    </div>
+
+    <!-- EPUB Book Reader -->
+    <div class="reader-overlay" id="readerOverlay">
+        <div class="reader-header">
+            <div class="reader-title" id="readerTitle">Book Title</div>
+            <button class="close-reader" onclick="closeReader()">
+                <i class="fas fa-times"></i> Close
+            </button>
+        </div>
+        <div class="reader-content">
+            <button class="nav-arrow left" id="prevPage" onclick="previousPage()">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            
+            <div id="epubViewer" style="width: 80%; max-width: 800px; height: 80vh; background: white; border-radius: 15px; overflow: hidden; display: none;"></div>
+            
+            <canvas id="pdfCanvas" style="max-width: 90%; max-height: 80vh; background: white; border-radius: 15px; display: none;"></canvas>
+            
+            <button class="nav-arrow right" id="nextPage" onclick="nextPage()">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+            
+            <div class="page-counter" id="pageCounter">Loading...</div>
+        </div>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════════
+        // Configure PDF.js
+        // ═══════════════════════════════════════════════════════════════
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        
+        const JELLYFIN_CONFIG = {
+            SERVER: 'https://flmtv.com/jellyfin',
+            API_KEY: '62131ee22c0141c6b651be75a7444350',
+            USER_ID: '2562494c1df24f8789cd0ad8a38a7bf4',
+            COMICS_LIBRARY_ID: '55a4ec8198568dc0d53d77ce31ef582e',     // BIG KIDS COMICS (CBR - opens in Jellyfin)
+            STORYBOOKS_LIBRARY_ID: 'c0008eeeb6b0a99b8450194800eb77d4', // STORY TIME (PDFs - built-in reader)
+            AUDIOBOOKS_LIBRARY_ID: '82157e90ee02c1ced8b2c9db574b0054', // AUDIO STORIES
+            CARTOONS_LIBRARY_ID: '721f4a924b7d17ff69c721701538b3be',   // KIDS WORLD (Cartoons/TV)
+            GAMES_LIBRARY_ID: null
+        };
+
+        // ═══════════════════════════════════════════════════════════════
+        // BOOKS, AUDIOBOOKS, CARTOONS, AND GAMES - LOADED FROM JELLYFIN
+        // ═══════════════════════════════════════════════════════════════
+        
+        let BOOKS = [];
+        let STORYBOOKS = [];
+        let AUDIOBOOKS = [];
+        let CARTOONS = [];
+        let GAMES = [];
+
+        // ═══════════════════════════════════════════════════════════════
+        // STATE
+        // ═══════════════════════════════════════════════════════════════
+        
+        // PDF reader state
+        let currentPDF = null;
+        let currentPDFPage = 1;
+        let totalPDFPages = 0;
+        let currentReaderType = null; // 'epub' or 'pdf'
+        
+        // (EPUB state variables are defined in the EPUB BOOK READER section below)
+
+        // ═══════════════════════════════════════════════════════════════
+        // INITIALIZE
+        // ═══════════════════════════════════════════════════════════════
+        
+        window.addEventListener('load', () => {
+            loadCartoons();
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('readerOverlay').classList.contains('active')) {
+                if (e.key === 'ArrowLeft') previousPage();
+                if (e.key === 'ArrowRight') nextPage();
+                if (e.key === 'Escape') closeReader();
+            }
+        });
+
+        // ═══════════════════════════════════════════════════════════════
+        // SECTION SWITCHING - WITH ON-DEMAND LOADING
+        // ═══════════════════════════════════════════════════════════════
+        
+        let loadedSections = { cartoons: true };
+        
+        function showSection(section) {
+            document.querySelectorAll('.section-content').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`${section}-section`).classList.add('active');
+            event.target.closest('.tab-btn').classList.add('active');
+            
+            if (!loadedSections[section]) {
+                if (section === 'livetv') {
+                    loadLiveKidsTV();
+                    loadedSections.livetv = true;
+                } else if (section === 'comics') {
+                    loadComics();
+                    loadedSections.comics = true;
+                } else if (section === 'storybooks') {
+                    loadStoryBooks();
+                    loadedSections.storybooks = true;
+                } else if (section === 'audiobooks') {
+                    loadAudiobooks();
+                    loadedSections.audiobooks = true;
+                } else if (section === 'cartoons') {
+                    loadCartoons();
+                    loadedSections.cartoons = true;
+                }
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // LOAD BIG KIDS COMICS FROM JELLYFIN (CBR - opens in Jellyfin reader)
+        // ═══════════════════════════════════════════════════════════════
+        
+        async function openComic(bookId, bookName) {
+            // Open in our custom comic reader - bypasses Public user restrictions
+            window.location.href = `comic-reader.html?id=${bookId}&name=${encodeURIComponent(bookName || 'Comic')}`;
+        }
+
+        async function loadComics() {
+            const grid = document.getElementById('comicsGrid');
+
+            function cleanBookName(name) {
+                return name
+                    .replace(/\.[^.]+$/, '')
+                    .replace(/\s*\([^)]*\)\s*/g, ' ')
+                    .replace(/\s*\[[^\]]*\]\s*/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+            try {
+                const url = `${JELLYFIN_CONFIG.SERVER}/Users/${JELLYFIN_CONFIG.USER_ID}/Items?ParentId=${JELLYFIN_CONFIG.COMICS_LIBRARY_ID}&Recursive=true&IncludeItemTypes=Book&Fields=Path&SortBy=SortName&api_key=${JELLYFIN_CONFIG.API_KEY}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                const comics = data.Items || [];
+                
+                if (comics.length === 0) {
+                    grid.innerHTML = '<div class="loading"><p>No comics available yet!</p></div>';
+                    return;
+                }
+                
+                grid.innerHTML = comics.map(book => {
+                    const imgUrl = book.ImageTags && book.ImageTags.Primary
+                        ? `${JELLYFIN_CONFIG.SERVER}/Items/${book.Id}/Images/Primary?maxHeight=400&quality=90&tag=${book.ImageTags.Primary}&api_key=${JELLYFIN_CONFIG.API_KEY}`
+                        : null;
+                    const jellyfinUrl = `https://flmtv.com/jellyfin/web/index.html?api_key=${JELLYFIN_CONFIG.API_KEY}#/details?id=${book.Id}&serverId=db6bb6388c8c4c70825698639853ede6`;
+                    return `<div class="book-card" onclick="openComic('${book.Id}', '${cleanBookName(book.Name)}')">
+                        <div class="card-art">${imgUrl ? `<img src="${imgUrl}" alt="${book.Name}" class="book-poster" loading="lazy">` : '<div class="book-cover"><i class="fas fa-book"></i></div>'}<div class="card-actions"><span class="card-watch-btn"><i class="fas fa-book-open"></i> READ</span></div></div>
+                        <div class="book-title">${cleanBookName(book.Name)}</div>
+                        <span class="book-type">📚 COMIC</span>
+                    </div>`;
+                }).join('');
+            } catch(e) {
+                console.error('Error loading comics:', e);
+                grid.innerHTML = '<div class="loading"><p style="color:#ff6b6b;">Could not load comics</p></div>';
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // LOAD STORY BOOKS (PDFs) FROM JELLYFIN
+        // ═══════════════════════════════════════════════════════════════
+        
+        async function loadStoryBooks() {
+            const grid = document.getElementById('storybooksGrid');
+            
+            try {
+                const url = `${JELLYFIN_CONFIG.SERVER}/Users/${JELLYFIN_CONFIG.USER_ID}/Items?ParentId=${JELLYFIN_CONFIG.STORYBOOKS_LIBRARY_ID}&Recursive=true&IncludeItemTypes=Book&Fields=Path&SortBy=SortName&api_key=${JELLYFIN_CONFIG.API_KEY}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                STORYBOOKS = (data.Items || []).map(book => ({
+                    id: book.Id,
+                    name: book.Name,
+                    file: `${JELLYFIN_CONFIG.SERVER}/Items/${book.Id}/Download?api_key=${JELLYFIN_CONFIG.API_KEY}`,
+                    type: book.Path ? book.Path.split('.').pop().toUpperCase() : 'PDF',
+                    imageUrl: book.ImageTags && book.ImageTags.Primary
+                        ? `${JELLYFIN_CONFIG.SERVER}/Items/${book.Id}/Images/Primary?maxHeight=400&quality=90&tag=${book.ImageTags.Primary}&api_key=${JELLYFIN_CONFIG.API_KEY}`
+                        : null
+                }));
+                
+                displayStoryBooks();
+            } catch (error) {
+                console.error('Error loading story books:', error);
+                grid.innerHTML = `
+                    <div class="loading">
+                        <p style="color: #ff6b6b;">Oops! Could not load books</p>
+                        <p style="font-size: 1rem; margin-top: 1rem;">Ask a grown-up to check the connection!</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function displayStoryBooks() {
+            const grid = document.getElementById('storybooksGrid');
+            
+            if (STORYBOOKS.length === 0) {
+                grid.innerHTML = `
+                    <div class="loading">
+                        <p>No story books available yet!</p>
+                        <p style="font-size: 1rem; margin-top: 1rem;">Ask a grown-up to add some books 📚</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = STORYBOOKS.map((book, index) => `
+                <div class="book-card" onclick="openStoryBook(${index})">
+                    <div class="card-art">${book.imageUrl ? `<img src="${book.imageUrl}" alt="${book.name}" class="book-poster" loading="lazy">` : '<div class="book-cover"><i class="fas fa-book-open"></i></div>'}<div class="card-actions"><span class="card-watch-btn"><i class="fas fa-book-open"></i> READ</span></div></div>
+                    <div class="book-title">${book.name}</div>
+                    <span class="book-type">${book.type}</span>
+                </div>
+            `).join('');
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // LOAD AUDIOBOOKS FROM JELLYFIN
+        // ═══════════════════════════════════════════════════════════════
+        
+        async function loadAudiobooks() {
+            const grid = document.getElementById('audiobooksGrid');
+            
+            try {
+                const url = `${JELLYFIN_CONFIG.SERVER}/Users/${JELLYFIN_CONFIG.USER_ID}/Items?ParentId=${JELLYFIN_CONFIG.AUDIOBOOKS_LIBRARY_ID}&Recursive=true&IncludeItemTypes=MusicAlbum&Fields=Path&SortBy=SortName&api_key=${JELLYFIN_CONFIG.API_KEY}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                AUDIOBOOKS = (data.Items || []).map(audio => ({
+                    id: audio.Id,
+                    name: audio.Name,
+                    type: 'AUDIO',
+                    imageUrl: audio.ImageTags && audio.ImageTags.Primary
+                        ? `${JELLYFIN_CONFIG.SERVER}/Items/${audio.Id}/Images/Primary?maxHeight=400&quality=90&tag=${audio.ImageTags.Primary}&api_key=${JELLYFIN_CONFIG.API_KEY}`
+                        : null
+                }));
+                
+                displayAudiobooks();
+            } catch (error) {
+                console.error('Error loading audiobooks:', error);
+                grid.innerHTML = `
+                    <div class="loading">
+                        <p style="color: #ff6b6b;">Could not load audiobooks</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function displayAudiobooks() {
+            const grid = document.getElementById('audiobooksGrid');
+            
+            if (AUDIOBOOKS.length === 0) {
+                grid.innerHTML = `
+                    <div class="loading">
+                        <p>No audiobooks available yet!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = AUDIOBOOKS.map((audio, index) => `
+                <div class="book-card" onclick="openAudiobook(${index})">
+                    <div class="card-art">${audio.imageUrl ? `<img src="${audio.imageUrl}" alt="${audio.name}" class="book-poster" loading="lazy">` : '<div class="book-cover"><i class="fas fa-headphones"></i></div>'}<div class="card-actions"><span class="card-watch-btn"><i class="fas fa-headphones"></i> LISTEN</span></div></div>
+                    <div class="book-title">${audio.name}</div>
+                    <span class="book-type">🎧 AUDIO</span>
+                </div>
+            `).join('');
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // LOAD CARTOONS FROM JELLYFIN
+        // ═══════════════════════════════════════════════════════════════
+        
+        async function loadCartoons() {
+            const grid = document.getElementById('cartoonsGrid');
+            
+            console.log('🎬 Starting to load cartoons...');
+            
+            try {
+                const url = `${JELLYFIN_CONFIG.SERVER}/Users/${JELLYFIN_CONFIG.USER_ID}/Items?ParentId=${JELLYFIN_CONFIG.CARTOONS_LIBRARY_ID}&Recursive=true&IncludeItemTypes=Series&Fields=Path&SortBy=SortName&api_key=${JELLYFIN_CONFIG.API_KEY}`;
+                
+                console.log('📡 Fetching from:', url);
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                console.log('✅ Got response:', data);
+                console.log('📊 Number of items:', data.Items ? data.Items.length : 0);
+                
+                CARTOONS = (data.Items || []).map(show => ({
+                    id: show.Id,
+                    name: show.Name,
+                    type: 'TV',
+                    imageUrl: show.ImageTags && show.ImageTags.Primary
+                        ? `${JELLYFIN_CONFIG.SERVER}/Items/${show.Id}/Images/Primary?maxHeight=400&quality=90&tag=${show.ImageTags.Primary}&api_key=${JELLYFIN_CONFIG.API_KEY}`
+                        : null
+                }));
+                
+                console.log('🎬 Mapped CARTOONS:', CARTOONS);
+
+                displayCartoons();
+                if (typeof kcFillFallbacks === 'function') kcFillFallbacks();
+            } catch (error) {
+                console.error('❌ Error loading cartoons:', error);
+                grid.innerHTML = `
+                    <div class="loading">
+                        <p style="color: #ff6b6b;">Could not load cartoons</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function displayCartoons() {
+            const grid = document.getElementById('cartoonsGrid');
+            
+            if (CARTOONS.length === 0) {
+                grid.innerHTML = `
+                    <div class="loading">
+                        <p>No cartoons available yet!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = CARTOONS.map((show, index) => `
+                <div class="book-card" onclick="openCartoon(${index})">
+                    <div class="card-art">${show.imageUrl ? `<img src="${show.imageUrl}" alt="${show.name}" class="book-poster" loading="lazy">` : '<div class="book-cover"><i class="fas fa-tv"></i></div>'}<div class="card-actions"><span class="card-watch-btn"><i class="fas fa-play"></i> WATCH</span></div></div>
+                    <div class="book-title">${show.name}</div>
+                    <span class="book-type">📺 TV</span>
+                </div>
+            `).join('');
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // LIVE KIDS TV — free stations picked from the TV Stations list.
+        // To add or remove one, edit this list (part of the station's name is enough).
+        // ═══════════════════════════════════════════════════════════════
+        const LIVE_KIDS_STATIONS = [
+            { find: 'kids movie club', label: 'Kids Movie Club' },
+            { find: 'kids flix',       label: 'Kids Flix' },
+            { find: 'cine familiar',   label: 'Cine Familiar', spanish: true },
+            { find: 'maxine family',   label: 'Maxine Family', spanish: true }
+        ];
+
+        async function loadLiveKidsTV() {
+            const grid = document.getElementById('liveTvGrid');
+            try {
+                const url = `${JELLYFIN_CONFIG.SERVER}/LiveTv/Channels?api_key=${JELLYFIN_CONFIG.API_KEY}&UserId=${JELLYFIN_CONFIG.USER_ID}&EnableImages=true&ImageTypeLimit=1&EnableUserData=false&Limit=5000`;
+                const response = await fetch(url);
+                const data = await response.json();
+                const all = data.Items || [];
+                const norm = t => (t || '').toLowerCase().replace(/[^a-z0-9]/g, '');   // ignore spaces and dashes
+                const picked = [];
+                LIVE_KIDS_STATIONS.forEach(st => {
+                    const matches = all.filter(ch => norm(ch.Name).includes(norm(st.find)));
+                    const ch = matches.find(c => c.ImageTags && c.ImageTags.Primary) || matches[0];
+                    if (ch) picked.push({ ch, st });
+                });
+                if (!picked.length) {
+                    grid.innerHTML = '<div class="loading"><p>Live channels are resting right now. Try again soon! 📺</p></div>';
+                    return;
+                }
+                grid.innerHTML = picked.map(({ ch, st }) => {
+                    const img = ch.ImageTags && ch.ImageTags.Primary
+                        ? `${JELLYFIN_CONFIG.SERVER}/Items/${ch.Id}/Images/Primary?maxHeight=240&quality=90&api_key=${JELLYFIN_CONFIG.API_KEY}`
+                        : null;
+                    const abbr = st.label.split(' ').map(w => w[0]).join('').toUpperCase();
+                    return `<div class="live-card book-card" tabindex="0" onclick="window.location.href='movie-frame.html?id=${ch.Id}'">
+                        <div class="live-logo">${img ? `<img src="${img}" alt="${st.label}" loading="lazy" onerror="this.outerHTML='<div class=&quot;abbr&quot;>${abbr}</div>'">` : `<div class="abbr">${abbr}</div>`}</div>
+                        <div class="live-badge"><i></i>LIVE</div>
+                        ${st.spanish ? '<div class="es-badge">🇲🇽 En Español</div>' : ''}
+                        <div class="live-name">${st.label}</div>
+                    </div>`;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading live kids TV:', error);
+                grid.innerHTML = '<div class="loading"><p style="color:#ff6b6b;">Could not load live channels</p></div>';
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // FLM KIDS CORNER 24/7 — ErsatzTV channel 3
+        // ═══════════════════════════════════════════════════════════════
+        const KIDS_CORNER_STREAM = 'https://flmtv26.duckdns.org/iptv/channel/3.m3u8';
+        let kcHls = null;
+
+        // ── Banner: muted live preview of channel 3 ──
+        // If the stream isn't playing, the moving poster wall shows instead, so nothing looks broken.
+        const kcB = { hls: null, playing: false, startTimer: null, retryTimer: null, playerOpen: false };
+
+        function kcBannerVideo() { return document.getElementById('kcBannerVideo'); }
+
+        function startBannerStream() {
+            if (kcB.playerOpen || document.hidden) return;
+            stopBannerStream();
+            const video = kcBannerVideo();
+            video.muted = true;
+            video.onplaying = () => {
+                kcB.playing = true;
+                clearTimeout(kcB.startTimer);
+                video.classList.add('on');
+            };
+            video.onwaiting = () => {
+                // brief buffering is fine; if it lasts, fall back to the poster wall
+                clearTimeout(kcB.startTimer);
+                kcB.startTimer = setTimeout(bannerFail, 15000);
+            };
+            video.onerror = bannerFail;
+
+            if (window.Hls && Hls.isSupported()) {
+                kcB.hls = new Hls({ liveSyncDurationCount: 3, manifestLoadingMaxRetry: 2, levelLoadingMaxRetry: 2 });
+                kcB.hls.loadSource(KIDS_CORNER_STREAM);
+                kcB.hls.attachMedia(video);
+                kcB.hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); });
+                kcB.hls.on(Hls.Events.ERROR, (evt, data) => {
+                    if (!data.fatal) return;
+                    if (data.type === Hls.ErrorTypes.MEDIA_ERROR) { kcB.hls.recoverMediaError(); return; }
+                    bannerFail();
+                });
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                video.src = KIDS_CORNER_STREAM;
+                video.play().catch(() => {});
+            } else {
+                return; // poster wall stays
+            }
+            // nothing after 12 seconds → poster wall, try again later
+            kcB.startTimer = setTimeout(() => { if (!kcB.playing) bannerFail(); }, 12000);
+        }
+
+        function stopBannerStream() {
+            clearTimeout(kcB.startTimer);
+            clearTimeout(kcB.retryTimer);
+            const video = kcBannerVideo();
+            if (kcB.hls) { kcB.hls.destroy(); kcB.hls = null; }
+            video.onplaying = video.onwaiting = video.onerror = null;
+            video.pause();
+            video.removeAttribute('src');
+            video.load();
+            video.classList.remove('on');
+            kcB.playing = false;
+        }
+
+        function bannerFail() {
+            stopBannerStream();
+            kcB.retryTimer = setTimeout(startBannerStream, 60000);
+        }
+
+        // Fill both fallbacks with a moving wall of cartoon posters (from the Cartoons list)
+        function kcFillFallbacks() {
+            const posters = CARTOONS.filter(c => c.imageUrl).sort(() => Math.random() - 0.5).slice(0, 14);
+            if (!posters.length) return;
+            const imgs = posters.map(p => `<img src="${p.imageUrl}" alt="" loading="lazy" onerror="this.remove()">`).join('');
+            document.querySelectorAll('.kc-strip').forEach(strip => { strip.innerHTML = imgs + imgs; });
+        }
+
+        // Live card: shows the same picture as the banner (no extra stream)
+        setInterval(() => {
+            const canvas = document.getElementById('kcCardCanvas');
+            const section = document.getElementById('livetv-section');
+            if (!canvas || !section || !section.classList.contains('active')) return;
+            const video = kcBannerVideo();
+            if (kcB.playing && video.readyState >= 2) {
+                try {
+                    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+                    canvas.classList.add('on');
+                } catch (e) { canvas.classList.remove('on'); }
+            } else {
+                canvas.classList.remove('on');
+            }
+        }, 125);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopBannerStream();
+            else if (!kcB.playerOpen) startBannerStream();
+        });
+
+        window.addEventListener('load', () => { startBannerStream(); });
+
+        function openKidsCornerLive() {
+            kcB.playerOpen = true;
+            stopBannerStream();
+            const player = document.getElementById('kcPlayer');
+            const video = document.getElementById('kcVideo');
+            const msg = document.getElementById('kcMsg');
+            msg.textContent = 'Tuning in to Kids Corner... 📺';
+            msg.style.display = 'block';
+            player.classList.add('active');
+
+            const onPlaying = () => { msg.style.display = 'none'; };
+            video.addEventListener('playing', onPlaying, { once: true });
+
+            if (window.Hls && Hls.isSupported()) {
+                kcHls = new Hls({ liveSyncDurationCount: 3, manifestLoadingMaxRetry: 6, levelLoadingMaxRetry: 6 });
+                kcHls.loadSource(KIDS_CORNER_STREAM);
+                kcHls.attachMedia(video);
+                kcHls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); });
+                kcHls.on(Hls.Events.ERROR, (evt, data) => {
+                    if (!data.fatal) return;
+                    if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+                        msg.textContent = 'Kids Corner is warming up... one moment! ⏳';
+                        msg.style.display = 'block';
+                        setTimeout(() => { if (kcHls) kcHls.startLoad(); }, 3000);
+                    } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                        kcHls.recoverMediaError();
+                    } else {
+                        msg.textContent = 'Kids Corner is resting right now. Try again soon! 📺';
+                        msg.style.display = 'block';
+                    }
+                });
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                video.src = KIDS_CORNER_STREAM;
+                video.play().catch(() => {});
+            } else {
+                msg.textContent = 'This device cannot play live TV here. Try another device! 📺';
+            }
+
+            setTimeout(() => { document.getElementById('kcCloseBtn').focus(); }, 100);
+        }
+
+        function closeKidsCornerLive() {
+            const player = document.getElementById('kcPlayer');
+            const video = document.getElementById('kcVideo');
+            if (kcHls) { kcHls.destroy(); kcHls = null; }
+            video.pause();
+            video.removeAttribute('src');
+            video.load();
+            player.classList.remove('active');
+            kcB.playerOpen = false;
+            startBannerStream();
+            const liveTab = document.getElementById('livetv-section');
+            const back = (liveTab && liveTab.classList.contains('active')) ? document.getElementById('kcOwnCard') : document.getElementById('kcBanner');
+            if (back) back.focus();
+        }
+
+        // Remote / keyboard while the live player is open:
+        // Back or Escape closes the player (instead of leaving the page).
+        window.addEventListener('keydown', (e) => {
+            if (!document.getElementById('kcPlayer').classList.contains('active')) return;
+            const k = e.key;
+            if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack') {
+                e.preventDefault(); e.stopImmediatePropagation();
+                closeKidsCornerLive();
+            } else if (k === 'Enter' || k === ' ') {
+                if (document.activeElement && document.activeElement.id === 'kcCloseBtn') {
+                    e.preventDefault(); e.stopImmediatePropagation();
+                    closeKidsCornerLive();
+                }
+            } else if (k.indexOf('Arrow') === 0) {
+                // keep the remote from moving around the page behind the player
+                e.stopImmediatePropagation();
+            }
+        }, true);
+
+        // ═══════════════════════════════════════════════════════════════
+        // LOAD GAMES
+        // ═══════════════════════════════════════════════════════════════
+        
+        function loadGames() {
+            const grid = document.getElementById('gamesGrid');
+            
+            if (GAMES.length === 0) {
+                grid.innerHTML = `
+                    <div class="loading">
+                        <p>No games available yet!</p>
+                        <p style="font-size: 1rem; margin-top: 1rem;">Ask a grown-up to add some games 🎮</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = GAMES.map((game, index) => `
+                <div class="game-card" onclick="openGame(${index})">
+                    <div class="game-icon">
+                        <i class="fas fa-${game.icon}"></i>
+                    </div>
+                    <div class="game-name">${game.name}</div>
+                    <div class="game-description">${game.description}</div>
+                </div>
+            `).join('');
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // OPEN BOOK
+        // ═══════════════════════════════════════════════════════════════
+        
+        // ═══════════════════════════════════════════════════════════════
+        // EPUB BOOK READER
+        // ═══════════════════════════════════════════════════════════════
+        
+        let currentBook = null;
+        let rendition = null;
+
+        async function openBook(index) {
+            const book = BOOKS[index];
+            
+            console.log('📖 Opening EPUB book:', book.name);
+            
+            // Show overlay
+            const overlay = document.getElementById('readerOverlay');
+            const title = document.getElementById('readerTitle');
+            title.textContent = book.name;
+            overlay.classList.add('active');
+            
+            // Get EPUB file URL from Jellyfin - use stream endpoint with proper authentication
+            const epubUrl = `${JELLYFIN_CONFIG.SERVER}/Items/${book.id}/Download?api_key=${JELLYFIN_CONFIG.API_KEY}`;
+            
+            console.log('📥 Fetching EPUB from:', epubUrl);
+            console.log('📋 Book details:', book);
+            
+            try {
+                // Fetch the EPUB file first to ensure we can access it
+                const response = await fetch(epubUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/epub+zip'
+                    }
+                });
+                
+                console.log('📡 Response status:', response.status, response.statusText);
+                
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch EPUB: ${response.status} - ${response.statusText}`);
+                }
+                
+                const epubBlob = await response.blob();
+                console.log('📦 EPUB blob size:', epubBlob.size, 'bytes');
+                
+                const epubBlobUrl = URL.createObjectURL(epubBlob);
+                
+                console.log('✅ EPUB fetched successfully, creating reader...');
+                
+                // Create epub.js book from blob
+                currentBook = ePub(epubBlobUrl);
+                
+                // Render into viewer
+                rendition = currentBook.renderTo("epubViewer", {
+                    width: "100%",
+                    height: "100%",
+                    spread: "none"
+                });
+                
+                // Display first page
+                await rendition.display();
+                
+                // Update page counter
+                document.getElementById('pageCounter').textContent = 'Use arrows to turn pages';
+                
+                console.log('✅ EPUB loaded successfully!');
+            } catch (error) {
+                console.error('❌ Error loading EPUB:', error);
+                alert('Could not open this book. Please try another one!');
+                closeReader();
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // PDF STORY BOOK READER
+        // ═══════════════════════════════════════════════════════════════
+        
+        async function openStoryBook(index) {
+            const book = STORYBOOKS[index];
+            
+            console.log('📖 Opening PDF book:', book.name);
+            
+            currentReaderType = 'pdf';
+            
+            // Show overlay
+            const overlay = document.getElementById('readerOverlay');
+            const title = document.getElementById('readerTitle');
+            title.textContent = book.name;
+            overlay.classList.add('active');
+            
+            // Hide EPUB viewer, show PDF canvas
+            document.getElementById('epubViewer').style.display = 'none';
+            document.getElementById('pdfCanvas').style.display = 'block';
+            
+            const pdfUrl = book.file;
+            
+            console.log('📥 Loading PDF from:', pdfUrl);
+            
+            try {
+                const loadingTask = pdfjsLib.getDocument(pdfUrl);
+                currentPDF = await loadingTask.promise;
+                totalPDFPages = currentPDF.numPages;
+                currentPDFPage = 1;
+                
+                console.log('✅ PDF loaded! Total pages:', totalPDFPages);
+                
+                await renderPDFPage(1);
+                
+            } catch (error) {
+                console.error('❌ Error loading PDF:', error);
+                alert('Could not open this book. Please try another one!');
+                closeReader();
+            }
+        }
+        
+        async function renderPDFPage(pageNum) {
+            if (!currentPDF) return;
+            
+            try {
+                const page = await currentPDF.getPage(pageNum);
+                const canvas = document.getElementById('pdfCanvas');
+                const ctx = canvas.getContext('2d', { alpha: false });
+                
+                // SUPER HIGH QUALITY RENDERING
+                ctx.imageSmoothingEnabled = false;
+                
+                const devicePixelRatio = window.devicePixelRatio || 1;
+                const viewport = page.getViewport({ scale: 1 });
+                
+                const baseScale = Math.min(
+                    (window.innerWidth * 0.8) / viewport.width,
+                    (window.innerHeight * 0.8) / viewport.height
+                );
+                
+                // 4x quality for crystal clear text
+                const qualityMultiplier = 4.0;
+                const renderScale = baseScale * qualityMultiplier * devicePixelRatio;
+                
+                const scaledViewport = page.getViewport({ scale: renderScale });
+                
+                canvas.width = scaledViewport.width;
+                canvas.height = scaledViewport.height;
+                
+                // Display at normal size (quality stays high)
+                canvas.style.width = (scaledViewport.width / (qualityMultiplier * devicePixelRatio)) + 'px';
+                canvas.style.height = (scaledViewport.height / (qualityMultiplier * devicePixelRatio)) + 'px';
+                
+                await page.render({
+                    canvasContext: ctx,
+                    viewport: scaledViewport,
+                    intent: 'print'
+                }).promise;
+                
+                document.getElementById('pageCounter').textContent = `Page ${currentPDFPage} of ${totalPDFPages}`;
+                
+                document.getElementById('prevPage').disabled = currentPDFPage === 1;
+                document.getElementById('nextPage').disabled = currentPDFPage === totalPDFPages;
+                
+                console.log(`✅ Rendered ULTRA HIGH QUALITY page ${currentPDFPage}`);
+            } catch (error) {
+                console.error('Error rendering PDF page:', error);
+            }
+        }
+
+        function openAudiobook(index) {
+            const audio = AUDIOBOOKS[index];
+            
+            console.log('🎧 Opening audiobook:', audio.name);
+            
+            // Open in Jellyfin's native audio player (no auth params needed)
+            const jellyfinUrl = `movie-frame.html?id=${audio.id}`;
+            window.location.href = jellyfinUrl;
+        }
+
+        function openCartoon(index) {
+            const show = CARTOONS[index];
+            
+            console.log('📺 Opening cartoon:', show.name);
+            
+            // Open in Jellyfin's native TV player (no auth params needed)
+            const jellyfinUrl = `movie-frame.html?id=${show.id}`;
+            window.location.href = jellyfinUrl;
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // BOOK READER NAVIGATION (EPUB & PDF)
+        // ═══════════════════════════════════════════════════════════════
+        
+        async function nextPage() {
+            if (currentReaderType === 'pdf' && currentPDF) {
+                if (currentPDFPage < totalPDFPages) {
+                    currentPDFPage++;
+                    await renderPDFPage(currentPDFPage);
+                }
+            } else if (rendition) {
+                rendition.next();
+            }
+        }
+
+        async function previousPage() {
+            if (currentReaderType === 'pdf' && currentPDF) {
+                if (currentPDFPage > 1) {
+                    currentPDFPage--;
+                    await renderPDFPage(currentPDFPage);
+                }
+            } else if (rendition) {
+                rendition.prev();
+            }
+        }
+
+        function closeReader() {
+            document.getElementById('readerOverlay').classList.remove('active');
+            
+            // Destroy EPUB instance
+            if (rendition) {
+                rendition.destroy();
+                rendition = null;
+            }
+            if (currentBook) {
+                currentBook.destroy();
+                currentBook = null;
+            }
+            
+            // Clear EPUB viewer
+            document.getElementById('epubViewer').innerHTML = '';
+            document.getElementById('epubViewer').style.display = 'none';
+            
+            // Clear PDF
+            currentPDF = null;
+            currentPDFPage = 1;
+            totalPDFPages = 0;
+            document.getElementById('pdfCanvas').style.display = 'none';
+            
+            currentReaderType = null;
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // OPEN GAME
+        // ═══════════════════════════════════════════════════════════════
+        
+        function openGame(index) {
+            const game = GAMES[index];
+            // Open game in new window/tab
+            window.open(game.file, '_blank');
+        }
+
+    </script>
+
+<script>
+// ── FIRESTICK D-PAD NAVIGATION FOR KIDS CORNER ──────────────
+(function() {
+    var ua = navigator.userAgent || '';
+    if (!/AFT|FireTV|Silk/i.test(ua)) return;
+
+    var vp = document.querySelector('meta[name="viewport"]');
+    if (vp) vp.setAttribute('content', 'width=960, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+
+    var style = document.createElement('style');
+    style.textContent = `
+        #kidsBackBtn:focus, #kcBanner:focus, .tab-btn:focus, .book-card:focus, .game-card:focus {
+            outline: 4px solid #ffd700 !important;
+            box-shadow: 0 0 20px rgba(255,215,0,0.6) !important;
+            transform: scale(1.05);
+            z-index: 10; position: relative;
+        }
+    `;
+    document.head.appendChild(style);
+
+    function getFocusable() {
+        return Array.from(document.querySelectorAll(
+            '#kidsBackBtn, #kcBanner, .tab-btn, .book-card, .game-card, .close-reader'
+        )).filter(function(el) {
+            return el.offsetParent !== null && el.offsetWidth > 0 && el.offsetHeight > 0;
+        });
+    }
+
+    function findBest(cur, all, dir) {
+        var cr = cur.getBoundingClientRect();
+        var cx = cr.left+cr.width/2, cy = cr.top+cr.height/2;
+        var cands = all.filter(function(el) {
+            if (el===cur) return false;
+            var r = el.getBoundingClientRect();
+            var ex=r.left+r.width/2, ey=r.top+r.height/2;
+            if (dir==='right') return ex>cr.right-10;
+            if (dir==='left')  return ex<cr.left+10;
+            if (dir==='down')  return ey>cr.bottom-10;
+            if (dir==='up')    return ey<cr.top+10;
+        });
+        if (!cands.length) return null;
+        var best=null, bs=Infinity;
+        cands.forEach(function(el) {
+            var r=el.getBoundingClientRect();
+            var dx=(r.left+r.width/2)-cx, dy=(r.top+r.height/2)-cy;
+            var p=(dir==='right'||dir==='left')?Math.abs(dx):Math.abs(dy);
+            var s=(dir==='right'||dir==='left')?Math.abs(dy):Math.abs(dx);
+            var sc=p+s*0.3;
+            if(sc<bs){bs=sc;best=el;}
+        });
+        return best;
+    }
+
+    document.addEventListener('keydown', function(e) {
+        // Reader overlay - handle separately
+        var reader = document.getElementById('readerOverlay');
+        if (reader && reader.classList.contains('active')) return;
+
+        var all = getFocusable();
+        if (!all.length) return;
+        var focused = document.activeElement;
+        var inList = all.indexOf(focused) >= 0;
+
+        if (!inList) {
+            if (['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Enter'].includes(e.key)) {
+                e.preventDefault();
+                all[0].focus();
+                all[0].scrollIntoView({block:'center'});
+            }
+            return;
+        }
+
+        var dir = {ArrowRight:'right',ArrowLeft:'left',ArrowDown:'down',ArrowUp:'up'}[e.key];
+        if (dir) {
+            e.preventDefault();
+            var next = findBest(focused, all, dir);
+            if (next) { next.focus(); next.scrollIntoView({behavior:'smooth',block:'center'}); }
+            else if (dir==='up') { window.scrollTo({top:0,behavior:'smooth'}); setTimeout(function(){document.getElementById('kidsBackBtn').focus();},400); }
+        }
+        if (e.key==='Enter'||e.key===' ') { e.preventDefault(); focused.click(); }
+        if (e.key==='Backspace'||e.key==='Escape') { e.preventDefault(); window.location.href='home.html'; }
+    }, true);
+
+    // Make all book/game cards focusable as they load
+    new MutationObserver(function() {
+        document.querySelectorAll('.book-card, .game-card').forEach(function(el) {
+            if (!el.getAttribute('tabindex')) {
+                el.setAttribute('tabindex','0');
+                el.addEventListener('keydown', function(e) {
+                    if (e.key==='Enter'||e.key===' ') { e.preventDefault(); el.click(); }
+                });
+            }
+        });
+    }).observe(document.body, {childList:true, subtree:true});
+})();
+</script>
+<script src="/tv-remote.js" defer></script>
+</body>
+</html>
