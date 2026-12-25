@@ -4737,29 +4737,91 @@
     </style>
 
     <script>
+// ── BACKUP STREAM (Dec 25 2026) ──
+// Main stream = vMix on Computer 1. Backup = ErsatzTV channel 7 (FLM TV) on Computer 2.
+// If Computer 1 restarts and the main stream stops moving, the players switch to the backup by themselves,
+// and go back to the main stream once it is running again.
+window.FLM_BACKUP_URL = 'https://flmtv26.duckdns.org/iptv/channel/7.m3u8';
+// Is a live stream moving? Reads its playlist, then again every 3 seconds (up to 15 seconds) to see if it changed.
+window.flmMainAlive = function (url, cb) {
+  var done = false;
+  function finish(v) { if (!done) { done = true; cb(v); } }
+  function get(u) {
+    return fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+  }
+  function mark(txt) {
+    var seq = (/#EXT-X-MEDIA-SEQUENCE:(\d+)/.exec(txt) || [])[1] || '';
+    var lines = txt.trim().split(/\r?\n/).filter(function (l) { return l && l.charAt(0) !== '#'; });
+    return seq + '|' + (lines[lines.length - 1] || '') + '|' + lines.length;
+  }
+  function media(u) {
+    return get(u).then(function (txt) {
+      if (/#EXT-X-STREAM-INF/.test(txt)) {   // a list of qualities: check the first one
+        var v = txt.split(/\r?\n/).filter(function (l) { return l && l.charAt(0) !== '#'; })[0];
+        if (!v) throw new Error('no stream');
+        return media(new URL(v, u).href);
+      }
+      return { u: u, m: mark(txt) };
+    });
+  }
+  media(url).then(function (a) {
+    var tries = 0;
+    (function again() {
+      setTimeout(function () {
+        get(a.u).then(function (txt) {
+          if (mark(txt) !== a.m) return finish(true);
+          if (++tries >= 5) return finish(false);
+          again();
+        }).catch(function () { finish(false); });
+      }, 3000);
+    })();
+  }).catch(function () { finish(false); });
+};
+</script>
+    <script>
+    // Home page live preview (muted). Plays the main stream; if it's down, plays the backup (ErsatzTV channel 7).
     (function() {
         const vid = document.getElementById('previewVideo');
         const fallback = document.getElementById('previewFallback');
         const url = 'https://flmtv26.duckdns.org/hls/FLMTV.m3u8';
+        var h = null, onBackup = false;
 
         function showFallback() {
             if (fallback) { fallback.style.display = 'block'; }
         }
 
-        function init() {
-            vid.muted = true; vid.volume = 0; vid.defaultMuted = true;
+        function start(u) {
+            if (h) { try { h.destroy(); } catch (e) {} h = null; }
+            onBackup = (u !== url);
+            if (onBackup) {
+                // the backup channel can show a start-up picture for a few seconds: keep the FLM TV banner over it
+                showFallback();
+                vid.style.display = '';
+                vid.addEventListener('playing', function() {
+                    setTimeout(function() { if (fallback && onBackup) fallback.style.display = 'none'; }, 12000);
+                }, { once: true });
+            }
             if (typeof Hls !== 'undefined' && Hls.isSupported()) {
-                var h = new Hls(); h.loadSource(url); h.attachMedia(vid);
+                h = new Hls(); h.loadSource(u); h.attachMedia(vid);
                 h.on(Hls.Events.MANIFEST_PARSED, function() { vid.muted = true; vid.play().catch(function(){}); });
                 h.on(Hls.Events.ERROR, function(event, data) {
-                    if (data.fatal) { showFallback(); }
+                    if (!data.fatal) return;
+                    if (!onBackup) start(window.FLM_BACKUP_URL); else showFallback();
                 });
             } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
-                vid.src = url; vid.play().catch(function(){});
-                vid.addEventListener('error', showFallback);
+                vid.src = u; vid.play().catch(function(){});
+                vid.addEventListener('error', function() { if (!onBackup) start(window.FLM_BACKUP_URL); else showFallback(); }, { once: true });
             } else {
                 showFallback();
             }
+        }
+
+        function init() {
+            vid.muted = true; vid.volume = 0; vid.defaultMuted = true;
+            start(url);
+            // check the main stream in the background; if it isn't moving, use the backup
+            if (window.flmMainAlive) window.flmMainAlive(url, function(alive) { if (!alive && !onBackup) start(window.FLM_BACKUP_URL); });
             vid.addEventListener('volumechange', function() {
                 if (!this.muted || this.volume > 0) { this.muted = true; this.volume = 0; }
             }, true);
@@ -5232,7 +5294,7 @@
                         // the helper PC's clock vs this viewer's clock
                         offset = d.now - (sent + got) / 2;
                         data = d; fails = 0;
-                        btn.style.display = 'flex';
+                        btn.style.display = window.flmOnBackup ? 'none' : 'flex';
                     })
                     .catch(function() {
                         fails++;
@@ -5254,6 +5316,7 @@
             }
 
             function render() {
+                if (window.flmOnBackup) { box.style.display = 'none'; btn.style.display = 'none'; return; }
                 if (!on || !data || !data.cues || !data.cues.length) { box.style.display = 'none'; return; }
                 var t = screenTime(), text = '';
                 for (var i = data.cues.length - 1; i >= 0; i--) {
@@ -8939,6 +9002,24 @@ function wtvMatches(ch, catKey) {
             }
         }
         
+        // Watch Live player: switch to the backup stream (ErsatzTV channel 7) when the main one is down
+        function flmModalToBackup(session) {
+            const v = document.getElementById('liveStreamVideo');
+            const modal = document.getElementById('videoModal');
+            if (session !== window.flmModalSession || window.flmOnBackup) return;   // a newer player, or already on it
+            if (!v || !modal || !modal.classList.contains('active')) return;        // player was closed
+            window.flmOnBackup = true;
+            console.warn('FLM TV: main stream is down, playing the BACKUP (ErsatzTV channel 7)');
+            const u = window.FLM_BACKUP_URL;
+            if (hls) { hls.destroy(); hls = null; }
+            if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+                hls = new Hls(); hls.loadSource(u); hls.attachMedia(v);
+                hls.on(Hls.Events.MANIFEST_PARSED, function() { v.play().catch(function(){}); });
+            } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
+                v.src = u; v.play().catch(function(){});
+            }
+        }
+
         function openLiveStream() {
     console.log('Opening Live Channel 26.5...');
     
@@ -8966,6 +9047,10 @@ function wtvMatches(ch, catKey) {
     
     const liveStreamVideo = document.getElementById('liveStreamVideo');
     const streamUrl = 'https://flmtv26.duckdns.org/hls/FLMTV.m3u8';
+    window.flmOnBackup = false;
+    const mySession = (window.flmModalSession = (window.flmModalSession || 0) + 1);
+    // check the main stream in the background; if it isn't moving, use the backup (ErsatzTV channel 7)
+    if (window.flmMainAlive) window.flmMainAlive(streamUrl, function(alive) { if (!alive) flmModalToBackup(mySession); });
 
     if (liveStreamVideo) {
         // Destroy any existing HLS instance
@@ -8986,6 +9071,7 @@ function wtvMatches(ch, catKey) {
                 liveStreamVideo.play().catch(e => console.log('Stream play error:', e));
                 console.log('📺 HLS.js stream loaded and started (muted)');
             });
+            hls.on(Hls.Events.ERROR, function(e, d) { if (d.fatal && !window.flmOnBackup) flmModalToBackup(mySession); });
         } else if (liveStreamVideo.canPlayType('application/vnd.apple.mpegurl')) {
             // Native HLS (Safari)
             liveStreamVideo.src = streamUrl;

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <!-- FLM TV live.html · 2026-12-10: yellow CC button never shows on Firestick/TV (control bar has CC), fades after 3s everywhere else -->
+<!-- 2026-12-25: backup stream — if the vMix stream (Computer 1) stops, plays ErsatzTV channel 7 (Computer 2) and switches back by itself. Test it with live.html?backup=1 -->
 <!-- 2026-12-11: phone view rebuilt — page scrolls, video sized 16:9, swipeable button bar under the video (phones only, never on TV);
      steadier stream: bigger buffer, auto-recovery from hiccups, muted autoplay fallback on phones -->
 
@@ -46,6 +47,49 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@500;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<script>
+// ── BACKUP STREAM (Dec 25 2026) ──
+// Main stream = vMix on Computer 1. Backup = ErsatzTV channel 7 (FLM TV) on Computer 2.
+// If Computer 1 restarts and the main stream stops moving, the players switch to the backup by themselves,
+// and go back to the main stream once it is running again.
+window.FLM_BACKUP_URL = 'https://flmtv26.duckdns.org/iptv/channel/7.m3u8';
+// Is a live stream moving? Reads its playlist, then again every 3 seconds (up to 15 seconds) to see if it changed.
+window.flmMainAlive = function (url, cb) {
+  var done = false;
+  function finish(v) { if (!done) { done = true; cb(v); } }
+  function get(u) {
+    return fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+  }
+  function mark(txt) {
+    var seq = (/#EXT-X-MEDIA-SEQUENCE:(\d+)/.exec(txt) || [])[1] || '';
+    var lines = txt.trim().split(/\r?\n/).filter(function (l) { return l && l.charAt(0) !== '#'; });
+    return seq + '|' + (lines[lines.length - 1] || '') + '|' + lines.length;
+  }
+  function media(u) {
+    return get(u).then(function (txt) {
+      if (/#EXT-X-STREAM-INF/.test(txt)) {   // a list of qualities: check the first one
+        var v = txt.split(/\r?\n/).filter(function (l) { return l && l.charAt(0) !== '#'; })[0];
+        if (!v) throw new Error('no stream');
+        return media(new URL(v, u).href);
+      }
+      return { u: u, m: mark(txt) };
+    });
+  }
+  media(url).then(function (a) {
+    var tries = 0;
+    (function again() {
+      setTimeout(function () {
+        get(a.u).then(function (txt) {
+          if (mark(txt) !== a.m) return finish(true);
+          if (++tries >= 5) return finish(false);
+          again();
+        }).catch(function () { finish(false); });
+      }, 3000);
+    })();
+  }).catch(function () { finish(false); });
+};
+</script>
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <!--  FLM TV LIVE CAPTIONS: CC on/off button for the live player     -->
     <!--  Reads captions.json that the caption helper saves next to the  -->
@@ -157,7 +201,7 @@
                         // the helper PC's clock vs this viewer's clock
                         offset = d.now - (sent + got) / 2;
                         data = d; fails = 0;
-                        btn.style.display = tvHasOwnCC ? 'none' : 'flex';
+                        btn.style.display = (tvHasOwnCC || window.flmOnBackup) ? 'none' : 'flex';
                     })
                     .catch(function() {
                         fails++;
@@ -179,6 +223,7 @@
             }
 
             function render() {
+                if (window.flmOnBackup) { box.style.display = 'none'; btn.style.display = 'none'; return; }
                 if (!on || !data || !data.cues || !data.cues.length) { box.style.display = 'none'; return; }
                 var t = screenTime(), text = '';
                 for (var i = data.cues.length - 1; i >= 0; i--) {
@@ -817,6 +862,13 @@ html, body {
       <div class="loading-bar"></div>
     </div>
 
+    <!-- covers the backup channel's start-up picture for a few seconds -->
+    <div class="loading-overlay hidden" id="flmBackupCover" style="z-index:11;">
+      <div class="loading-logo"><span class="flm">FLM</span> <span class="tv">TV</span></div>
+      <div class="loading-text">Connecting to FLM TV...</div>
+      <div class="loading-bar"></div>
+    </div>
+
     <div class="flm-reconnect" id="flmReconnect"><span class="flm-rc-spin"></span> Reconnecting…</div>
 
     <div class="error-overlay" id="errorOverlay">
@@ -913,6 +965,10 @@ const STREAM_URL = 'https://flmtv26.duckdns.org/hls/FLMTV.m3u8';
 const video = document.getElementById('liveVideo');
 const loadingOverlay = document.getElementById('loadingOverlay');
 const errorOverlay = document.getElementById('errorOverlay');
+const BACKUP_URL = window.FLM_BACKUP_URL;
+const flmForcedBackup = /[?&]backup=1/.test(location.search);   // live.html?backup=1 tests the backup
+let flmCurrentUrl = flmForcedBackup ? BACKUP_URL : STREAM_URL;
+window.flmOnBackup = flmForcedBackup;
 
 // Phones block autoplay with sound: start muted instead of sitting on a black screen.
 // The red "Tap for Sound" button in the bar turns the sound on. (Not used on TVs.)
@@ -945,7 +1001,7 @@ function initStream() {
       fragLoadingMaxRetry: 6
     });
     window._flmHls = hls;
-    hls.loadSource(STREAM_URL);
+    hls.loadSource(flmCurrentUrl);
     hls.attachMedia(video);
     hls.on(Hls.Events.MANIFEST_PARSED, () => {
       clearTimeout(timeout); clearTimeout(flmRestartTimer); flmRestartTimer = null;
@@ -966,7 +1022,7 @@ function initStream() {
       flmReconnectSoon();   // never give up and never show a "not available" wall
     });
   } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-    video.src = STREAM_URL;
+    video.src = flmCurrentUrl;
     video.addEventListener('loadedmetadata', () => {
       clearTimeout(timeout);
       loadingOverlay.classList.add('hidden');
@@ -995,6 +1051,7 @@ function flmShowReconnect(on) { const r = document.getElementById('flmReconnect'
 let flmFailsInARow = 0;
 function flmReconnectSoon() {
   flmShowReconnect(true);
+  flmCheckMain();
   if (flmRestartTimer) return;
   flmFailsInARow++;
   const wait = Math.min(10000, 2000 * flmFailsInARow);
@@ -1004,6 +1061,7 @@ video.addEventListener('playing', () => { flmEverPlayed = true; flmFailsInARow =
 function flmRestartNow(reason) {
   flmRestarts++;
   console.warn('FLM TV: restarting the stream (' + reason + '), restart #' + flmRestarts);
+  flmCheckMain();
   flmStuckFor = 0; flmLastTime = -1;
   initStream();
 }
@@ -1085,7 +1143,52 @@ function onFSChange() {
 document.addEventListener('fullscreenchange', onFSChange);
 document.addEventListener('webkitfullscreenchange', onFSChange);
 
-initStream();
+// ── BACKUP STREAM switching ──
+function flmBackupCover(on) {
+  const c = document.getElementById('flmBackupCover');
+  if (c) c.classList.toggle('hidden', !on);
+}
+let flmCoverTimer = null;
+function flmUseStream(url) {
+  if (url === flmCurrentUrl) return;
+  flmCurrentUrl = url;
+  window.flmOnBackup = (url === BACKUP_URL);
+  console.warn('FLM TV: now playing the ' + (window.flmOnBackup ? 'BACKUP (ErsatzTV channel 7)' : 'MAIN (vMix)') + ' stream');
+  clearTimeout(flmRestartTimer); flmRestartTimer = null; flmFailsInARow = 0;
+  flmStuckFor = 0; flmLastTime = -1;
+  if (window.flmOnBackup) {
+    // the backup channel can show a start-up picture for a few seconds: keep the FLM TV screen over it
+    flmBackupCover(true);
+    clearTimeout(flmCoverTimer);
+    flmCoverTimer = setTimeout(() => flmBackupCover(false), 45000);   // never longer than 45 seconds
+    video.addEventListener('playing', () => { clearTimeout(flmCoverTimer); flmCoverTimer = setTimeout(() => flmBackupCover(false), 12000); }, { once: true });
+  } else {
+    flmBackupCover(false);
+  }
+  initStream();
+  if (window.flmScheduleRedraw) window.flmScheduleRedraw();
+}
+// The main stream has trouble: is it really down? If so, go to the backup.
+let flmChecking = false;
+function flmCheckMain() {
+  if (flmChecking || window.flmOnBackup || flmForcedBackup) return;
+  flmChecking = true;
+  window.flmMainAlive(STREAM_URL, alive => { flmChecking = false; if (!alive && !window.flmOnBackup) flmUseStream(BACKUP_URL); });
+}
+// On the backup: every minute, see if the main stream is back (2 good checks in a row), then switch back.
+let flmMainGood = 0;
+setInterval(() => {
+  if (!window.flmOnBackup || flmForcedBackup || document.hidden || flmChecking) { flmMainGood = 0; return; }
+  flmChecking = true;
+  window.flmMainAlive(STREAM_URL, alive => {
+    flmChecking = false;
+    flmMainGood = alive ? flmMainGood + 1 : 0;
+    if (flmMainGood >= 2 && window.flmOnBackup) { flmMainGood = 0; flmUseStream(STREAM_URL); }
+  });
+}, 60000);
+
+if (flmForcedBackup) { flmCurrentUrl = STREAM_URL; window.flmOnBackup = false; flmUseStream(BACKUP_URL); }
+else { initStream(); flmCheckMain(); }   // start the main stream right away, and check it in the background
 
 // CC on/off button + captions (inside the player, so they also show in full screen)
 window._flmCC = window.FLMCaptions
@@ -1276,6 +1379,11 @@ function liveAdClick(){
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   function draw() {
+    if (window.flmOnBackup) {   // the backup plays the ErsatzTV lineup, not this schedule
+      if (nowTitle) nowTitle.textContent = 'FLM TV Live Stream';
+      section.style.display = 'none';
+      return;
+    }
     var now = Date.now();
     var current = null;
     shows.forEach(function (s) { if (s.t <= now && now < s.end) current = s; });
@@ -1288,6 +1396,7 @@ function liveAdClick(){
     section.style.display = '';
   }
 
+  window.flmScheduleRedraw = draw;
   load();
   setInterval(draw, 30000);           // move the ON NOW marker along
   setInterval(load, 10 * 60000);      // pick up schedule updates
