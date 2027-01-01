@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- FLM TV live.html · 2026-12-10: yellow CC button never shows on Firestick/TV (control bar has CC), fades after 3s everywhere else -->
 <!-- 2026-12-25: backup stream — if the vMix stream (Computer 1) stops, plays ErsatzTV channel 7 (Computer 2) and switches back by itself. Test it with live.html?backup=1 -->
+<!-- 2026-12-31: backup stream now keeps the logo, show title and Up Next on screen (it plays the same lineup); one missed check no longer switches to the backup -->
 <!-- 2026-12-11: phone view rebuilt — page scrolls, video sized 16:9, swipeable button bar under the video (phones only, never on TV);
      steadier stream: bigger buffer, auto-recovery from hiccups, muted autoplay fallback on phones -->
 
@@ -76,7 +77,8 @@ window.flmMainAlive = function (url, cb) {
       return { u: u, m: mark(txt) };
     });
   }
-  media(url).then(function (a) {
+  var starts = 0;
+  (function begin() { media(url).then(function (a) {
     var tries = 0;
     (function again() {
       setTimeout(function () {
@@ -84,10 +86,10 @@ window.flmMainAlive = function (url, cb) {
           if (mark(txt) !== a.m) return finish(true);
           if (++tries >= 5) return finish(false);
           again();
-        }).catch(function () { finish(false); });
+        }).catch(function () { if (++tries >= 5) return finish(false); again(); });
       }, 3000);
     })();
-  }).catch(function () { finish(false); });
+  }).catch(function () { if (++starts >= 3) return finish(false); setTimeout(begin, 2000); }); })();
 };
 </script>
     <!-- ═══════════════════════════════════════════════════════════════ -->
@@ -397,6 +399,16 @@ html, body {
   transition: background 0.2s;
 }
 .retry-btn:hover { background: var(--gold-light); }
+
+/* ── BACKUP STREAM: vMix draws the logo and show title, so on the backup the page draws them ── */
+.flm-bk { position:absolute; inset:0; z-index:9; pointer-events:none; display:none; container-type:size; }
+.flm-bk.show { display:block; }
+.flm-bk-title { position:absolute; left:3.5%; bottom:5%; max-width:55%; text-align:center; text-shadow:0 0 4px #000, 0 1px 3px #000; }
+.flm-bk-title small { display:block; background:rgba(0,0,0,0.5); padding:0.15em 1em; font:700 clamp(9px,1.5cqw,22px) Arial,sans-serif; letter-spacing:1px; color:#fff; }
+.flm-bk-title b { display:block; margin-top:0.15em; font:400 clamp(12px,2.1cqw,32px) 'Bebas Neue',Arial,sans-serif; letter-spacing:1px; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.flm-bk-logo { position:absolute; right:3.5%; bottom:5%; display:flex; align-items:center; gap:0.3em; opacity:0.75; font:900 clamp(13px,2.6cqw,40px) 'Arial Black',Arial,sans-serif; color:#fff; text-shadow:0 0 4px #000; }
+.flm-bk-logo img { height:1.5em; width:auto; border-radius:0.15em; }
+.flm-bk-logo i { font:800 0.55em Arial,sans-serif; color:#ff3b3b; align-self:flex-start; }
 
 /* ── SIDEBAR ── */
 .sidebar {
@@ -869,6 +881,12 @@ html, body {
       <div class="loading-bar"></div>
     </div>
 
+    <!-- logo + show title, only while the backup stream is playing -->
+    <div class="flm-bk" id="flmBk" aria-hidden="true">
+      <div class="flm-bk-title" id="flmBkTitle" style="display:none;"><small>FLMTV.COM/SCHEDULE</small><b id="flmBkName"></b></div>
+      <div class="flm-bk-logo"><img src="assets/logos/favicons-3/web-app-manifest-512x512.png" alt="" onerror="this.remove()"><span>FLM</span><i>TV</i></div>
+    </div>
+
     <div class="flm-reconnect" id="flmReconnect"><span class="flm-rc-spin"></span> Reconnecting…</div>
 
     <div class="error-overlay" id="errorOverlay">
@@ -1173,7 +1191,11 @@ let flmChecking = false;
 function flmCheckMain() {
   if (flmChecking || window.flmOnBackup || flmForcedBackup) return;
   flmChecking = true;
-  window.flmMainAlive(STREAM_URL, alive => { flmChecking = false; if (!alive && !window.flmOnBackup) flmUseStream(BACKUP_URL); });
+  // a slow Wi-Fi moment on a phone or Firestick can fail one check, so it takes two failed checks to switch
+  window.flmMainAlive(STREAM_URL, alive => {
+    if (alive) { flmChecking = false; return; }
+    setTimeout(() => window.flmMainAlive(STREAM_URL, again => { flmChecking = false; if (!again && !window.flmOnBackup) flmUseStream(BACKUP_URL); }), 3000);
+  });
 }
 // On the backup: every minute, see if the main stream is back (2 good checks in a row), then switch back.
 let flmMainGood = 0;
@@ -1379,15 +1401,17 @@ function liveAdClick(){
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   function draw() {
-    if (window.flmOnBackup) {   // the backup plays the ErsatzTV lineup, not this schedule
-      if (nowTitle) nowTitle.textContent = 'FLM TV Live Stream';
-      section.style.display = 'none';
-      return;
-    }
+    // the backup (ErsatzTV channel 7) plays the same lineup as this schedule, so the list stays up either way
     var now = Date.now();
     var current = null;
     shows.forEach(function (s) { if (s.t <= now && now < s.end) current = s; });
     if (current && nowTitle) nowTitle.textContent = current.name;
+    var bk = document.getElementById('flmBk'), bkT = document.getElementById('flmBkTitle');
+    if (bk) {
+      bk.classList.toggle('show', !!window.flmOnBackup);
+      bkT.style.display = current ? '' : 'none';
+      if (current) document.getElementById('flmBkName').textContent = current.name;
+    }
     var next = shows.filter(function (s) { return s.t > now; }).slice(0, SHOWS_TO_LIST);
     if (!next.length) { section.style.display = 'none'; return; }
     listEl.innerHTML = next.map(function (s) {
